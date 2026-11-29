@@ -4,7 +4,13 @@ import { useLiveLocation } from '@/hooks/use-live-location';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
 import { getMapPins, type MapPin } from '@/logic/map-pins';
-import { pinSizeFor, pinsInView, zoomedInEnough, type MapRegion } from '@/logic/map-zoom';
+import {
+  OPENING_LATITUDE_DELTA,
+  pinSizeFor,
+  pinsInView,
+  zoomedInEnough,
+  type MapRegion,
+} from '@/logic/map-zoom';
 import { distanceInMeters, ERICA_CENTRE, type Point } from '@/logic/nearby-service';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -16,8 +22,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const ERICA_REGION = {
   latitude: 37.2967,
   longitude: 126.836,
-  latitudeDelta: 0.01,
-  longitudeDelta: 0.01,
+  latitudeDelta: OPENING_LATITUDE_DELTA,
+  longitudeDelta: OPENING_LATITUDE_DELTA,
 };
 
 const SEARCH_BAR_HEIGHT = 48;
@@ -62,7 +68,7 @@ export default function MapScreen() {
     movedToMe.current = true;
     setCentre(me);
     mapRef.current?.animateToRegion(
-      { latitude: me.lat, longitude: me.lng, latitudeDelta: 0.01, longitudeDelta: 0.01 },
+      { latitude: me.lat, longitude: me.lng, latitudeDelta: OPENING_LATITUDE_DELTA, longitudeDelta: OPENING_LATITUDE_DELTA },
       500
     );
   }, [me]);
@@ -73,8 +79,8 @@ export default function MapScreen() {
       {
         latitude: me.lat,
         longitude: me.lng,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
+        latitudeDelta: OPENING_LATITUDE_DELTA,
+        longitudeDelta: OPENING_LATITUDE_DELTA,
       },
       500
     );

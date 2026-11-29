@@ -294,3 +294,11 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Changes by me: checked each claim against the code (row-level security for reviews, the AI limits in SQL 027, the Edge Function secret names, the SQL files to skip). Tested the run steps on a fresh clone of main: `npm install` (32 s), `tsc`, lint, 160 tests and a web build all pass. Scanned the whole commit history of every branch for API keys, service keys and passwords: none found.
 - Files changed: `README.md`, `PROMPTS.md`.
 
+
+## 2026-11-29 — #130 map pins only when zoomed in close, no overlap (Adib)
+- Tool: Claude (Claude Code)
+- Prompt: the search map still shows pins too far out, and pins overlap even when the places are apart; only show pins when zoomed in close.
+- Output used: `map-zoom.ts` now shows pins only at about 1.3 km map height or less (dots), icons under about 650 m, full pins with names under about 330 m; the map opens at about 550 m. New `thinPins` keeps one pin per grid cell sized to the pin, so pins never sit on top of each other; zooming in shows the hidden ones. A place that fits the user's food profile wins over a faded one, then the one with more badges, then a fixed order so pins don't swap while panning. The selected pin is always drawn.
+- Changes by me: chose the zoom levels after trying the app; the grid is tied to map coordinates, not the screen, so pins stay put while panning.
+- Checked: tsc, lint and all 165 tests pass (map-zoom tests rewritten for the new levels, 5 new tests for overlap).
+- Files changed: `mobile/src/logic/map-zoom.ts`, `mobile/src/logic/__tests__/map-zoom.test.ts`, `mobile/src/app/(tabs)/map.tsx`, `PROMPTS.md`.
