@@ -29,9 +29,45 @@ export function listListedRestaurants(): Promise<Restaurant[]> {
   return fetchListedRestaurants();
 }
 
+// The map and Home ask for the same area, and the map asks again whenever the
+// profile changes (a diet toggle, the language), although only the distance
+// changes what is near. Each answer is reused for a minute, and two screens
+// asking at the same time share one request.
+const NEAR_CACHE_MS = 60_000;
+const NEAR_CACHE_MAX = 10;
+const nearCache = new Map<string, { at: number; request: Promise<Restaurant[]> }>();
+
+export function listRestaurantsNear(
+  lat: number,
+  lng: number,
+  radius: number
+): Promise<Restaurant[]> {
+  // 4 decimals is about 10 m, so a tiny GPS wobble still hits the cache
+  const key = `${lat.toFixed(4)},${lng.toFixed(4)},${Math.round(radius)}`;
+  const now = Date.now();
+  const cached = nearCache.get(key);
+  if (cached && now - cached.at < NEAR_CACHE_MS) return cached.request;
+
+  const request = loadRestaurantsNear(lat, lng, radius);
+  nearCache.set(key, { at: now, request });
+  // a failed request is never reused: the next call tries again
+  request.catch(() => {
+    if (nearCache.get(key)?.request === request) nearCache.delete(key);
+  });
+  while (nearCache.size > NEAR_CACHE_MAX) {
+    nearCache.delete(nearCache.keys().next().value as string);
+  }
+  return request;
+}
+
+// Forget every cached area, e.g. after the team or an owner edits a restaurant.
+export function clearRestaurantsNearCache(): void {
+  nearCache.clear();
+}
+
 // #47: our own restaurants plus the places Kakao finds around a point.
 // If Kakao fails (no internet, quota), our own restaurants still show.
-export async function listRestaurantsNear(
+async function loadRestaurantsNear(
   lat: number,
   lng: number,
   radius: number

@@ -30,7 +30,7 @@ export default function MapScreen() {
   const insets = useSafeAreaInsets();
   const router = useRouter();
   const { profile } = useProfile();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   const mapRef = useRef<MapView>(null);
   // #46: only watch GPS while the map tab is on screen (saves battery).
   const [focused, setFocused] = useState(true);
@@ -54,6 +54,17 @@ export default function MapScreen() {
     if (selectedPin && !shown.some((pin) => pin.id === selectedPin.id)) shown.push(selectedPin);
     return shown;
   }, [pins, region, selectedPin]);
+  // A custom marker is redrawn every frame while tracksViewChanges is on, which makes
+  // panning with hundreds of pins slow. Keep it on only briefly after the pins change,
+  // long enough for their icons and names to draw, then freeze them.
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- a new object each time the pins look different
+  const pinsDrawing = useMemo(() => ({}), [visiblePins, zoomSize, selectedPin, language]);
+  const [frozenDrawing, setFrozenDrawing] = useState<object | null>(null);
+  const tracking = frozenDrawing !== pinsDrawing;
+  useEffect(() => {
+    const timer = setTimeout(() => setFrozenDrawing(pinsDrawing), 700);
+    return () => clearTimeout(timer);
+  }, [pinsDrawing]);
   const movedToMe = useRef(false);
 
   // The first time we know where the user is, load and show pins there.
@@ -131,6 +142,7 @@ export default function MapScreen() {
               // put the circle's centre (not the whole view) on the spot, so pins don't jump between sizes
               anchor={{ x: 0.5, y: layout.pointY / layout.height }} // Android
               centerOffset={{ x: 0, y: layout.height / 2 - layout.pointY }} // iOS
+              tracksViewChanges={tracking}
               onPress={() => setSelectedPin(pin)}>
               <RestaurantPin pin={pin} selected={selected} size={size} />
             </Marker>
