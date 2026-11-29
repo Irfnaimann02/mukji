@@ -116,7 +116,7 @@ You only need this to build a fresh copy of the backend. To just run the app, us
    - **Skip** `020_test_owner.sql` (old manual test) and `031_cleanup_test_data.sql` (one-off cleanup).
    - `033` is large: split it, or run it with `psql`.
    - After `037`, run `select * from public.apply_chain_menus();`. After `038`, run `select * from public.apply_typical_menus();`. In that order, so chain branches get their official menu first.
-   - Most files have a matching test in `supabase/tests/`. Run it after the file; it rolls itself back.
+   - Some files (the security ones) have a matching test in `supabase/tests/`. Run it after the file; it rolls itself back.
 3. **Deploy the Edge Functions** in `supabase/functions/`: `explain-dish`, `scan-menu`, `kakao-places`.
 4. **Set the Edge Function secrets** (Supabase → Edge Functions → Secrets). Only the **names** are listed here, never the values:
 
@@ -190,7 +190,7 @@ flowchart LR
 | Member | GitHub | Main areas |
 |---|---|---|
 | Adib Fahmi | [@Adiboba](https://github.com/Adiboba) | Supabase database and security, data (Ansan import, chain and typical menus), owner approval, reviews |
-| Irfan Aiman | [@Irfnaimann02](https://github.com/Irfnaimann02) | Map and pins, device fixes (iPhone, web, wide screens), demo and pitch |
+| Irfan Aiman | [@Irfnaimann02](https://github.com/Irfnaimann02) | Home ranking and search, trust badges, live location and directions, Kakao place search, device fixes (iPhone, web, wide screens), PR reviews, demo and pitch |
 | Aqil | [@Soy05](https://github.com/Soy05) | Owner Portal (dashboard, restaurant and menu management), screen design |
 | Nik Ammar | [@nikmar9705](https://github.com/nikmar9705) | AI features (Why?, Menu Scanner), login and account, saved profile and favourites |
 
