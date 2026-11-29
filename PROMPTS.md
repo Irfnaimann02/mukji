@@ -287,3 +287,10 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Changes by me: reviewed the names. Rules: official English where the brand uses it, a plain description otherwise, brand coinages romanized with a hint of what the dish is; marked in every file's notes and the README as translated by Mukji, not official. Names only, no allergen tags changed. 046 updates `chain_menu_dishes` and the branch copies in `dishes`, and only where the English name is still a copy of the Korean one. Checked the live database has the same 455 dishes (same chain, dish number and Korean name). Tested locally: 455 source rows and 5,696 branch dishes translated, second run changes nothing.
 - Files changed: `supabase/data/chains/{bbq,bhc,bonjuk,burgerking,goobne,kfc,kyochon,lotteria}.json`, `supabase/data/chains/README.md`, `scripts/chain_menus/build_046.py` (new), `supabase/sql/046_chain_dish_english_names.sql` (new), `PROMPTS.md`.
 
+## 2026-11-28 — #128 Week 13 README (Adib)
+- Tool: Claude (Claude Code)
+- Prompt: write the Week 13 README; the worksheet asks for problem, users, how to run, architecture and team, secret handling, and that a teammate can run the app from the README alone.
+- Output used: a rewritten `README.md` (it still said "Planning, Week 7"): problem, users, features, an honest data table, how to run, setting up a new Supabase project (SQL order, Edge Functions, secret names without values, email OTP and SMTP, team members), an architecture diagram, a secrets table, the team and the docs.
+- Changes by me: checked each claim against the code (row-level security for reviews, the AI limits in SQL 027, the Edge Function secret names, the SQL files to skip). Tested the run steps on a fresh clone of main: `npm install` (32 s), `tsc`, lint, 160 tests and a web build all pass. Scanned the whole commit history of every branch for API keys, service keys and passwords: none found.
+- Files changed: `README.md`, `PROMPTS.md`.
+
