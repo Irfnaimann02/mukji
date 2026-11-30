@@ -26,9 +26,9 @@ import { signOutAndReturnToWelcome } from '@/logic/session-service';
 import { showAlert } from '@/components/show-alert';
 import { UserFacingError, userMessage } from '@/logic/user-error';
 
-const BLUE = '#F26A21';
-const NAVY = '#171717';
-const MUTED = '#64748B';
+const ACCENT = '#F26A21';
+const INK = '#171717';
+const MUTED = '#6B6460';
 
 export default function OwnerLoginScreen() {
   const auth = useAuth();
@@ -125,9 +125,9 @@ export default function OwnerLoginScreen() {
         options={{
           headerShown: true,
           title: t('ownerLoginTitle'),
-          headerTintColor: NAVY,
+          headerTintColor: INK,
           headerShadowVisible: false,
-          headerStyle: { backgroundColor: '#F5F8FC' },
+          headerStyle: { backgroundColor: '#FFF9F5' },
         }}
       />
 
@@ -146,7 +146,7 @@ export default function OwnerLoginScreen() {
 
         {!auth.ready ? (
           <View style={styles.loadingCard}>
-            <ActivityIndicator size="large" color={BLUE} />
+            <ActivityIndicator size="large" color={ACCENT} />
           </View>
         ) : signedInAsOwner ? (
           <View style={styles.card}>
@@ -162,7 +162,7 @@ export default function OwnerLoginScreen() {
               </Text>
             ) : (
               <View style={styles.infoBox}>
-                <Ionicons name="information-circle-outline" size={19} color={BLUE} />
+                <Ionicons name="information-circle-outline" size={19} color={ACCENT} />
                 <Text style={styles.infoText}>{t('notLinkedToRestaurant')}</Text>
               </View>
             )}
@@ -192,7 +192,7 @@ export default function OwnerLoginScreen() {
           <View style={styles.card}>
             <View style={styles.cardHeadingRow}>
               <View style={styles.cardHeadingIcon}>
-                <Ionicons name="lock-closed-outline" size={20} color={BLUE} />
+                <Ionicons name="lock-closed-outline" size={20} color={ACCENT} />
               </View>
               <View style={styles.cardHeadingCopy}>
                 <Text style={styles.cardTitle}>{t('ownerLoginTitle')}</Text>
@@ -210,7 +210,7 @@ export default function OwnerLoginScreen() {
             <TextInput
               style={[styles.input, codeSent && styles.inputDisabled]}
               placeholder="owner@example.com"
-              placeholderTextColor="#94A3B8"
+              placeholderTextColor="#A39A94"
               autoCapitalize="none"
               autoCorrect={false}
               keyboardType="email-address"
@@ -245,7 +245,7 @@ export default function OwnerLoginScreen() {
                 <TextInput
                   style={styles.input}
                   placeholder={t('codePlaceholder')}
-                  placeholderTextColor="#94A3B8"
+                  placeholderTextColor="#A39A94"
                   keyboardType="number-pad"
                   textContentType="oneTimeCode"
                   value={code}
@@ -309,7 +309,7 @@ export default function OwnerLoginScreen() {
           onPress={onContinueToUserMode}
           disabled={busy}
           accessibilityRole="button">
-          <Ionicons name="arrow-back" size={17} color={BLUE} />
+          <Ionicons name="arrow-back" size={17} color={ACCENT} />
           <Text style={styles.backToUserText}>{t('backToUserModeContinueGuest')}</Text>
         </Pressable>
 
@@ -322,7 +322,7 @@ export default function OwnerLoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F8FC' },
+  safeArea: { flex: 1, backgroundColor: '#FFF9F5' },
   page: {
     flexGrow: 1,
     paddingHorizontal: 20,
@@ -335,15 +335,15 @@ const styles = StyleSheet.create({
     width: 62,
     height: 62,
     borderRadius: 19,
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 5,
   },
-  brandName: { color: NAVY, fontSize: 21, fontWeight: '900', letterSpacing: 2.2 },
-  brandEyebrow: { color: BLUE, fontSize: 10, fontWeight: '800', letterSpacing: 1.8 },
+  brandName: { color: INK, fontSize: 21, fontWeight: '900', letterSpacing: 2.2 },
+  brandEyebrow: { color: ACCENT, fontSize: 10, fontWeight: '800', letterSpacing: 1.8 },
   heroTitle: {
-    color: NAVY,
+    color: INK,
     fontSize: 23,
     lineHeight: 30,
     fontWeight: '800',
@@ -370,7 +370,7 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     backgroundColor: '#FFFFFF',
     borderWidth: 1,
-    borderColor: '#E6ECF3',
+    borderColor: '#EFE7E1',
     shadowColor: '#171717',
     shadowOpacity: 0.06,
     shadowRadius: 18,
@@ -387,21 +387,21 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   cardHeadingCopy: { flex: 1, gap: 3 },
-  cardTitle: { color: NAVY, fontSize: 17, fontWeight: '800' },
+  cardTitle: { color: INK, fontSize: 17, fontWeight: '800' },
   cardHint: { color: MUTED, fontSize: 12, lineHeight: 18 },
   description: { color: MUTED, fontSize: 13, lineHeight: 20 },
   progressRow: { flexDirection: 'row', gap: 6 },
-  progressSegment: { flex: 1, height: 4, borderRadius: 4, backgroundColor: '#E8EDF3' },
-  progressActive: { backgroundColor: BLUE },
+  progressSegment: { flex: 1, height: 4, borderRadius: 4, backgroundColor: '#EFE7E1' },
+  progressActive: { backgroundColor: ACCENT },
   input: {
     minHeight: 52,
     borderWidth: 1,
-    borderColor: '#D8E1EC',
+    borderColor: '#E2DAD3',
     borderRadius: 12,
     paddingHorizontal: 15,
     paddingVertical: 12,
     fontSize: 15,
-    color: NAVY,
+    color: INK,
     backgroundColor: '#FFFFFF',
   },
   inputDisabled: { backgroundColor: '#F3F6FA', color: MUTED },
@@ -409,7 +409,7 @@ const styles = StyleSheet.create({
     minHeight: 52,
     paddingHorizontal: 17,
     borderRadius: 12,
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
     flexDirection: 'row',
@@ -421,14 +421,14 @@ const styles = StyleSheet.create({
   secondaryButton: {
     minHeight: 48,
     borderWidth: 1,
-    borderColor: '#D8E1EC',
+    borderColor: '#E2DAD3',
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
     backgroundColor: '#FFFFFF',
   },
-  secondaryButtonText: { color: NAVY, fontSize: 14, fontWeight: '700' },
-  link: { color: BLUE, textAlign: 'center', fontSize: 13, fontWeight: '700', padding: 5 },
+  secondaryButtonText: { color: INK, fontSize: 14, fontWeight: '700' },
+  link: { color: ACCENT, textAlign: 'center', fontSize: 13, fontWeight: '700', padding: 5 },
   statusIcon: {
     width: 48,
     height: 48,
@@ -464,6 +464,6 @@ const styles = StyleSheet.create({
     padding: 10,
   },
   backToUserPressed: { opacity: 0.7 },
-  backToUserText: { color: BLUE, fontSize: 13, fontWeight: '700', textAlign: 'center' },
-  footerNote: { color: '#94A3B8', fontSize: 11, textAlign: 'center', letterSpacing: 0.3 },
+  backToUserText: { color: ACCENT, fontSize: 13, fontWeight: '700', textAlign: 'center' },
+  footerNote: { color: '#A39A94', fontSize: 11, textAlign: 'center', letterSpacing: 0.3 },
 });

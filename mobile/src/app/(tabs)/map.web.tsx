@@ -47,7 +47,7 @@ export default function MapScreenWeb() {
         onPress={() => router.push('/search')}
         accessibilityRole="button"
         accessibilityLabel={t('searchRestaurantsOrFood')}>
-        <Ionicons name="search" size={20} color="#8a94a3" />
+        <Ionicons name="search" size={20} color="#857C76" />
         <Text style={styles.searchText}>{t('searchRestaurantsOrFood')}</Text>
       </Pressable>
 
@@ -96,7 +96,7 @@ export default function MapScreenWeb() {
                 ) : null}
               </View>
 
-              <Ionicons name="chevron-forward" size={18} color="#9aa8b8" />
+              <Ionicons name="chevron-forward" size={18} color="#A39A94" />
             </Pressable>
           )}
         />
@@ -109,7 +109,7 @@ export default function MapScreenWeb() {
 const styles = StyleSheet.create({
   screen: {
     flex: 1,
-    backgroundColor: '#f4f7fa',
+    backgroundColor: '#FFF9F5',
   },
   map: {
     height: 360,
@@ -129,10 +129,10 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#EFE7E1',
   },
   searchText: {
-    color: '#8a94a3',
+    color: '#857C76',
     fontSize: 15,
   },
   list: {
@@ -166,7 +166,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconFaded: {
-    borderColor: '#9aa8b8',
+    borderColor: '#A39A94',
   },
   iconText: {
     fontSize: 20,
@@ -178,7 +178,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   badges: {
     flexDirection: 'row',
@@ -195,7 +195,7 @@ const styles = StyleSheet.create({
     alignSelf: 'flex-start',
   },
   badgeMuted: {
-    color: '#6b7280',
-    borderColor: '#cbd5e1',
+    color: '#6B6460',
+    borderColor: '#D9CFC7',
   },
 });

@@ -248,7 +248,7 @@ export function ReviewSection({ restaurant }: { restaurant: Restaurant }) {
             value={body}
             onChangeText={setBody}
             placeholder={t('reviewBodyPlaceholder')}
-            placeholderTextColor="#8a97a8"
+            placeholderTextColor="#857C76"
             multiline
             maxLength={REVIEW_BODY_MAX}
           />
@@ -273,7 +273,7 @@ export function ReviewSection({ restaurant }: { restaurant: Restaurant }) {
             onPress={() => void handleCheckIn()}>
             {checkingIn ? (
               <View style={styles.busyRow}>
-                <ActivityIndicator size="small" color="#1b5fad" />
+                <ActivityIndicator size="small" color="#F15A3B" />
                 <Text style={styles.secondaryButtonText}>{t('checkingIn')}</Text>
               </View>
             ) : (
@@ -285,7 +285,7 @@ export function ReviewSection({ restaurant }: { restaurant: Restaurant }) {
 
       {/* The reviews */}
       {reviews === null ? (
-        <ActivityIndicator style={styles.loading} color="#1b5fad" />
+        <ActivityIndicator style={styles.loading} color="#F15A3B" />
       ) : loadFailed ? (
         <Text style={styles.muted}>{t('reviewsLoadFailed')}</Text>
       ) : reviews.length === 0 ? (
@@ -321,49 +321,49 @@ export function ReviewSection({ restaurant }: { restaurant: Restaurant }) {
 const styles = StyleSheet.create({
   section: { gap: 10, marginTop: 16 },
   headerRow: { flexDirection: 'row', justifyContent: 'space-between', alignItems: 'center', gap: 8 },
-  heading: { fontSize: 18, fontWeight: '600', color: '#14213d' },
-  summary: { color: '#14213d', fontWeight: '700' },
+  heading: { fontSize: 18, fontWeight: '600', color: '#1E1E1E' },
+  summary: { color: '#1E1E1E', fontWeight: '700' },
   card: { backgroundColor: '#fff', borderRadius: 14, padding: 14, gap: 8 },
-  cardTitle: { fontSize: 16, fontWeight: '700', color: '#14213d', flexShrink: 1 },
-  cardText: { color: '#6b7a8d', lineHeight: 20 },
-  label: { color: '#14213d', fontWeight: '600', marginTop: 4 },
+  cardTitle: { fontSize: 16, fontWeight: '700', color: '#1E1E1E', flexShrink: 1 },
+  cardText: { color: '#6B6460', lineHeight: 20 },
+  label: { color: '#1E1E1E', fontWeight: '600', marginTop: 4 },
   starRow: { flexDirection: 'row', gap: 6 },
-  starButton: { fontSize: 30, color: '#c3ccd8' },
+  starButton: { fontSize: 30, color: '#D9CFC7' },
   starOn: { color: '#f2a900' },
   chipRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 6 },
-  chip: { borderWidth: 1, borderColor: '#c3ccd8', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
+  chip: { borderWidth: 1, borderColor: '#D9CFC7', borderRadius: 16, paddingHorizontal: 12, paddingVertical: 6 },
   chipOn: { borderColor: '#2e7d32', backgroundColor: '#e8f5e9' },
-  chipText: { color: '#4a5a6e', fontWeight: '600' },
+  chipText: { color: '#4A4440', fontWeight: '600' },
   chipTextOn: { color: '#2e7d32' },
   input: {
     minHeight: 90,
     borderWidth: 1,
-    borderColor: '#d5dde7',
+    borderColor: '#E2DAD3',
     borderRadius: 10,
     padding: 10,
     textAlignVertical: 'top',
-    color: '#14213d',
+    color: '#1E1E1E',
     backgroundColor: '#fafcfe',
   },
-  counter: { alignSelf: 'flex-end', color: '#8a97a8', fontSize: 12 },
-  primaryButton: { backgroundColor: '#1b5fad', padding: 13, borderRadius: 10, alignItems: 'center' },
+  counter: { alignSelf: 'flex-end', color: '#857C76', fontSize: 12 },
+  primaryButton: { backgroundColor: '#F15A3B', padding: 13, borderRadius: 10, alignItems: 'center' },
   primaryButtonText: { color: '#fff', fontWeight: '700' },
   secondaryButton: {
     borderWidth: 1,
-    borderColor: '#1b5fad',
+    borderColor: '#F15A3B',
     padding: 12,
     borderRadius: 10,
     alignItems: 'center',
     backgroundColor: '#fff',
   },
-  secondaryButtonText: { color: '#1b5fad', fontWeight: '700' },
+  secondaryButtonText: { color: '#F15A3B', fontWeight: '700' },
   busyRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   disabled: { opacity: 0.5 },
-  muted: { color: '#6b7a8d' },
+  muted: { color: '#6B6460' },
   loading: { marginVertical: 8 },
   review: { backgroundColor: '#fff', borderRadius: 12, padding: 12, gap: 6 },
   reviewStars: { color: '#f2a900', fontSize: 16 },
-  date: { color: '#8a97a8', fontSize: 12 },
+  date: { color: '#857C76', fontSize: 12 },
   verified: {
     alignSelf: 'flex-start',
     color: '#2e7d32',
@@ -377,8 +377,8 @@ const styles = StyleSheet.create({
   },
   checkIn: {
     alignSelf: 'flex-start',
-    color: '#4a5a6e',
-    backgroundColor: '#eef2f7',
+    color: '#4A4440',
+    backgroundColor: '#F3EEEA',
     fontSize: 12,
     fontWeight: '700',
     paddingHorizontal: 8,
@@ -387,13 +387,13 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   tag: {
-    color: '#4a5a6e',
-    backgroundColor: '#eef2f7',
+    color: '#4A4440',
+    backgroundColor: '#F3EEEA',
     fontSize: 12,
     paddingHorizontal: 8,
     paddingVertical: 3,
     borderRadius: 6,
     overflow: 'hidden',
   },
-  body: { color: '#14213d', lineHeight: 20 },
+  body: { color: '#1E1E1E', lineHeight: 20 },
 });

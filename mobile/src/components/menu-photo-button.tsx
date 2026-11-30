@@ -69,7 +69,7 @@ export function MenuPhotoButton({ restaurant }: { restaurant: Restaurant }) {
   return (
     <View style={styles.card}>
       <View style={styles.titleRow}>
-        <Ionicons name="camera-outline" size={20} color="#1b5fad" />
+        <Ionicons name="camera-outline" size={20} color="#F15A3B" />
         <Text style={styles.title}>{t('menuPhotoTitle')}</Text>
       </View>
 
@@ -87,7 +87,7 @@ export function MenuPhotoButton({ restaurant }: { restaurant: Restaurant }) {
             value={note}
             onChangeText={setNote}
             placeholder={t('menuPhotoNotePlaceholder')}
-            placeholderTextColor="#8a97a8"
+            placeholderTextColor="#857C76"
             maxLength={MENU_PHOTO_NOTE_MAX}
           />
           <View style={styles.row}>
@@ -109,7 +109,7 @@ export function MenuPhotoButton({ restaurant }: { restaurant: Restaurant }) {
             </Pressable>
           )}
           <Pressable style={[styles.button, styles.secondary]} onPress={() => void choosePhoto()}>
-            <Ionicons name="images-outline" size={17} color="#1b5fad" />
+            <Ionicons name="images-outline" size={17} color="#F15A3B" />
             <Text style={styles.secondaryText}>{t('menuPhotoChoose')}</Text>
           </Pressable>
         </View>
@@ -121,16 +121,16 @@ export function MenuPhotoButton({ restaurant }: { restaurant: Restaurant }) {
 const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 14, padding: 14, gap: 8, marginTop: 12 },
   titleRow: { flexDirection: 'row', alignItems: 'center', gap: 8 },
-  title: { fontSize: 16, fontWeight: '700', color: '#14213d' },
-  sub: { color: '#6b7a8d', lineHeight: 20 },
+  title: { fontSize: 16, fontWeight: '700', color: '#1E1E1E' },
+  sub: { color: '#6B6460', lineHeight: 20 },
   thanks: { color: '#2e7d32', fontWeight: '700', lineHeight: 20 },
-  preview: { width: '100%', height: 220, borderRadius: 10, backgroundColor: '#eef2f7' },
+  preview: { width: '100%', height: 220, borderRadius: 10, backgroundColor: '#F3EEEA' },
   input: {
     borderWidth: 1,
-    borderColor: '#d5dde7',
+    borderColor: '#E2DAD3',
     borderRadius: 10,
     padding: 10,
-    color: '#14213d',
+    color: '#1E1E1E',
     backgroundColor: '#fafcfe',
   },
   row: { flexDirection: 'row', gap: 8 },
@@ -138,14 +138,14 @@ const styles = StyleSheet.create({
     flex: 1,
     flexDirection: 'row',
     gap: 6,
-    backgroundColor: '#1b5fad',
+    backgroundColor: '#F15A3B',
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonText: { color: '#fff', fontWeight: '700' },
-  secondary: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#1b5fad' },
-  secondaryText: { color: '#1b5fad', fontWeight: '700' },
+  secondary: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#F15A3B' },
+  secondaryText: { color: '#F15A3B', fontWeight: '700' },
   disabled: { opacity: 0.5 },
 });

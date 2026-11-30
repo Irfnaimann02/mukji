@@ -219,9 +219,9 @@ const styles = StyleSheet.create({
   stepTitleCurrent: { color: '#7A5200' },
   stepTitleTodo: { color: '#4A4440', fontWeight: '600' },
   actions: { paddingHorizontal: 16, paddingTop: 12, paddingBottom: 12, gap: 6 },
-  primary: { height: 52, borderRadius: 14, backgroundColor: '#1B5FAD', alignItems: 'center', justifyContent: 'center' },
+  primary: { height: 52, borderRadius: 14, backgroundColor: '#F15A3B', alignItems: 'center', justifyContent: 'center' },
   primaryText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },
   secondary: { height: 44, borderRadius: 14, alignItems: 'center', justifyContent: 'center' },
-  secondaryText: { color: '#1B5FAD', fontSize: 15, fontWeight: '600' },
+  secondaryText: { color: '#F15A3B', fontSize: 15, fontWeight: '600' },
   footnote: { color: '#6B6460', fontSize: 12, textAlign: 'center' },
 });

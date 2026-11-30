@@ -62,7 +62,7 @@ export default function UserLoginScreen() {
     <View style={styles.screen}>
       <Stack.Screen options={{ title: t('userAccountTitle'), headerShown: true }} />
       <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-        <View style={styles.icon}><Ionicons name="person-outline" size={30} color="#1b5fad" /></View>
+        <View style={styles.icon}><Ionicons name="person-outline" size={30} color="#F15A3B" /></View>
         <Text style={styles.title}>{t('userSignUpLoginTitle')}</Text>
         <Text style={styles.description}>{t('userSignUpLoginDescription')}</Text>
         {!codeSent ? (
@@ -89,15 +89,15 @@ export default function UserLoginScreen() {
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: '#f4f7fa' },
+  screen: { flex: 1, backgroundColor: '#FFF9F5' },
   page: { flexGrow: 1, padding: 22, justifyContent: 'center', gap: 14 },
-  icon: { alignSelf: 'center', width: 62, height: 62, borderRadius: 19, backgroundColor: '#e8f0fb', alignItems: 'center', justifyContent: 'center' },
-  title: { color: '#14213d', fontSize: 23, fontWeight: '800', textAlign: 'center' },
-  description: { color: '#6b7a8d', lineHeight: 21, textAlign: 'center' },
-  input: { borderWidth: 1, borderColor: '#cfd8e3', borderRadius: 11, padding: 14, backgroundColor: '#fff', fontSize: 16 },
-  button: { minHeight: 49, borderRadius: 11, backgroundColor: '#1b5fad', alignItems: 'center', justifyContent: 'center' },
+  icon: { alignSelf: 'center', width: 62, height: 62, borderRadius: 19, backgroundColor: '#FCEDE6', alignItems: 'center', justifyContent: 'center' },
+  title: { color: '#1E1E1E', fontSize: 23, fontWeight: '800', textAlign: 'center' },
+  description: { color: '#6B6460', lineHeight: 21, textAlign: 'center' },
+  input: { borderWidth: 1, borderColor: '#D9CFC7', borderRadius: 11, padding: 14, backgroundColor: '#fff', fontSize: 16 },
+  button: { minHeight: 49, borderRadius: 11, backgroundColor: '#F15A3B', alignItems: 'center', justifyContent: 'center' },
   buttonText: { color: '#fff', fontWeight: '800' },
   textButton: { alignItems: 'center', padding: 8 },
-  link: { color: '#1b5fad', fontWeight: '700' },
+  link: { color: '#F15A3B', fontWeight: '700' },
   error: { color: '#b3261e' },
 });

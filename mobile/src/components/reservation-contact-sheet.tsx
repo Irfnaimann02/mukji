@@ -169,35 +169,35 @@ const styles = StyleSheet.create({
     width: 42,
     height: 5,
     borderRadius: 4,
-    backgroundColor: '#dbe3ec',
+    backgroundColor: '#E2DAD3',
     marginBottom: 8,
   },
   title: {
     fontSize: 20,
     fontWeight: '700',
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   name: {
     fontSize: 17,
     fontWeight: '600',
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   koreanName: {
-    color: '#6b7a8d',
+    color: '#6B6460',
   },
   phoneBox: {
-    backgroundColor: '#f4f7fa',
+    backgroundColor: '#FFF9F5',
     borderRadius: 12,
     padding: 14,
     gap: 5,
     marginTop: 6,
   },
   phoneLabel: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     fontSize: 12,
   },
   phone: {
-    color: '#14213d',
+    color: '#1E1E1E',
     fontSize: 19,
     fontWeight: '700',
   },
@@ -213,40 +213,40 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   callButton: {
-    backgroundColor: '#1b5fad',
+    backgroundColor: '#F15A3B',
   },
   copyButton: {
-    backgroundColor: '#e8f0fb',
+    backgroundColor: '#FCEDE6',
   },
   callText: {
     color: '#fff',
     fontWeight: '700',
   },
   copyText: {
-    color: '#1b5fad',
+    color: '#F15A3B',
     fontWeight: '700',
   },
   disabled: {
     opacity: 0.45,
   },
   note: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     fontSize: 13,
     marginTop: 8,
   },
   phraseBox: {
-    backgroundColor: '#eef4fb',
+    backgroundColor: '#FDF3EF',
     borderRadius: 12,
     padding: 14,
     gap: 6,
   },
   phraseKo: {
-    color: '#14213d',
+    color: '#1E1E1E',
     fontSize: 18,
     fontWeight: '700',
   },
   phraseEn: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     fontSize: 13,
   },
   closeButton: {
@@ -254,7 +254,7 @@ const styles = StyleSheet.create({
     padding: 12,
   },
   closeText: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     fontWeight: '600',
   },
 });

@@ -156,7 +156,7 @@ export function RestaurantPreview({ pin, from, onClose }: Props) {
           <Ionicons
             name={isFavourite ? 'star' : 'star-outline'}
             size={22}
-            color={isFavourite ? '#e0a000' : '#6b7a8d'}
+            color={isFavourite ? '#e0a000' : '#6B6460'}
           />
         </Pressable>
       )}
@@ -218,5 +218,5 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     backgroundColor: '#f0f3f7',
   },
-  more: { fontSize: 13, color: '#1b5fad', marginTop: 6 },
+  more: { fontSize: 13, color: '#F15A3B', marginTop: 6 },
 });
