@@ -42,7 +42,7 @@ export default function WelcomeScreen() {
 
         if (!alive || destination === 'welcome') return;
 
-        router.replace(destination === 'business' ? '/owner' : '/(tabs)/map');
+        router.replace(destination === 'business' ? '/owner' : '/(tabs)/home');
       } catch {
         // If preferences or auth cannot be read, show the welcome screen.
       } finally {
@@ -62,7 +62,7 @@ export default function WelcomeScreen() {
 
     try {
       await startGuestExperience();
-      router.replace('/(tabs)/map');
+      router.replace('/(tabs)/home');
     } catch (error) {
       showAlert(
         t('couldNotContinue'),

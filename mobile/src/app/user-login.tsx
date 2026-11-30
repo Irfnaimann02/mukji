@@ -50,7 +50,7 @@ export default function UserLoginScreen() {
     try {
       await verifyEmailCode(email, code);
       await setAppMode('user');
-      router.replace('/(tabs)/map');
+      router.replace('/(tabs)/home');
     } catch (error) {
       showAlert(t('couldNotSignIn'), userMessage(error, t('pleaseTryAgain'), t));
     } finally {
