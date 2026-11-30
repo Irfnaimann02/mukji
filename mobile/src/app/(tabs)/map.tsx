@@ -4,7 +4,14 @@ import { useLiveLocation } from '@/hooks/use-live-location';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
 import { getMapPins, type MapPin } from '@/logic/map-pins';
-import { pinSizeFor, pinsInView, zoomedInEnough, type MapRegion } from '@/logic/map-zoom';
+import {
+  DEFAULT_MAP_HEIGHT_PX,
+  OPENING_LATITUDE_DELTA,
+  pinSizeFor,
+  pinsInView,
+  zoomedInEnough,
+  type MapRegion,
+} from '@/logic/map-zoom';
 import { distanceInMeters, ERICA_CENTRE, type Point } from '@/logic/nearby-service';
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
@@ -16,8 +23,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 const ERICA_REGION = {
   latitude: 37.2967,
   longitude: 126.836,
-  latitudeDelta: 0.01,
-  longitudeDelta: 0.01,
+  latitudeDelta: OPENING_LATITUDE_DELTA,
+  longitudeDelta: OPENING_LATITUDE_DELTA,
 };
 
 const SEARCH_BAR_HEIGHT = 48;
@@ -48,12 +55,14 @@ export default function MapScreen() {
   const [region, setRegion] = useState<MapRegion>(ERICA_REGION);
   const zoomedIn = zoomedInEnough(region);
   const zoomSize = pinSizeFor(region) ?? 'dot'; // smaller pins the further out you zoom
+  // the map's real height on screen, so pins are spaced by their real size (see map-zoom.ts)
+  const [mapHeight, setMapHeight] = useState(DEFAULT_MAP_HEIGHT_PX);
   const visiblePins = useMemo(() => {
-    const shown = pinsInView(pins, region);
+    const shown = pinsInView(pins, region, mapHeight);
     // keep the selected pin even if it just left the view
     if (selectedPin && !shown.some((pin) => pin.id === selectedPin.id)) shown.push(selectedPin);
     return shown;
-  }, [pins, region, selectedPin]);
+  }, [pins, region, mapHeight, selectedPin]);
   // A custom marker is redrawn every frame while tracksViewChanges is on, which makes
   // panning with hundreds of pins slow. Keep it on only briefly after the pins change,
   // long enough for their icons and names to draw, then freeze them.
@@ -73,7 +82,7 @@ export default function MapScreen() {
     movedToMe.current = true;
     setCentre(me);
     mapRef.current?.animateToRegion(
-      { latitude: me.lat, longitude: me.lng, latitudeDelta: 0.01, longitudeDelta: 0.01 },
+      { latitude: me.lat, longitude: me.lng, latitudeDelta: OPENING_LATITUDE_DELTA, longitudeDelta: OPENING_LATITUDE_DELTA },
       500
     );
   }, [me]);
@@ -84,8 +93,8 @@ export default function MapScreen() {
       {
         latitude: me.lat,
         longitude: me.lng,
-        latitudeDelta: 0.01,
-        longitudeDelta: 0.01,
+        latitudeDelta: OPENING_LATITUDE_DELTA,
+        longitudeDelta: OPENING_LATITUDE_DELTA,
       },
       500
     );
@@ -120,6 +129,7 @@ export default function MapScreen() {
       <MapView
         ref={mapRef}
         style={styles.map}
+        onLayout={(event) => setMapHeight(event.nativeEvent.layout.height || DEFAULT_MAP_HEIGHT_PX)}
         initialRegion={ERICA_REGION}
         showsUserLocation
         showsMyLocationButton={false}

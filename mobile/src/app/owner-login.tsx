@@ -108,10 +108,18 @@ export default function OwnerLoginScreen() {
     });
 
   const onSignOut = () =>
-    run(async () => {
-      await signOutAndReturnToWelcome();
-      router.replace('/');
-    });
+    showAlert(t('signOutQuestion'), t('signOutAndReturnWelcome'), [
+      { text: t('cancel'), style: 'cancel' },
+      {
+        text: t('signOut'),
+        style: 'destructive',
+        onPress: () =>
+          run(async () => {
+            await signOutAndReturnToWelcome();
+            router.replace('/');
+          }),
+      },
+    ]);
 
   const onContinueToUserMode = () =>
     run(async () => {
