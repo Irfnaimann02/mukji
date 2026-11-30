@@ -319,3 +319,12 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Changes by me: used the pin sizes from `restaurant-pin.tsx` instead of a share of the screen; left the selected pin as is (always full size, Nik's nit).
 - Checked: the 4 new tests (pins across a grid line, icons 25 px vs 45 px apart side by side, full pins wider than tall, a shorter map) fail on the old code and pass now; tsc, lint and all 173 tests pass. Merged the latest main (#133) and kept both PROMPTS entries.
 - Files changed: `mobile/src/logic/map-zoom.ts`, `mobile/src/logic/__tests__/map-zoom.test.ts`, `mobile/src/app/(tabs)/map.tsx`, `PROMPTS.md`.
+
+## 2026-11-30 — #143 opening hours and closed days for customers (Adib)
+- Tool: Claude (Claude Code)
+- Prompt: owners can mark days as closed and set opening hours, but customers can't see them, which is inconvenient; check what else uses them.
+- Found: only the Owner Portal read `opening_hours` / `closed_days` (SQL 039). The restaurant page never showed them and the booking form let users book a table on a closed day or at 3 a.m.
+- Output used: `opening-hours.ts` (today's status, the week, whether a slot is within hours, closing after midnight); the user-side `Restaurant` now carries the owner's hours; `OpeningHoursCard` on the restaurant page shows "Open today · 11:00–21:00" / "Closed today" and the week on tap, or "Opening hours not listed"; the booking form greys out closed days and only shows times within opening hours.
+- Changes by me: unknown hours never block a booking and are never shown as "closed" (most places have no owner, so no hours); broken times from the owner are ignored instead of blocking; no SQL change this time (a database check on bookings could come later with its own SQL number).
+- Checked: tsc, lint and all 184 tests pass (9 new in `opening-hours.test.ts`, including "a closed day cannot be booked", which the old form allowed).
+- Files changed: `mobile/src/logic/opening-hours.ts` (new), `mobile/src/logic/__tests__/opening-hours.test.ts` (new), `mobile/src/components/opening-hours-card.tsx` (new), `mobile/src/app/restaurant/[id].tsx`, `mobile/src/app/reserve-form.tsx`, `mobile/src/data/restaurant-repository.ts`, `mobile/src/data/types.ts`, `mobile/src/i18n/translations.ts`, `PROMPTS.md`.

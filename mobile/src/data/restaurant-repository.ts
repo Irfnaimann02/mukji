@@ -1,3 +1,4 @@
+import { OPENING_DAYS, openingHoursFromUnknown, stringArrayFromUnknown } from '@/logic/owner-restaurant-management';
 
 import { MOCK_RESTAURANTS } from './mock-restaurants';
 import { supabase } from './supabase';
@@ -202,6 +203,11 @@ function toRestaurant(
     dishes,
     source: 'mukji',
     kakaoPlaceId: row.kakao_place_id ?? undefined,
+    // #5 owner-set hours and closed days, so customers can see them and not book a closed day
+    openingHours: openingHoursFromUnknown(row.opening_hours),
+    closedDays: stringArrayFromUnknown(row.closed_days).filter((day): day is (typeof OPENING_DAYS)[number]['key'] =>
+      OPENING_DAYS.some((known) => known.key === day),
+    ),
   };
 }
 

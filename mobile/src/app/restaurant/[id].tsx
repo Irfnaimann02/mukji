@@ -18,6 +18,7 @@ import {
 } from 'react-native';
 
 import { DishList } from '@/components/dish-list';
+import { OpeningHoursCard } from '@/components/opening-hours-card';
 import { MenuPhotoButton } from '@/components/menu-photo-button';
 import { ScanMenuCard } from '@/components/scan-menu-card';
 import { ReviewSection } from '@/components/review-section';
@@ -160,6 +161,9 @@ export default function RestaurantScreen() {
           {'₩'.repeat(restaurant.priceLevel)} ·{' '}
           {restaurant.address}
         </Text>
+
+        {/* #5 owner-set opening hours and closed days */}
+        {restaurant.source !== 'kakao' ? <OpeningHoursCard info={restaurant} /> : null}
 
         {/* Favourite button */}
         <Pressable
