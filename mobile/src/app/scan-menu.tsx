@@ -22,7 +22,7 @@ import {
 } from '@/logic/menu-scan';
 import { findRestaurant } from '@/logic/restaurant-service';
 
-const BLUE = '#1B5FAD';
+const ACCENT = '#F15A3B';
 
 // #10 part 2: Menu Scanner.
 // Photo of a menu -> scan-menu reads the dishes and likely ingredients ->
@@ -162,7 +162,7 @@ export default function ScanMenuScreen() {
             style={[styles.button, styles.secondary, reading && styles.disabled]}
             onPress={() => void choosePhoto()}
             disabled={reading}>
-            <Ionicons name="images-outline" size={17} color={BLUE} />
+            <Ionicons name="images-outline" size={17} color={ACCENT} />
             <Text style={styles.secondaryText}>{t('menuPhotoChoose')}</Text>
           </Pressable>
         </View>
@@ -171,7 +171,7 @@ export default function ScanMenuScreen() {
 
         {reading && (
           <View style={styles.reading}>
-            <ActivityIndicator color={BLUE} />
+            <ActivityIndicator color={ACCENT} />
             <Text style={styles.muted}>{t('scanMenuReading')}</Text>
           </View>
         )}
@@ -249,23 +249,23 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF4E5',
   },
   noticeText: { flex: 1, color: '#8A5300', fontSize: 13, lineHeight: 18 },
-  link: { color: BLUE, fontWeight: '700' },
+  link: { color: ACCENT, fontWeight: '700' },
   buttonRow: { flexDirection: 'row', gap: 8 },
   button: {
     flex: 1,
     flexDirection: 'row',
     gap: 6,
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
     paddingVertical: 12,
     borderRadius: 10,
     alignItems: 'center',
     justifyContent: 'center',
   },
   buttonText: { color: '#fff', fontWeight: '700' },
-  secondary: { backgroundColor: '#fff', borderWidth: 1, borderColor: BLUE },
-  secondaryText: { color: BLUE, fontWeight: '700' },
+  secondary: { backgroundColor: '#fff', borderWidth: 1, borderColor: ACCENT },
+  secondaryText: { color: ACCENT, fontWeight: '700' },
   disabled: { opacity: 0.5 },
-  preview: { width: '100%', height: 200, borderRadius: 12, backgroundColor: '#EEF2F7' },
+  preview: { width: '100%', height: 200, borderRadius: 12, backgroundColor: '#F3EEEA' },
   reading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   error: { color: '#B3402A', fontSize: 14, lineHeight: 20 },
   warning: {
@@ -288,8 +288,8 @@ const styles = StyleSheet.create({
   },
   dishTop: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   dishName: { color: '#1E1E1E', fontSize: 16, fontWeight: '700' },
-  question: { gap: 2, padding: 10, borderRadius: 10, backgroundColor: '#F4F8FD' },
-  questionLabel: { color: BLUE, fontSize: 12, fontWeight: '700' },
+  question: { gap: 2, padding: 10, borderRadius: 10, backgroundColor: '#FFF9F5' },
+  questionLabel: { color: ACCENT, fontSize: 12, fontWeight: '700' },
   questionKo: { color: '#1E1E1E', fontSize: 17, fontWeight: '700' },
   whyButton: { alignSelf: 'flex-start' },
 });

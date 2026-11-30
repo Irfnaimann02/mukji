@@ -21,7 +21,7 @@ type Props = {
 // The pin: white circle with the food-type emoji, green ring, and the safe count.
 // Only the emoji and a number go into this HTML, never restaurant text.
 function pinIcon(pin: MapPin): L.DivIcon {
-  const ring = pin.faded ? '#9aa8b8' : '#2e7d32';
+  const ring = pin.faded ? '#A39A94' : '#2e7d32';
   const bubble =
     pin.profileSet && pin.safeCount !== null && pin.safeCount > 0
       ? `<span style="position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2e7d32;color:#fff;font:700 11px sans-serif;display:flex;align-items:center;justify-content:center">${pin.safeCount}</span>`

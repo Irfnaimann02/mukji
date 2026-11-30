@@ -13,8 +13,8 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { useTranslation } from '@/hooks/use-translation';
 
-const BLUE = '#1b5fad';
-const GREY = '#8a94a3';
+const ACCENT = '#F15A3B';
+const GREY = '#857C76';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -64,13 +64,13 @@ export default function TabsLayout() {
       screenOptions={{
         headerShown: false,
         tabBarShowLabel: false, // icons only, like the sketch
-        tabBarActiveTintColor: BLUE,
+        tabBarActiveTintColor: ACCENT,
         tabBarInactiveTintColor: GREY,
         tabBarStyle: {
           height: 60 + bottom,
           paddingBottom: bottom,
           backgroundColor: '#fff',
-          borderTopColor: '#dbe3ec',
+          borderTopColor: '#E2DAD3',
         },
       }}>
       {/* The order here is the order on screen. "index" is the Search map, so the app opens on it. */}
@@ -133,14 +133,14 @@ const styles = StyleSheet.create({
     marginTop: -40, // lifts the circle above the bar
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
     borderWidth: 4,
-    borderColor: '#f4f7fa',
+    borderColor: '#FFF9F5',
     elevation: 6,
     shadowColor: '#000',
     shadowOpacity: 0.2,
     shadowRadius: 6,
     shadowOffset: { width: 0, height: 3 },
   },
-  circleIdle: { backgroundColor: '#6f9bd1' },
+  circleIdle: { backgroundColor: '#F59C86' },
 });

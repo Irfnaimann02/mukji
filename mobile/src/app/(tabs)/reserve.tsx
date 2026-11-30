@@ -15,7 +15,7 @@ import { openDirections } from '@/logic/directions';
 import { listRestaurantsByIds } from '@/logic/restaurant-service';
 import { showAlert } from '@/components/show-alert';
 
-const BLUE = '#1B5FAD';
+const ACCENT = '#F15A3B';
 const GREEN = '#2E8A55';
 const UNDO_MS = 5000;
 
@@ -203,13 +203,13 @@ export default function ReserveScreen() {
           <View style={styles.actions}>
             {phone !== '' && (
               <Pressable onPress={() => call(phone)} accessibilityRole="button" style={styles.action}>
-                <Ionicons name="call-outline" size={16} color={BLUE} />
+                <Ionicons name="call-outline" size={16} color={ACCENT} />
                 <Text style={styles.actionText}>{t('call')}</Text>
               </Pressable>
             )}
             {restaurant && (
               <Pressable onPress={() => directions(restaurant)} accessibilityRole="button" style={styles.action}>
-                <Ionicons name="navigate-outline" size={16} color={BLUE} />
+                <Ionicons name="navigate-outline" size={16} color={ACCENT} />
                 <Text style={styles.actionText}>{t('directions')}</Text>
               </Pressable>
             )}
@@ -283,7 +283,7 @@ export default function ReserveScreen() {
         </View>
 
         {loading ? (
-          <ActivityIndicator size="large" color={BLUE} style={styles.spinner} />
+          <ActivityIndicator size="large" color={ACCENT} style={styles.spinner} />
         ) : error ? (
           <View style={styles.empty}>
             <Ionicons name="alert-circle-outline" size={42} color="#857C76" />
@@ -299,7 +299,7 @@ export default function ReserveScreen() {
             {ongoing.length === 0 && (
               <View style={styles.empty}>
                 <View style={styles.emptyIcon}>
-                  <Ionicons name="calendar-outline" size={40} color={BLUE} />
+                  <Ionicons name="calendar-outline" size={40} color={ACCENT} />
                 </View>
                 <Text style={styles.emptyTitle}>{t('bookingNoneNow')}</Text>
                 <Text style={styles.emptyText}>{t('bookingNoneNowBody')}</Text>
@@ -391,7 +391,7 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   segmentText: { color: '#5E5752', fontSize: 15, fontWeight: '700' },
-  segmentTextOn: { color: BLUE },
+  segmentTextOn: { color: ACCENT },
   count: {
     minWidth: 20,
     height: 20,
@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 6,
     borderRadius: 10,
     overflow: 'hidden',
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
     color: '#FFFFFF',
     fontSize: 12,
     fontWeight: '700',
@@ -457,10 +457,10 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 12,
     borderWidth: 1,
-    borderColor: '#D5E2F3',
-    backgroundColor: '#F4F8FD',
+    borderColor: '#F6C9BC',
+    backgroundColor: '#FFF9F5',
   },
-  actionText: { color: BLUE, fontSize: 14, fontWeight: '600' },
+  actionText: { color: ACCENT, fontSize: 14, fontWeight: '600' },
   cancelLink: { height: 40, paddingHorizontal: 6, justifyContent: 'center' },
   cancelLinkText: { color: '#B3402A', fontSize: 14, fontWeight: '600' },
   confirmBox: { gap: 10, padding: 12, borderRadius: 14, backgroundColor: '#FBEBE7' },
@@ -484,7 +484,7 @@ const styles = StyleSheet.create({
     width: 88,
     height: 88,
     borderRadius: 44,
-    backgroundColor: '#E8F0FB',
+    backgroundColor: '#FCEDE6',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -498,7 +498,7 @@ const styles = StyleSheet.create({
     marginTop: 6,
     paddingHorizontal: 22,
     borderRadius: 14,
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
   },
   findText: { color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   toast: {
@@ -512,7 +512,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#2A2522',
   },
   toastText: { color: '#FFFFFF', fontSize: 14 },
-  undo: { color: '#9CC3F5', fontSize: 14, fontWeight: '700', paddingVertical: 8, paddingHorizontal: 4 },
+  undo: { color: '#F9C3B5', fontSize: 14, fontWeight: '700', paddingVertical: 8, paddingHorizontal: 4 },
   failed: { color: '#B3402A', fontSize: 13, textAlign: 'center' },
   historyList: { gap: 10 },
   historyRow: {
@@ -526,5 +526,5 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   historyName: { color: '#1E1E1E', fontSize: 15, fontWeight: '700' },
-  reviewLink: { marginTop: 2, color: BLUE, fontSize: 13, fontWeight: '600' },
+  reviewLink: { marginTop: 2, color: ACCENT, fontSize: 13, fontWeight: '600' },
 });

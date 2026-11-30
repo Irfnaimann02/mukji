@@ -364,6 +364,14 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Checked: tsc, lint and all 218 tests pass (new: fits-you, more diets, duplicate places); tested in the browser as guest and as vegan; SQL 048 checked in Supabase (BHC vegan count 3 → 2).
 - Files changed: `profile-filter.ts`, `map-pins.ts`, `home.tsx`, `map.web.tsx`, `web-map.tsx` (new), `dish-list.tsx`, `food-profile-form.tsx`, `types.ts`, `translations.ts`, `restaurant-service.ts`, `vercel.json` (new), `supabase/sql/048_sea_snail_seafood.sql`, `supabase/sql/049_more_diets.sql`, tests, `PROMPTS.md`.
 
+## 2026-11-30 — #149 orange instead of blue everywhere, and a loading state for search (Adib)
+- Tool: Claude (Claude Code)
+- Prompt: make everything that is blue orange to match the rest of the UI; and search has no loading state, so while it is still searching it already says nothing was found and users get confused.
+- Output used: every blue and blue-grey colour in the app screens and components swapped for the colours Home, Welcome and the Owner Portal already use: the blue accent (#1b5fad, 45 places) → the Mukji coral #F15A3B, navy text → the app's ink #1E1E1E, slate greys → the warm greys, light-blue fills → soft coral, blue-grey borders and backgrounds → the warm ones (217 changes in 33 files); constants named `BLUE` / `NAVY` renamed `ACCENT` / `INK`. Search: `search-status.ts` decides between idle / searching / no results / failed / results; the screen shows a "Searching…" spinner until the answer for the current text arrives, keeps older results faded instead of "no results", shows "Could not search right now" with Try again when the search fails, and waits 300 ms after the last key so one word is one search.
+- Changes by me: chose the coral from Home as the single accent; left the unused Expo template files (`animated-icon.tsx`, `themed-text.tsx`) and the dark-mode greys in `theme.ts` alone; pin category colours (e.g. purple) unchanged.
+- Checked: tsc, lint and all 220 tests pass (6 new in `search-status.test.ts`, including "just typed: searching, not no results"). Colours checked by listing every blue-hued colour left in app/ and components/ (none apart from the two unused template files); no screenshots possible here, so checked on a phone.
+- Files changed: 33 files under `mobile/src/app/` and `mobile/src/components/` (colours), `mobile/src/app/search.tsx`, `mobile/src/logic/search-status.ts` (new), `mobile/src/logic/__tests__/search-status.test.ts` (new), `mobile/src/i18n/translations.ts`, `PROMPTS.md`.
+
 ## 2026-11-30 — #151 map and Home suitability: fits / not checked / doesn't fit, with a switch (Aqil, Adib)
 - Tool: Claude (Claude Code)
 - Prompt (Aqil): show only suitable restaurants on the map and Home; typical-only, Kakao and no-menu places are not suitable; fix the typical-menu banner text.

@@ -169,7 +169,7 @@ export default function MapScreen() {
         onPress={() => router.push('/search')}
         accessibilityRole="button"
         accessibilityLabel={t('searchRestaurantsOrFood')}>
-        <Ionicons name="search" size={20} color="#8a94a3" />
+        <Ionicons name="search" size={20} color="#857C76" />
         <Text style={styles.searchText}>
           {t('searchRestaurantsOrFood')}
         </Text>
@@ -180,7 +180,7 @@ export default function MapScreen() {
           pointerEvents="none"
           style={[styles.searchHereWrap, { top: insets.top + EDGE_GAP + SEARCH_BAR_HEIGHT + 8 }]}>
           <View style={styles.searchHere}>
-            <Ionicons name="search-outline" size={16} color="#1b5fad" />
+            <Ionicons name="search-outline" size={16} color="#F15A3B" />
             <Text style={styles.searchHereText}>{t('zoomInToSeeRestaurants')}</Text>
           </View>
         </View>
@@ -194,7 +194,7 @@ export default function MapScreen() {
             style={styles.searchHere}
             onPress={() => setCentre(mapCentre)}
             accessibilityRole="button">
-            <Ionicons name="refresh" size={16} color="#1b5fad" />
+            <Ionicons name="refresh" size={16} color="#F15A3B" />
             <Text style={styles.searchHereText}>{t('searchThisArea')}</Text>
           </Pressable>
         </View>
@@ -238,7 +238,7 @@ export default function MapScreen() {
           onPress={goToMe}
           accessibilityRole="button"
           accessibilityLabel={t('myLocation')}>
-          <Ionicons name="locate" size={22} color="#1b5fad" />
+          <Ionicons name="locate" size={22} color="#F15A3B" />
         </Pressable>
       )}
     </View>
@@ -275,7 +275,7 @@ const styles = StyleSheet.create({
     elevation: 4,
   },
   searchText: {
-    color: '#8a94a3',
+    color: '#857C76',
     fontSize: 15,
   },
   // #151 "Only places that fit me", bottom left (the locate button is bottom right)
@@ -338,6 +338,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 3,
   },
-  searchHereText: { color: '#1b5fad', fontWeight: '600' },
+  searchHereText: { color: '#F15A3B', fontWeight: '600' },
 
 });

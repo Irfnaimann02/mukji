@@ -76,7 +76,7 @@ function Field({
         keyboardType={keyboardType}
         autoCapitalize="sentences"
         autoCorrect={false}
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor="#A39A94"
         style={[styles.input, multiline && styles.multilineInput]}
       />
     </View>
@@ -370,7 +370,7 @@ export default function OwnerRestaurantApplicationScreen() {
                       value={searchText}
                       onChangeText={setSearchText}
                       placeholder={owner('ownerRestaurantApplicationSearch')}
-                      placeholderTextColor="#94A3B8"
+                      placeholderTextColor="#A39A94"
                       style={styles.input}
                     />
                     <ActionButton
@@ -484,21 +484,21 @@ const styles = StyleSheet.create({
   loading: { flex: 1, minHeight: 220, alignItems: 'center', justifyContent: 'center' },
   title: { color: '#171717', fontSize: 24, fontWeight: '800' },
   body: { color: '#4B4B4B', fontSize: 14, lineHeight: 21 },
-  muted: { color: '#718096', fontSize: 12, marginTop: 3 },
-  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: '#E4EAF1' },
+  muted: { color: '#6B6460', fontSize: 12, marginTop: 3 },
+  card: { backgroundColor: '#FFFFFF', borderRadius: 16, padding: 16, gap: 12, borderWidth: 1, borderColor: '#EFE7E1' },
   statusCard: { backgroundColor: '#FFF6F0', borderRadius: 14, padding: 16, gap: 6, borderWidth: 1, borderColor: '#F5C5A8' },
   label: { color: '#4B4B4B', fontSize: 13, fontWeight: '700' },
   statusValue: { color: '#4B4B4B', fontSize: 18, fontWeight: '800' },
   sectionTitle: { color: '#171717', fontSize: 17, fontWeight: '800' },
   field: { gap: 6 },
-  input: { borderWidth: 1, borderColor: '#D8E0EA', backgroundColor: '#FFFFFF', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, color: '#171717', fontSize: 15 },
+  input: { borderWidth: 1, borderColor: '#E2DAD3', backgroundColor: '#FFFFFF', borderRadius: 10, paddingHorizontal: 12, paddingVertical: 11, color: '#171717', fontSize: 15 },
   multilineInput: { minHeight: 86, textAlignVertical: 'top' },
   choiceRow: { flexDirection: 'row', gap: 10 },
-  choice: { flex: 1, minHeight: 56, justifyContent: 'center', padding: 12, borderWidth: 1, borderColor: '#D8E0EA', borderRadius: 12, backgroundColor: '#FFFFFF' },
+  choice: { flex: 1, minHeight: 56, justifyContent: 'center', padding: 12, borderWidth: 1, borderColor: '#E2DAD3', borderRadius: 12, backgroundColor: '#FFFFFF' },
   choiceActive: { borderColor: '#F26A21', backgroundColor: '#FFF6F0' },
   choiceText: { color: '#4B4B4B', fontWeight: '700', textAlign: 'center' },
   choiceTextActive: { color: '#4B4B4B' },
-  result: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderWidth: 1, borderColor: '#E1E7EF', borderRadius: 12 },
+  result: { flexDirection: 'row', alignItems: 'center', gap: 10, padding: 12, borderWidth: 1, borderColor: '#EFE7E1', borderRadius: 12 },
   resultSelected: { borderColor: '#F26A21', backgroundColor: '#FFF6F0' },
   resultText: { flex: 1 },
   resultName: { color: '#171717', fontWeight: '700', fontSize: 14 },

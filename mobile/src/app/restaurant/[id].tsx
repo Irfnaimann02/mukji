@@ -306,7 +306,7 @@ const styles = StyleSheet.create({
   },
   root: {
     flex: 1,
-    backgroundColor: '#f4f7fa',
+    backgroundColor: '#FFF9F5',
   },
   page: {
     padding: 16,
@@ -319,13 +319,13 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   heading: {
     fontSize: 18,
     fontWeight: '600',
     marginTop: 16,
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   sub: {
     color: '#666',
@@ -340,7 +340,7 @@ const styles = StyleSheet.create({
     left: 16,
     right: 16,
     bottom: 24,
-    backgroundColor: '#1b5fad',
+    backgroundColor: '#F15A3B',
     padding: 16,
     borderRadius: 12,
     flexDirection: 'row',
@@ -359,7 +359,7 @@ const styles = StyleSheet.create({
   favoriteButton: {
     alignSelf: 'flex-start',
     borderWidth: 1,
-    borderColor: '#1b5fad',
+    borderColor: '#F15A3B',
     borderRadius: 10,
     paddingHorizontal: 15,
     paddingVertical: 10,
@@ -367,19 +367,19 @@ const styles = StyleSheet.create({
     backgroundColor: '#fff',
   },
   favoriteButtonActive: {
-    backgroundColor: '#e8f0fb',
+    backgroundColor: '#FCEDE6',
   },
   favoriteButtonText: {
-    color: '#1b5fad',
+    color: '#F15A3B',
     fontWeight: '700',
   },
   favoriteButtonTextActive: {
-    color: '#1b5fad',
+    color: '#F15A3B',
   },
   favoriteHint: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     fontSize: 12,
     marginTop: 2,
   },
-  kakaoLink: { color: '#1b5fad', fontWeight: '600', marginTop: 12 },
+  kakaoLink: { color: '#F15A3B', fontWeight: '600', marginTop: 12 },
 });
