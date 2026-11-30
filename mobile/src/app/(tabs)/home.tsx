@@ -35,15 +35,14 @@ const COLORS = {
   border: '#F0E8E2',
 };
 
-const FOOD_TYPES: {
-  type: FoodType;
-  label: 'koreanFood' | 'chicken' | 'noodles' | 'cafe' | 'halal';
-}[] = [
+// Cuisines only. Diets (halal, vegan, …) live in the profile, so this row is for everyone.
+const FOOD_TYPES: { type: FoodType; label: TranslationKey }[] = [
   { type: 'korean', label: 'koreanFood' },
   { type: 'chicken', label: 'chicken' },
   { type: 'noodles', label: 'noodles' },
   { type: 'cafe', label: 'cafe' },
-  { type: 'halal', label: 'halal' },
+  { type: 'other', label: 'worldFood' },
+  { type: 'halal', label: 'halalKebab' },
 ];
 
 const DIET_LABEL: Record<Diet, TranslationKey> = { halal: 'halal', vegan: 'vegan', no_pork: 'noPork',  vegetarian: 'vegetarian',

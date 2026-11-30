@@ -60,6 +60,8 @@ export const translations = {
     vegetarian: 'Vegetarian',
     pescatarian: 'Pescatarian',
     noBeef: 'No beef',
+    worldFood: 'World food',
+    halalKebab: 'Halal & kebab',
 
     searchRestaurantsOrFood: 'Search restaurants or food',
     popularForYou: 'Popular for you',
@@ -716,6 +718,8 @@ export const translations = {
     vegetarian: '채식 (계란·유제품 OK)',
     pescatarian: '페스코 (해산물 OK)',
     noBeef: '소고기 제외',
+    worldFood: '세계 음식',
+    halalKebab: '할랄·케밥',
 
     searchRestaurantsOrFood: '식당 또는 음식 검색',
     popularForYou: '추천 검색어',
