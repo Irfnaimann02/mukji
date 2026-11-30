@@ -107,7 +107,7 @@ export default function OwnerPortalScreen() {
   const params = useLocalSearchParams<{ preview?: string }>();
   // Preview is a development-only entry path and must not require an owner login.
   const previewMode = __DEV__ && params.preview === '1';
-  const { owner, language } = useTranslation();
+  const { t, owner, language } = useTranslation();
   const { profile, setProfile } = useProfile();
 
   const [loading, setLoading] = useState(true);
@@ -262,6 +262,13 @@ export default function OwnerPortalScreen() {
     } catch {
       showAlert(owner('ownerSignOutFailed'), owner('ownerPleaseTryAgain'));
     }
+  }
+
+  function confirmSignOut() {
+    showAlert(t('signOutQuestion'), t('signOutAndReturnWelcome'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('signOut'), style: 'destructive', onPress: () => void handleSignOut() },
+    ]);
   }
 
   function renderApplicationForm() {
@@ -426,7 +433,7 @@ export default function OwnerPortalScreen() {
             <Ionicons name="chevron-forward" size={18} color={OwnerPortalColors.muted} />
           </Pressable>
           <View style={styles.rowDivider} />
-          <Pressable style={styles.moreAction} onPress={() => void handleSignOut()} accessibilityRole="button">
+          <Pressable style={styles.moreAction} onPress={confirmSignOut} accessibilityRole="button">
             <Ionicons name="log-out-outline" size={21} color={OwnerPortalColors.danger} />
             <Text style={[styles.moreActionText, { color: OwnerPortalColors.danger }]}>{owner('ownerSignOut')}</Text>
             <Ionicons name="chevron-forward" size={18} color={OwnerPortalColors.muted} />
