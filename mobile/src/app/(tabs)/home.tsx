@@ -25,7 +25,7 @@ import {
   walkMinutes,
   type NearbyRestaurant,
 } from '@/logic/nearby-service';
-import { dishStatus, fitsYou, hasFoodProfile } from '@/logic/profile-filter';
+import { countsAsDish, dishStatus, fitsYou, hasFoodProfile } from '@/logic/profile-filter';
 
 const COLORS = {
   ink: '#202124',
@@ -214,7 +214,7 @@ export default function HomeScreen() {
           // Featured = the priciest dish that is Safe for THIS user (never pork belly for a vegan).
           const featured = profileSet
             ? restaurant.dishes
-                .filter((d) => d.isAvailable !== false && d.priceWon >= 3000 && d.contains.length > 0 && !d.contains.includes('alcohol') && dishStatus(d, restaurant, profile) === 'safe')
+                .filter((d) => d.isAvailable !== false && d.priceWon > 0 && countsAsDish(d) && d.contains.length > 0 && dishStatus(d, restaurant, profile) === 'safe')
                 .sort((a, b) => b.priceWon - a.priceWon)[0]?.nameEn
             : restaurant.featuredDishNameEn;
           // #69: a real dish photo (the featured one first), else the food-type emoji.

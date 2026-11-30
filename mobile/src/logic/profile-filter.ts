@@ -41,7 +41,29 @@ export function isTypicalMenu(restaurant: Restaurant): boolean {
 }
 
 export function restaurantFits(restaurant: Restaurant, profile: FoodProfile): boolean {
-  return restaurant.dishes.some((d) => d.isAvailable !== false && dishStatus(d, restaurant, profile) === 'safe');
+  // A generated typical menu is not evidence of what this restaurant actually serves.
+  // Only an available, real menu item marked Safe can make a restaurant suitable.
+  return restaurant.dishes.some(
+    (dish) =>
+      dish.isAvailable !== false &&
+      dish.typical !== true &&
+      dishStatus(dish, restaurant, profile) === 'safe',
+  );
+}
+
+// What we can honestly say about a place for this person (#151):
+// 'fits'       a real menu item, available, marked Safe for them
+// 'doesNotFit' a real menu, but every available real dish is Avoid for them
+// 'unknown'    no menu, a Kakao place, only a generated typical menu, or only "Ask first"
+// Unknown places stay visible but are never shown as suitable; "doesn't fit" is only said
+// when we actually know the menu.
+export type Suitability = 'fits' | 'unknown' | 'doesNotFit';
+
+export function restaurantSuitability(restaurant: Restaurant, profile: FoodProfile): Suitability {
+  if (restaurantFits(restaurant, profile)) return 'fits';
+  const realDishes = restaurant.dishes.filter((dish) => dish.isAvailable !== false && dish.typical !== true);
+  if (restaurant.source === 'kakao' || realDishes.length === 0) return 'unknown';
+  return realDishes.every((dish) => dishStatus(dish, restaurant, profile) === 'avoid') ? 'doesNotFit' : 'unknown';
 }
 
 // True once the user has said what they avoid. Without that, every dish is "safe",
@@ -55,11 +77,20 @@ export function hasFoodProfile(profile: FoodProfile): boolean {
 // null = no real menu yet (none, or only a typical one), so we can't say.
 export type FitsYou = { safe: number; askFirst: number };
 
+// A dish someone orders as food: not alcohol and not a small add-on or side under ₩3,000
+// (rice, 사리, sauces). Before, a vegetarian saw "15 safe for you" at a dakgalbi place and
+// it was add-ons, rice and makgeolli. Price 0 = no price on the source (some chain sites),
+// so it still counts.
+export function countsAsDish(dish: Dish): boolean {
+  return !dish.contains.includes('alcohol') && (dish.priceWon === 0 || dish.priceWon >= 3000);
+}
+
 export function fitsYou(restaurant: Restaurant, profile: FoodProfile): FitsYou | null {
   if (restaurant.dishes.length === 0 || isTypicalMenu(restaurant)) return null;
   const statuses = restaurant.dishes
-    .filter((d) => d.isAvailable !== false)
+    .filter((d) => d.isAvailable !== false && d.typical !== true && countsAsDish(d))
     .map((d) => dishStatus(d, restaurant, profile));
+  if (statuses.length === 0) return null;
   return {
     safe: statuses.filter((s) => s === 'safe').length,
     askFirst: statuses.filter((s) => s === 'ask_first').length,

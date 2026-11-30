@@ -35,6 +35,7 @@
       "name_en": "Hot Bburinkle",
       "price_won": 20000,
       "contains": [
+        "chicken",
         "dairy",
         "wheat",
         "soy"

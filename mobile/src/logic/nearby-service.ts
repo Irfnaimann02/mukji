@@ -1,6 +1,6 @@
 import type { FoodProfile, FoodType, Restaurant } from '@/data/types';
 import { distanceInMeters, type Point } from '@/logic/geo';
-import { restaurantFits } from '@/logic/profile-filter';
+import { restaurantSuitability } from '@/logic/profile-filter';
 import { listRestaurantsNear } from '@/logic/restaurant-service';
 import { rankSuggestions } from '@/logic/suggestion-ranker';
 
@@ -29,16 +29,21 @@ export async function nearbyRestaurants(
   from: Point = ERICA_CENTRE,
 ): Promise<NearbyRestaurant[]> {
   const all = await listRestaurantsNear(from.lat, from.lng, profile.maxDistanceM);
-  // Kakao places have no menu, so we can't promise they fit a diet or allergy.
-  // Show them in the list only to people with no restrictions.
-  const noRestrictions = profile.diets.length === 0 && profile.allergens.length === 0;
-  const fitting = all
-    .map((restaurant) => ({ restaurant, meters: distanceInMeters(from, restaurant) }))
+  // #151: places that fit come first; places whose menu we can't vouch for (Kakao,
+  // no menu, only a typical menu) come after them, never mixed in as suitable.
+  // Places whose real menu has nothing for this person are left out.
+  const inReach = all
+    .map((restaurant) => ({ restaurant, meters: distanceInMeters(from, restaurant), suitability: restaurantSuitability(restaurant, profile) }))
     .filter(
-      ({ restaurant, meters }) =>
+      ({ restaurant, meters, suitability }) =>
         meters <= profile.maxDistanceM &&
-        (restaurant.source === 'kakao' ? noRestrictions : restaurantFits(restaurant, profile)) &&
+        suitability !== 'doesNotFit' &&
         (foodType === null || restaurant.foodType === foodType),
     );
-  return rankSuggestions(fitting, profile.maxDistanceM, profile.likes ?? []);
+  const likes = profile.likes ?? [];
+  const strip = ({ restaurant, meters }: (typeof inReach)[number]): NearbyRestaurant => ({ restaurant, meters });
+  return [
+    ...rankSuggestions(inReach.filter((item) => item.suitability === 'fits'), profile.maxDistanceM, likes).map(strip),
+    ...rankSuggestions(inReach.filter((item) => item.suitability === 'unknown'), profile.maxDistanceM, likes).map(strip),
+  ];
 }
