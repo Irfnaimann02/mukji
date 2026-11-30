@@ -119,7 +119,9 @@ export function RestaurantPreview({ pin, from, onClose }: Props) {
           {t(FOOD_TYPE_KEYS[pin.foodType])} ·{' '}
           {pin.safeCount === null
             ? t('fitsYouUnknown')
-            : t('fitsYouCount', { count: pin.safeCount })}
+            : pin.forYou
+              ? t('fitsYouCount', { count: pin.safeCount })
+              : t('dishCount', { count: pin.safeCount })}
         </Text>
 
         {pin.fadedFor && (

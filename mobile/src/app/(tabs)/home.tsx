@@ -25,7 +25,7 @@ import {
   walkMinutes,
   type NearbyRestaurant,
 } from '@/logic/nearby-service';
-import { fitsYou } from '@/logic/profile-filter';
+import { dishStatus, fitsYou, hasFoodRules } from '@/logic/profile-filter';
 
 const COLORS = {
   ink: '#202124',
@@ -209,6 +209,13 @@ export default function HomeScreen() {
         renderItem={({ item }) => {
           const restaurant = item.restaurant;
           const fits = fitsYou(restaurant, profile);
+          const personal = hasFoodRules(profile);
+          // Featured = the priciest dish that is Safe for THIS user (never pork belly for a vegan).
+          const featured = personal
+            ? restaurant.dishes
+                .filter((d) => d.isAvailable !== false && d.priceWon >= 3000 && d.contains.length > 0 && !d.contains.includes('alcohol') && dishStatus(d, restaurant, profile) === 'safe')
+                .sort((a, b) => b.priceWon - a.priceWon)[0]?.nameEn
+            : restaurant.featuredDishNameEn;
 
           return (
             <Pressable style={styles.restaurantCard} onPress={() => openRestaurant(item)}>
@@ -222,12 +229,18 @@ export default function HomeScreen() {
                   <Text style={styles.restaurantName} numberOfLines={1}>{restaurant.nameEn}</Text>
                   <View style={styles.rating}><Ionicons name="star" size={12} color="#E6A23C" /><Text style={styles.ratingText}>{restaurant.recommendCount === 0 ? '—' : restaurant.rating.toFixed(1)}</Text></View>
                 </View>
-                <Text style={styles.restaurantKo} numberOfLines={1}>{restaurant.nameKo}</Text>
-                {restaurant.featuredDishNameEn ? <Text style={styles.featuredDish} numberOfLines={1}>{t('featured')} {restaurant.featuredDishNameEn}</Text> : null}
+                {restaurant.nameKo !== restaurant.nameEn && (
+                  <Text style={styles.restaurantKo} numberOfLines={1}>{restaurant.nameKo}</Text>
+                )}
+                {featured ? <Text style={styles.featuredDish} numberOfLines={1}>{t('featured')} {featured}</Text> : null}
                 <Text style={styles.restaurantMeta}>{Math.round(item.meters)} m · {t('walkTime', { minutes: walkMinutes(item.meters) })} · {'₩'.repeat(restaurant.priceLevel)}</Text>
                 <View style={styles.badges}>
-                  <Text style={[styles.badge, fits !== null && fits.safe > 0 && styles.badgeSafe]}>
-                    {fits === null ? t('fitsYouUnknown') : t('fitsYouCount', { count: fits.safe })}
+                  <Text style={[styles.badge, personal && fits !== null && fits.safe > 0 && styles.badgeSafe]}>
+                    {fits === null
+                      ? t('fitsYouUnknown')
+                      : personal
+                        ? t('fitsYouCount', { count: fits.safe })
+                        : t('dishCount', { count: fits.safe })}
                   </Text>
                 </View>
               </View>

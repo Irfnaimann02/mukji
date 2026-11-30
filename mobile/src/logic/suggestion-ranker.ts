@@ -29,6 +29,11 @@ export function suggestionScore(item: Ranked, maxDistanceM: number): number {
   );
 }
 
+// A real (not typical) menu: these come first, so Home never opens on a wall of "Menu not checked yet".
+function hasRealMenu(restaurant: Restaurant): number {
+  return restaurant.dishes.some((dish) => !dish.typical) ? 1 : 0;
+}
+
 // Best first.
 // #48: places matching more of the user's food-personality picks come first.
 // Within the same number of matches, the #7 score decides; if that ties too, the nearer one wins.
@@ -40,6 +45,7 @@ export function rankSuggestions<T extends Ranked>(
   return [...items].sort(
     (a, b) =>
       likeMatches(b.restaurant, likes) - likeMatches(a.restaurant, likes) ||
+      hasRealMenu(b.restaurant) - hasRealMenu(a.restaurant) ||
       suggestionScore(b, maxDistanceM) - suggestionScore(a, maxDistanceM) ||
       a.meters - b.meters,
   );

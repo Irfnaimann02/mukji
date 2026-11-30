@@ -12,7 +12,7 @@ import type {
   Restaurant,
 } from '@/data/types';
 import { useTranslation } from '@/hooks/use-translation';
-import { dishStatus, isTypicalMenu, splitMenu } from '@/logic/profile-filter';
+import { dishStatus, hasFoodRules, isTypicalMenu, splitMenu } from '@/logic/profile-filter';
 
 const STATUS: Record<
   DishStatus,
@@ -114,6 +114,7 @@ export function DishList({
           status={dishStatus(dish, restaurant, profile)}
           onPress={() => onDishPress(dish)}
           onWhy={() => setWhyDish(dish)}
+          showStatus={hasFoodRules(profile)}
         />
       ))}
 
@@ -126,11 +127,13 @@ export function DishList({
 function DishRow({
   dish,
   status,
+  showStatus,
   onPress,
   onWhy,
 }: {
   dish: Dish;
   status: DishStatus;
+  showStatus: boolean;
   onPress: () => void;
   onWhy: () => void;
 }) {
@@ -147,17 +150,19 @@ function DishRow({
             {/* 0 = no price on the source (e.g. a chain's official site): show none, never ₩0 */}
             {dish.priceWon > 0 ? ` · ₩${dish.priceWon.toLocaleString()}` : ''}
           </Text>
-          <Text
-            testID="dish-status"
-            style={[
-              styles.status,
-              {
-                color: statusInfo.color,
-                borderColor: statusInfo.color,
-              },
-            ]}>
-            {t(statusInfo.label)}
-          </Text>
+          {showStatus && (
+            <Text
+              testID="dish-status"
+              style={[
+                styles.status,
+                {
+                  color: statusInfo.color,
+                  borderColor: statusInfo.color,
+                },
+              ]}>
+              {t(statusInfo.label)}
+            </Text>
+          )}
         </View>
 
         {status !== 'safe' && (

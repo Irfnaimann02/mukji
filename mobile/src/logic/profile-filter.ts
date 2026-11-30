@@ -57,6 +57,12 @@ export function fitsYou(restaurant: Restaurant, profile: FoodProfile): FitsYou |
   };
 }
 
+// True when the person has set at least one diet or allergy.
+// Without one, "Safe" means nothing, so screens show a neutral count instead.
+export function hasFoodRules(profile: FoodProfile): boolean {
+  return profile.diets.length > 0 || profile.allergens.length > 0;
+}
+
 // ---------- #14 Allergy filter ----------
 
 // The user's allergens that are tagged on this dish, in `contains` or `mayContain`.

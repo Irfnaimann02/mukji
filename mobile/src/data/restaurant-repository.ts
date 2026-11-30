@@ -148,7 +148,8 @@ function toRestaurant(
 ): Restaurant {
   const dishes = (row.dishes ?? []).map(toDish) as Dish[];
 
-  const highestPricedDish = dishes.reduce<Dish | undefined>(
+  // #103: a typical menu is a guess, so never feature a guessed dish.
+  const highestPricedDish = dishes.filter((dish) => !dish.typical).reduce<Dish | undefined>(
     (highest, dish) =>
       !highest || dish.priceWon > highest.priceWon ? dish : highest,
     undefined,
