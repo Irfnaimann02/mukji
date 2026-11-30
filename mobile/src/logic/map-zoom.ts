@@ -48,15 +48,15 @@ type ThinnablePin = {
   latitude: number;
   longitude: number;
   faded?: boolean;
-  badgeCount?: number;
+  safeCount?: number | null; // #137: dishes Safe for this user (null = menu not known)
 };
 
-// Better places first: ones that fit the user (not faded), then more "fits you" badges.
+// Better places first: ones that fit the user (not faded), then more dishes Safe for the user (#137), then a known menu over an unknown one.
 function pinRank(a: ThinnablePin, b: ThinnablePin): number {
   const faded = Number(a.faded ?? false) - Number(b.faded ?? false);
   if (faded !== 0) return faded;
-  const badges = (b.badgeCount ?? 0) - (a.badgeCount ?? 0);
-  if (badges !== 0) return badges;
+  const safe = (b.safeCount ?? -1) - (a.safeCount ?? -1);
+  if (safe !== 0) return safe;
   return a.id < b.id ? -1 : a.id > b.id ? 1 : 0; // stable, so pins don't swap while panning
 }
 
