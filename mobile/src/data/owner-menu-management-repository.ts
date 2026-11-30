@@ -93,8 +93,8 @@ export async function updateOwnerMenuItem(input: {
 export async function createOwnerMenuItem(input: {
   restaurantId: string;
   value: OwnerMenuValidation;
-}): Promise<void> {
-  const { error } = await client().rpc('owner_create_menu_item', {
+}): Promise<string> {
+  const { data, error } = await client().rpc('owner_create_menu_item', {
     p_restaurant_id: input.restaurantId,
     p_name_ko: input.value.nameKo,
     p_name_en: input.value.nameEn,
@@ -106,6 +106,14 @@ export async function createOwnerMenuItem(input: {
     p_leave_out_en: input.value.leaveOutEn,
   });
   if (error) throw error;
+
+  const dishId = data && typeof data === 'object' && 'dish_id' in data
+    ? (data as { dish_id?: unknown }).dish_id
+    : undefined;
+  if (typeof dishId !== 'string' || !dishId) {
+    throw new Error('The new menu item was created, but its ID could not be read.');
+  }
+  return dishId;
 }
 
 export async function submitOwnerIngredientChange(input: {
