@@ -4,6 +4,7 @@ import {
   fetchOwnerDocumentUrl,
   fetchPendingOwnerApplications,
   openRestaurantAsOwner,
+  approveNewRestaurant,
   reviewOwnerApplication,
   TeamOwnerError,
   type PendingOwnerApplication,
@@ -16,6 +17,40 @@ import type { TranslationKey } from '@/i18n/translations';
 // the database (043 checks again), and turns error codes into messages.
 
 export type ReviewProblem = 'reason_required' | 'restaurant_required' | 'message_too_long';
+export type NewRestaurantProblem = 'location_invalid' | 'food_type_invalid' | 'message_too_long';
+
+export const NEW_RESTAURANT_FOOD_TYPES = ['korean', 'chicken', 'noodles', 'cafe', 'halal', 'other'] as const;
+export type NewRestaurantFoodType = (typeof NEW_RESTAURANT_FOOD_TYPES)[number];
+
+// 051: the map position the team typed for a brand-new restaurant. Accepts "37.2967" or
+// "37,2967" and a pasted "37.2967, 126.836" pair in the latitude box. South Korea only,
+// which also catches latitude and longitude typed the wrong way round.
+export function parseMapPosition(latText: string, lngText: string): { lat: number; lng: number } | null {
+  let latPart = latText.trim();
+  let lngPart = lngText.trim();
+  const pair = /^(-?\d+(?:\.\d+)?)\s*[,\s]\s*(-?\d+(?:\.\d+)?)$/.exec(latPart);
+  if (pair && !lngPart) {
+    latPart = pair[1];
+    lngPart = pair[2];
+  }
+  const lat = Number(latPart.replace(',', '.'));
+  const lng = Number(lngPart.replace(',', '.'));
+  if (!latPart || !lngPart || !Number.isFinite(lat) || !Number.isFinite(lng)) return null;
+  if (lat < 33 || lat > 39 || lng < 124 || lng > 132) return null;
+  return { lat, lng };
+}
+
+export function newRestaurantProblem(
+  latText: string,
+  lngText: string,
+  foodType: string | null,
+  message: string,
+): NewRestaurantProblem | null {
+  if (message.trim().length > MAX_MESSAGE_LENGTH) return 'message_too_long';
+  if (!parseMapPosition(latText, lngText)) return 'location_invalid';
+  if (!foodType || !(NEW_RESTAURANT_FOOD_TYPES as readonly string[]).includes(foodType)) return 'food_type_invalid';
+  return null;
+}
 
 export const MIN_REASON_LENGTH = 5;
 export const MAX_MESSAGE_LENGTH = 500;
@@ -51,7 +86,7 @@ export function applicationTitle(application: PendingOwnerApplication): string {
   return application.restaurantNameKo || application.restaurantNameEn || '';
 }
 
-const ERROR_TEXT: Record<TeamOwnerErrorCode | ReviewProblem, TranslationKey> = {
+const ERROR_TEXT: Record<TeamOwnerErrorCode | ReviewProblem | NewRestaurantProblem, TranslationKey> = {
   team_only: 'teamOwnerErrorTeamOnly',
   application_not_pending: 'teamOwnerErrorNotPending',
   reason_required: 'teamOwnerErrorReason',
@@ -59,12 +94,16 @@ const ERROR_TEXT: Record<TeamOwnerErrorCode | ReviewProblem, TranslationKey> = {
   restaurant_not_found: 'teamOwnerErrorRestaurantNotFound',
   claim_restaurant_mismatch: 'teamOwnerErrorUnknown',
   message_too_long: 'teamOwnerErrorTooLong',
+  not_new_application: 'teamOwnerErrorUnknown',
+  location_invalid: 'teamOwnerErrorLocation',
+  food_type_invalid: 'teamOwnerErrorFoodType',
+  restaurant_exists: 'teamOwnerErrorRestaurantExists',
   unknown: 'teamOwnerErrorUnknown',
 };
 
 export function teamOwnerErrorKey(error: unknown): TranslationKey {
   if (error instanceof TeamOwnerError) return ERROR_TEXT[error.code];
-  if (typeof error === 'string' && error in ERROR_TEXT) return ERROR_TEXT[error as ReviewProblem];
+  if (typeof error === 'string' && error in ERROR_TEXT) return ERROR_TEXT[error as ReviewProblem | NewRestaurantProblem];
   return 'teamOwnerErrorUnknown';
 }
 
@@ -104,4 +143,19 @@ export function openAsOwner(restaurantId: string): Promise<void> {
 
 export function closeAsOwner(restaurantId: string): Promise<void> {
   return closeRestaurantAsOwner(restaurantId);
+}
+
+// 051: create the restaurant from the application and approve it in one step.
+export async function createAndApproveNewRestaurant(
+  application: Pick<PendingOwnerApplication, 'id' | 'applicationType'>,
+  latText: string,
+  lngText: string,
+  foodType: string | null,
+  message: string,
+): Promise<string> {
+  if (application.applicationType !== 'new') throw new TeamOwnerError('not_new_application');
+  const problem = newRestaurantProblem(latText, lngText, foodType, message);
+  if (problem) throw new TeamOwnerError(problem);
+  const position = parseMapPosition(latText, lngText)!;
+  return approveNewRestaurant({ applicationId: application.id, ...position, foodType: foodType!, message });
 }
