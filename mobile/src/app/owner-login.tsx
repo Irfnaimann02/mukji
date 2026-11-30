@@ -13,9 +13,11 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
+  accountHasPassword,
   isValidEmail,
   myOwnedRestaurantIds,
   sendEmailCode,
+  signInWithEmailPassword,
   verifyEmailCode,
 } from '@/data/auth';
 import { setAppMode } from '@/data/app-mode';
@@ -23,6 +25,7 @@ import { useAuth } from '@/hooks/use-auth';
 import { useTranslation } from '@/hooks/use-translation';
 import { continueAsGuest } from '@/logic/welcome-service';
 import { signOutAndReturnToWelcome } from '@/logic/session-service';
+import { SetPasswordPrompt } from '@/components/set-password-prompt';
 import { showAlert } from '@/components/show-alert';
 import { UserFacingError, userMessage } from '@/logic/user-error';
 
@@ -39,6 +42,10 @@ export default function OwnerLoginScreen() {
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Item 9: log in with a password instead of a code, and offer to set one after a code login.
+  const [usePassword, setUsePassword] = useState(false);
+  const [password, setPassword] = useState('');
+  const [offerPassword, setOfferPassword] = useState(false);
   const [ownedList, setOwnedList] = useState<string[]>([]);
 
   const signedInAsOwner = auth.user !== null && !auth.isAnonymous;
@@ -85,14 +92,29 @@ export default function OwnerLoginScreen() {
       setCodeSent(true);
     });
 
+  const finishLogin = async () => {
+    await setAppMode('business');
+    setCode('');
+    setCodeSent(false);
+    setPassword('');
+    setOfferPassword(false);
+    router.replace('/owner');
+  };
+
   const onVerify = () =>
     run(async () => {
       if (!/^\d{6,10}$/.test(code.trim())) throw new UserFacingError(t('enterEmailCode'));
-      await verifyEmailCode(email, code);
-      await setAppMode('business');
-      setCode('');
-      setCodeSent(false);
-      router.replace('/owner');
+      const user = await verifyEmailCode(email, code);
+      if (accountHasPassword(user)) await finishLogin();
+      else setOfferPassword(true);
+    });
+
+  const onPasswordLogin = () =>
+    run(async () => {
+      if (!isValidEmail(email)) throw new UserFacingError(t('enterValidEmail'));
+      if (!password) throw new UserFacingError(t('errorWrongPassword'));
+      await signInWithEmailPassword(email, password);
+      await finishLogin();
     });
 
   const onSignOut = () =>
@@ -147,6 +169,10 @@ export default function OwnerLoginScreen() {
         {!auth.ready ? (
           <View style={styles.loadingCard}>
             <ActivityIndicator size="large" color={ACCENT} />
+          </View>
+        ) : offerPassword ? (
+          <View style={styles.card}>
+            <SetPasswordPrompt email={email} accent={ACCENT} onDone={() => void run(finishLogin)} />
           </View>
         ) : signedInAsOwner ? (
           <View style={styles.card}>
@@ -221,25 +247,69 @@ export default function OwnerLoginScreen() {
               accessibilityLabel="Email address"
             />
 
-            {!codeSent ? (
-              <Pressable
-                style={({ pressed }) => [
-                  styles.primaryButton,
-                  (busy || !email.trim()) && styles.buttonDisabled,
-                  pressed && !busy && styles.pressed,
-                ]}
-                onPress={onSendCode}
-                disabled={busy || !email.trim()}
-                accessibilityRole="button">
-                {busy ? (
-                  <ActivityIndicator color="#FFFFFF" />
-                ) : (
-                  <>
-                    <Text style={styles.primaryButtonText}>{t('sendCode')}</Text>
-                    <Ionicons name="arrow-forward" size={17} color="#FFFFFF" />
-                  </>
-                )}
-              </Pressable>
+            {!codeSent && usePassword ? (
+              <>
+                <TextInput
+                  style={styles.input}
+                  placeholder={t('passwordPlaceholder')}
+                  placeholderTextColor="#A39A94"
+                  secureTextEntry
+                  autoCapitalize="none"
+                  autoCorrect={false}
+                  textContentType="password"
+                  autoComplete="current-password"
+                  value={password}
+                  onChangeText={setPassword}
+                  onSubmitEditing={onPasswordLogin}
+                  editable={!busy}
+                  accessibilityLabel={t('passwordPlaceholder')}
+                />
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.primaryButton,
+                    (busy || !email.trim() || !password) && styles.buttonDisabled,
+                    pressed && !busy && styles.pressed,
+                  ]}
+                  onPress={onPasswordLogin}
+                  disabled={busy || !email.trim() || !password}
+                  accessibilityRole="button">
+                  {busy ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <>
+                      <Text style={styles.primaryButtonText}>{t('signIn')}</Text>
+                      <Ionicons name="arrow-forward" size={17} color="#FFFFFF" />
+                    </>
+                  )}
+                </Pressable>
+                <Pressable onPress={() => setUsePassword(false)} disabled={busy} hitSlop={8} accessibilityRole="button">
+                  <Text style={styles.link}>{t('useCodeInstead')}</Text>
+                </Pressable>
+              </>
+            ) : !codeSent ? (
+              <>
+                <Pressable
+                  style={({ pressed }) => [
+                    styles.primaryButton,
+                    (busy || !email.trim()) && styles.buttonDisabled,
+                    pressed && !busy && styles.pressed,
+                  ]}
+                  onPress={onSendCode}
+                  disabled={busy || !email.trim()}
+                  accessibilityRole="button">
+                  {busy ? (
+                    <ActivityIndicator color="#FFFFFF" />
+                  ) : (
+                    <>
+                      <Text style={styles.primaryButtonText}>{t('sendCode')}</Text>
+                      <Ionicons name="arrow-forward" size={17} color="#FFFFFF" />
+                    </>
+                  )}
+                </Pressable>
+                <Pressable onPress={() => setUsePassword(true)} disabled={busy} hitSlop={8} accessibilityRole="button">
+                  <Text style={styles.link}>{t('usePasswordInstead')}</Text>
+                </Pressable>
+              </>
             ) : (
               <>
                 <TextInput
@@ -404,7 +474,7 @@ const styles = StyleSheet.create({
     color: INK,
     backgroundColor: '#FFFFFF',
   },
-  inputDisabled: { backgroundColor: '#F3F6FA', color: MUTED },
+  inputDisabled: { backgroundColor: '#F3EEEA', color: MUTED },
   primaryButton: {
     minHeight: 52,
     paddingHorizontal: 17,
@@ -445,7 +515,7 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     backgroundColor: '#FFF6F0',
   },
-  infoText: { flex: 1, color: '#4B4B4B', fontSize: 13, lineHeight: 19 },
+  infoText: { flex: 1, color: '#4A4440', fontSize: 13, lineHeight: 19 },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',

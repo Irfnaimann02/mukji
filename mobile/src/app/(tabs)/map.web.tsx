@@ -173,7 +173,7 @@ const styles = StyleSheet.create({
   },
   message: {
     padding: 24,
-    color: '#666',
+    color: '#6B6460',
   },
   row: {
     flexDirection: 'row',

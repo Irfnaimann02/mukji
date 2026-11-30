@@ -18,6 +18,7 @@ import { FOOD_TYPE_ICON } from '@/components/restaurant-pin';
 import type { FoodType, Restaurant } from '@/data/types';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
+import type { TranslationKey } from '@/i18n/translations';
 import { SEARCH_DELAY_MS, searchStatus } from '@/logic/search-status';
 import {
   forgetSearches,
@@ -31,17 +32,16 @@ import {
 const ACCENT = '#F15A3B';
 const GREY = '#857C76';
 
-const FOOD_TYPE_KEYS: Record<
-  FoodType,
-  'koreanFood' | 'chicken' | 'noodles' | 'cafe' | 'halal' | 'other'
-> = {
+// Same names as the Home craving row.
+const FOOD_TYPE_KEYS: Record<FoodType, TranslationKey> = {
   korean: 'koreanFood',
   chicken: 'chicken',
   noodles: 'noodles',
   cafe: 'cafe',
-  halal: 'halal',
-  other: 'other',
+  halal: 'halalKebab',
+  other: 'worldFood',
 };
+
 
 export default function SearchScreen() {
   const router = useRouter();

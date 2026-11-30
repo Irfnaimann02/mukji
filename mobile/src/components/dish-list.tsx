@@ -224,11 +224,11 @@ function formatDate(date: string, language: 'ko' | 'en'): string {
 
 const styles = StyleSheet.create({
   sub: {
-    color: '#666',
+    color: '#6B6460',
   },
   small: {
     fontSize: 12,
-    color: '#666',
+    color: '#6B6460',
   },
   notice: {
     flexDirection: 'row',
@@ -264,9 +264,9 @@ const styles = StyleSheet.create({
     gap: 10,
     paddingVertical: 10,
     borderBottomWidth: 1,
-    borderBottomColor: '#eee',
+    borderBottomColor: '#F0E9E3',
   },
-  dishPhoto: { width: 84, height: 84, borderRadius: 10, backgroundColor: '#eef2f6' },
+  dishPhoto: { width: 84, height: 84, borderRadius: 10, backgroundColor: '#F3EEEA' },
   dishInfo: { flex: 1, gap: 2 },
   dishTop: {
     flexDirection: 'row',

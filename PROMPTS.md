@@ -372,6 +372,29 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Checked: tsc, lint and all 220 tests pass (6 new in `search-status.test.ts`, including "just typed: searching, not no results"). Colours checked by listing every blue-hued colour left in app/ and components/ (none apart from the two unused template files); no screenshots possible here, so checked on a phone.
 - Files changed: 33 files under `mobile/src/app/` and `mobile/src/components/` (colours), `mobile/src/app/search.tsx`, `mobile/src/logic/search-status.ts` (new), `mobile/src/logic/__tests__/search-status.test.ts` (new), `mobile/src/i18n/translations.ts`, `PROMPTS.md`.
 
+## 2026-11-30 — Password login after the first email code (Nik)
+- Tool: Claude (Claude Code)
+- Prompt: after logging out, logging in again should not need a new email code (team bug list item 9).
+- Output used: after a code login, accounts without a password see an optional "Log in faster next time" step to set one (at least 8 characters). The user and owner login screens get "Log in with a password instead" (email + password, no code); the email code still works, so a forgotten password is never a lock-out. `auth.ts`: `signInWithEmailPassword`, `setAccountPassword`, `accountHasPassword` (a user-metadata flag that only decides whether to offer the step, never a permission). New `set-password-prompt.tsx`; en/ko strings; `weak_password` errors get a translated message.
+- Changes by me: chose password login over keeping a hidden login after sign-out, so sign-out still really signs out (and still clears the phone, #119).
+- Checked: en/ko keys match; all tests pass in Claude's runner (2 new error cases); strict type-check of the changed files.
+- Files changed: `mobile/src/data/auth.ts`, `mobile/src/components/set-password-prompt.tsx` (new), `mobile/src/app/user-login.tsx`, `mobile/src/app/owner-login.tsx`, `mobile/src/logic/user-error.ts`, `mobile/src/logic/__tests__/user-error.test.ts`, `mobile/src/i18n/translations.ts`, `PROMPTS.md`.
+
+## 2026-11-30 — English search finds Korean names, typos, multi-word queries (Nik)
+- Tool: Claude (Claude Code)
+- Prompt: English search is not good (team bug list item 10): most imported places only have a Korean name, so "pizza" did not find 도미노피자; fix English words, typos/spellings and multi-word queries.
+- Output used: new `search-terms.ts`: a dictionary of English and romanized Korean food words with their Korean equivalents (pizza -> 피자, chicken -> 치킨/닭, kimbap/gimbap -> 김밥, every ramen spelling -> 라면 ...), plurals, near-miss spelling fixes for words of 4+ letters (chiken, piza, bibimbab), filler words dropped ("near me", "restaurant"), "kim bap" read as one word, and matching with or without spaces. Each word of the query counts on its own; places matching more words rank first, then places that fit the profile. The database query looks for all the words at once (letters, numbers and spaces only; at most 16 words). No one-syllable Korean words (국, 회) because they sit inside unrelated names. The team tools search is unchanged.
+- Changes by me: chose which problems to fix (not nearest-first for now).
+- Checked: 14 new tests; all tests pass in Claude's runner; strict type-check of the changed files.
+- Files changed: `mobile/src/logic/search-terms.ts` (new), `mobile/src/logic/__tests__/search-terms.test.ts` (new), `mobile/src/logic/search-service.ts`, `mobile/src/logic/restaurant-service.ts`, `mobile/src/data/restaurant-repository.ts`, `PROMPTS.md`.
+
+## 2026-11-30 — Leftover cold colours and the Switch mode button (Nik)
+- Tool: Claude (Claude Code)
+- Prompt: team bug list items 5-7: colouring in user mode and the owner portal, and the switch button not working properly.
+- Output used: colours: swept the app for blue and cold grey left after #149 and replaced them with the warm palette (cold greys #777B83/#666/#888/#757575 -> warm greys, blue-grey backgrounds and borders #EEF2F6/#F3F6FA/#f0f3f7 -> #F3EEEA/#F0E9E3, the navy sheet overlay -> warm dark, #4B4B4B text -> #4A4440) in both modes. Green "safe/confirmed" colours and the food-type pin colours are meaning, so they stay. Switch button: the Profile/Account screens only exist in User Mode, but the button's label came from the saved mode, read late and sometimes stale (after leaving the owner portal without switching, or switching on another device), so it could say "Switch to user mode" and do nothing. It now always offers Business Mode, fixes a stale saved "business", and ignores double taps.
+- Changes by me: chose to sweep leftovers rather than redesign; the owner portal keeps its own orange.
+- Checked: all tests pass in Claude's runner; strict type-check of the changed hook.
+- Files changed: `mobile/src/hooks/use-account.ts`, colour values in 18 screen and component files, `PROMPTS.md`.
 ## 2026-11-30 — #151 map and Home suitability: fits / not checked / doesn't fit, with a switch (Aqil, Adib)
 - Tool: Claude (Claude Code)
 - Prompt (Aqil): show only suitable restaurants on the map and Home; typical-only, Kakao and no-menu places are not suitable; fix the typical-menu banner text.
@@ -380,6 +403,15 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Changes by me: the switch keeps Aqil's "only suitable" view one tap away; unknown places are never called unsuitable.
 - Checked: tsc, lint and all 226 tests pass; Aqil's two tests rewritten for the new rules (map pins carry suitability, switch on = only the fitting place, Home order, guest view), plus 3 tests for `restaurantSuitability`.
 - Files changed: `mobile/src/logic/profile-filter.ts`, `mobile/src/logic/map-pins.ts`, `mobile/src/logic/nearby-service.ts`, `mobile/src/logic/search-service.ts`, `mobile/src/app/(tabs)/map.tsx`, `mobile/src/app/(tabs)/map.web.tsx`, `mobile/src/app/search.tsx`, `mobile/src/i18n/translations.ts`, `mobile/src/logic/__tests__/map-pins-suitable-only.test.ts`, `mobile/src/logic/__tests__/nearby-service-suitable-only.test.ts`, `mobile/src/logic/__tests__/profile-filter.test.ts`, `PROMPTS.md`.
+
+## 2026-11-30 — final fixes before the demo (Irfan)
+- Tool: Claude (Claude Code). This time Claude wrote the code changes directly because of the report deadline; I reviewed the diff and ran every git command myself.
+- Prompt: check the live app (mukji-mobile.vercel.app) from A to Z for errors and anything that could look wrong in the demo.
+- Found: BHC 핫뿌링클 (a whole fried chicken, ₩20,000) showed as Safe and Featured for vegetarians, because BHC's allergen page lists only the seasoning and batter, so `chicken` was never tagged; search said "Doesn't fit" for every place with no menu, even for guests, when the truth is "we don't know yet"; "15 safe for you" at a dakgalbi place for a vegetarian was add-ons, rice and makgeolli; search called the halal type "Halal" while Home says "Halal & kebab"; a wrong link showed Expo's developer "Unmatched Route" page.
+- Output used: `supabase/sql/052_hot_bburinkle_chicken.sql` and `bhc.json` (chicken tag); `countsAsDish()` in `profile-filter.ts` so the safe count and Featured skip alcohol and add-ons under ₩3,000; search shows "Menu not checked yet" when there is no real menu; search uses the Home food-type names; a `+not-found.tsx` page with a way back to Home (EN/KO).
+- Changes by me: dropped one suggested fix after checking: the second "SARAY DONER KEBAB" in search is a different branch in Danwon-gu, not a duplicate.
+- Checked: tsc, lint and all 225 tests pass (new test: alcohol and add-ons are not counted). A scan of every chain dish over ₩8,000 with no meat or seafood tag found only 핫뿌링클.
+- Files changed: `supabase/sql/052_hot_bburinkle_chicken.sql` (new), `supabase/data/chains/bhc.json`, `mobile/src/logic/profile-filter.ts`, `mobile/src/logic/__tests__/profile-filter.test.ts`, `mobile/src/app/(tabs)/home.tsx`, `mobile/src/app/search.tsx`, `mobile/src/app/+not-found.tsx` (new), `mobile/src/i18n/translations.ts`, `PROMPTS.md`.
 
 ## 2026-11-30 — #157 demo bugs: profile "places fit" count, web directions, Korean ingredient names (Adib)
 - Tool: Claude (Claude Code)

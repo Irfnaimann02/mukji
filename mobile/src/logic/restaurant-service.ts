@@ -24,6 +24,11 @@ export function findRestaurantsMatching(query: string): Promise<Restaurant[]> {
   return searchRestaurantRows(query);
 }
 
+// Item 10: restaurants matching any of these words (the search screen's expanded query).
+export function findRestaurantsMatchingAny(words: string[]): Promise<Restaurant[]> {
+  return searchRestaurantRows(words);
+}
+
 // The short list the team added by hand (owner portal: choose your restaurant).
 export function listListedRestaurants(): Promise<Restaurant[]> {
   return fetchListedRestaurants();

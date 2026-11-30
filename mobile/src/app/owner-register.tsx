@@ -399,7 +399,7 @@ const styles = StyleSheet.create({
     paddingHorizontal: 13, paddingVertical: 11, color: INK, fontSize: 15,
     backgroundColor: '#FFFFFF',
   },
-  inputDisabled: { backgroundColor: '#F3F6FA', color: MUTED },
+  inputDisabled: { backgroundColor: '#F3EEEA', color: MUTED },
   helper: { color: MUTED, fontSize: 12, lineHeight: 18, marginTop: -5 },
   noticeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 5 },
   noticeText: { flex: 1, color: '#4A4440', fontSize: 12, lineHeight: 19 },
@@ -424,5 +424,5 @@ const styles = StyleSheet.create({
     flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 13,
     borderRadius: 12, backgroundColor: '#FFF6F0',
   },
-  securityText: { flex: 1, color: '#4B4B4B', fontSize: 12, lineHeight: 18 },
+  securityText: { flex: 1, color: '#4A4440', fontSize: 12, lineHeight: 18 },
 });

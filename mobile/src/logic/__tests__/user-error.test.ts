@@ -21,5 +21,8 @@ describe('error messages shown to users', () => {
     expect(userMessage({ status: 429, message: 'email rate limit exceeded' }, 'x', t)).toBe('<errorTooManyTries>');
     expect(userMessage(new TypeError('Network request failed'), 'x', t)).toBe('<connectionError>');
     expect(userMessage(new UserFacingError('Enter a valid email'), 'x', t)).toBe('Enter a valid email');
+    // item 9: password login and setting a password
+    expect(userMessage({ code: 'invalid_credentials', message: 'Invalid login credentials' }, 'x', t)).toBe('<errorWrongPassword>');
+    expect(userMessage({ code: 'weak_password', message: 'Password should be at least 8 characters.' }, 'x', t)).toBe('<passwordTooShort>');
   });
 });

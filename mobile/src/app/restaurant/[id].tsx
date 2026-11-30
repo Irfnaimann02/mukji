@@ -328,7 +328,7 @@ const styles = StyleSheet.create({
     color: '#1E1E1E',
   },
   sub: {
-    color: '#666',
+    color: '#6B6460',
   },
   badge: {
     alignSelf: 'flex-start',

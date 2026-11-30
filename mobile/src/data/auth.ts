@@ -4,7 +4,8 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import { supabase } from '@/data/supabase';
 
 // #45 authentication. Anonymous sessions let people browse without registration.
-// Email OTP can create a permanent user or business account.
+// Email OTP can create a permanent user or business account; after that the
+// account can also log in with a password (item 9).
 // Restaurant management permission is NOT granted by account type: the team
 // controls access through rows in public.owners and Supabase RLS.
 
@@ -109,6 +110,46 @@ export async function verifyEmailCode(email: string, code: string): Promise<User
   });
   if (error || !data.user) throw error ?? new Error('Wrong or expired code.');
   return data.user;
+}
+
+// Item 9: after the first email code, people can set a password and log in with it
+// next time instead of waiting for a code. The email code keeps working (forgot password).
+export const MIN_PASSWORD_LENGTH = 8;
+// Set in user metadata when the password is saved from the app. Only decides whether
+// to offer "set a password"; never used for any permission.
+const HAS_PASSWORD_KEY = 'mukji_has_password';
+
+export function accountHasPassword(user: User | null | undefined): boolean {
+  return user?.user_metadata?.[HAS_PASSWORD_KEY] === true;
+}
+
+export async function signInWithEmailPassword(email: string, password: string): Promise<User> {
+  // Choosing a login path is an explicit action after the Welcome screen.
+  await clearWelcomeAfterSignOutFlag();
+  const { data, error } = await client().auth.signInWithPassword({
+    email: cleanEmail(email),
+    password,
+  });
+  if (error || !data.user) throw error ?? new Error('Wrong email or password.');
+  return data.user;
+}
+
+/** Set (or change) the signed-in email account's password. */
+export async function setAccountPassword(password: string): Promise<void> {
+  const sb = client();
+  const { data, error: userError } = await sb.auth.getUser();
+  if (userError) throw userError;
+  if (!data.user || data.user.is_anonymous) {
+    throw new Error('Log in with your email before setting a password.');
+  }
+  const { error } = await sb.auth.updateUser({ password, data: { [HAS_PASSWORD_KEY]: true } });
+  // The same password as before means it is already set: just remember that.
+  if (error && (error as { code?: string }).code === 'same_password') {
+    const retry = await sb.auth.updateUser({ data: { [HAS_PASSWORD_KEY]: true } });
+    if (retry.error) throw retry.error;
+    return;
+  }
+  if (error) throw error;
 }
 
 /**
