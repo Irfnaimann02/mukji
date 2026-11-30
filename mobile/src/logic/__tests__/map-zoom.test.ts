@@ -29,7 +29,7 @@ const pin = (
   id: string,
   latitude: number,
   longitude: number,
-  extra: { faded?: boolean; badgeCount?: number } = {},
+  extra: { faded?: boolean; safeCount?: number | null } = {},
 ) => ({
   id,
   latitude,
@@ -79,14 +79,17 @@ describe('pins never sit on top of each other', () => {
     expect(pinsInView(twins, region(0.0005))).toHaveLength(2);
   });
 
-  test('a place that fits the user wins over a faded one, then more badges win', () => {
+  test('a place that fits the user wins over a faded one, then more safe dishes win, then a known menu', () => {
     const view = region(OPENING_LATITUDE_DELTA);
-    const faded = pin('faded', 37.2967, 126.836, { faded: true, badgeCount: 5 });
-    const fits = pin('fits', 37.29671, 126.836, { badgeCount: 0 });
+    const faded = pin('faded', 37.2967, 126.836, { faded: true, safeCount: 5 });
+    const fits = pin('fits', 37.29671, 126.836, { safeCount: 0 });
     expect(thinPins([faded, fits], view, 'medium').map((p) => p.id)).toEqual(['fits']);
-    const few = pin('few', 37.2967, 126.836, { badgeCount: 1 });
-    const many = pin('many', 37.29671, 126.836, { badgeCount: 3 });
+    const few = pin('few', 37.2967, 126.836, { safeCount: 1 });
+    const many = pin('many', 37.29671, 126.836, { safeCount: 3 });
     expect(thinPins([few, many], view, 'medium').map((p) => p.id)).toEqual(['many']);
+    const unknown = pin('unknown', 37.2967, 126.836, { safeCount: null });
+    const none = pin('none', 37.29671, 126.836, { safeCount: 0 });
+    expect(thinPins([unknown, none], view, 'medium').map((p) => p.id)).toEqual(['none']);
   });
 
   test('two pins a few px apart across a grid line: only one is kept (#131 review)', () => {

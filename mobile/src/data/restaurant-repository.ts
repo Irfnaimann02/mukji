@@ -2,6 +2,7 @@
 import { MOCK_RESTAURANTS } from './mock-restaurants';
 import { supabase } from './supabase';
 import type { CategoryHint, Dish, Restaurant } from './types';
+import { pickFeaturedDish } from '@/logic/featured-dish';
 
 // The only file that knows where restaurants come from.
 // Supabase only returns approved restaurants (row level security).
@@ -148,11 +149,7 @@ function toRestaurant(
 ): Restaurant {
   const dishes = (row.dishes ?? []).map(toDish) as Dish[];
 
-  const highestPricedDish = dishes.reduce<Dish | undefined>(
-    (highest, dish) =>
-      !highest || dish.priceWon > highest.priceWon ? dish : highest,
-    undefined,
-  );
+  const highestPricedDish = pickFeaturedDish(dishes);
 
   const savedFeaturedName = String(row.featured_dish_name_en ?? '').trim();
   const featuredDishNameEn =
