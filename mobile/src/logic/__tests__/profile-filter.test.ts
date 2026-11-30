@@ -253,4 +253,25 @@ describe('typical menu dishes', () => {
   test('no menu means we cannot say', () => {
     expect(fitsYou(restaurant([]), profile(['halal']))).toBeNull();
   });
+
+describe('more diets', () => {
+  const menu = restaurant([
+    dish('계란말이', ['egg']),
+    dish('고등어구이', ['seafood']),
+    dish('불고기', ['beef', 'soy']),
+    dish('제육볶음', ['pork', 'soy']),
+  ]);
+  const status = (diets: FoodProfile['diets']) => menu.dishes.map((d) => dishStatus(d, menu, profile(diets)));
+
+  test('vegetarian: egg is fine, fish and meat are not', () => {
+    expect(status(['vegetarian'])).toEqual(['safe', 'avoid', 'avoid', 'avoid']);
+  });
+  test('pescatarian: fish is fine, meat is not', () => {
+    expect(status(['pescatarian'])).toEqual(['safe', 'safe', 'avoid', 'avoid']);
+  });
+  test('no beef: only beef is out', () => {
+    expect(status(['no_beef'])).toEqual(['safe', 'safe', 'avoid', 'safe']);
+  });
+});
+
 });

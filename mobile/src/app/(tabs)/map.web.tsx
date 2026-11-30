@@ -1,4 +1,5 @@
 import { FOOD_TYPE_ICON } from '@/components/restaurant-pin';
+import { WebMap } from '@/components/web-map';
 import { useCurrentLocation } from '@/hooks/use-current-location';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
@@ -53,7 +54,17 @@ export default function MapScreenWeb() {
       {pins === null ? (
         <Text style={styles.message}>{t('loading')}</Text>
       ) : (
-        <FlatList
+        <>
+          <View style={styles.map}>
+            <WebMap
+              pins={pins}
+              centre={location.point}
+              safeLabel={(count) => t('fitsYouCount', { count })}
+              openLabel={t('openRestaurant')}
+              onOpen={(id) => router.push({ pathname: '/restaurant/[id]', params: { id } })}
+            />
+          </View>
+          <FlatList
           data={pins}
           keyExtractor={(pin) => pin.id}
           contentContainerStyle={styles.list}
@@ -89,6 +100,7 @@ export default function MapScreenWeb() {
             </Pressable>
           )}
         />
+        </>
       )}
     </View>
   );
@@ -98,6 +110,13 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: '#FFF9F5',
+  },
+  map: {
+    height: 360,
+    marginHorizontal: 16,
+    marginBottom: 8,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   searchBar: {
     margin: 16,
@@ -173,6 +192,7 @@ const styles = StyleSheet.create({
     borderColor: '#2e7d32',
     borderRadius: 8,
     paddingHorizontal: 6,
+    alignSelf: 'flex-start',
   },
   badgeMuted: {
     color: '#6B6460',

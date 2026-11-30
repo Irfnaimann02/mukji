@@ -1,6 +1,6 @@
-import { Ionicons } from '@expo/vector-icons';
 import { DirectionsButton } from '@/components/directions-button';
 import { RestaurantTrustCard } from '@/components/restaurant-trust-card';
+import { Ionicons } from '@expo/vector-icons';
 import {
   Stack,
   useFocusEffect,
@@ -18,10 +18,11 @@ import {
 } from 'react-native';
 
 import { DishList } from '@/components/dish-list';
-import { OpeningHoursCard } from '@/components/opening-hours-card';
 import { MenuPhotoButton } from '@/components/menu-photo-button';
-import { ScanMenuCard } from '@/components/scan-menu-card';
+import { OpeningHoursCard } from '@/components/opening-hours-card';
 import { ReviewSection } from '@/components/review-section';
+import { ScanMenuCard } from '@/components/scan-menu-card';
+import { showAlert } from '@/components/show-alert';
 import {
   addFavourite,
   getFavourites,
@@ -31,7 +32,6 @@ import type { Restaurant } from '@/data/types';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
 import { findRestaurant } from '@/logic/restaurant-service';
-import { showAlert } from '@/components/show-alert';
 
 export default function RestaurantScreen() {
   const { id } = useLocalSearchParams<{ id: string }>();

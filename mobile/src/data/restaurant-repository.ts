@@ -1,9 +1,9 @@
 import { OPENING_DAYS, openingHoursFromUnknown, stringArrayFromUnknown } from '@/logic/owner-restaurant-management';
 
+import { pickFeaturedDish } from '@/logic/featured-dish';
 import { MOCK_RESTAURANTS } from './mock-restaurants';
 import { supabase } from './supabase';
 import type { CategoryHint, Dish, Restaurant } from './types';
-import { pickFeaturedDish } from '@/logic/featured-dish';
 
 // The only file that knows where restaurants come from.
 // Supabase only returns approved restaurants (row level security).

@@ -353,6 +353,17 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Checked: the SQL test passes on a local copy with all migrations and fails without 051; the same checks passed on the live database inside a rolled-back transaction (nothing kept). tsc, lint and all 182 tests pass (7 new in `team-owner-tools.test.ts`).
 - Files changed: `supabase/sql/051_team_approve_new_restaurant.sql` (new), `supabase/tests/051_team_approve_new_restaurant.sql` (new), `mobile/src/app/team-owner-tools.tsx`, `mobile/src/logic/team-owner-tools.ts`, `mobile/src/data/team-owner-repository.ts`, `mobile/src/logic/__tests__/team-owner-tools.test.ts`, `mobile/src/i18n/translations.ts`, `PROMPTS.md`.
 
+
+## 2026-11-30 — #137 + #148 "Fits you" badge, inclusive diets, web map, demo polish (Irfan)
+- Tool: Claude (Claude Code), as a guide: Claude read the code, explained each change and checked my work (tsc, tests, browser); I typed every change and ran every git command myself.
+- Prompt: make the app feel for everyone, not halal-first (vegan, allergies, other religions, health goals); find bugs before the demo; real map on the web; free deploy.
+- Found: map badges were fixed to halal / no-pork / vegan; a guest saw every dish as "Safe"; Featured showed pork belly to a vegan at places with a real menu; BHC 골뱅이무침 was Safe for vegans because sea snail is not on Korea's allergen list, so the chain import never tagged it seafood; the web "map" was only a list.
+- Output used: personal "X safe for you" count (`fitsYou`) on pins, preview, Home; Featured = the priciest dish that is Safe for this user; no Safe/Avoid pill without a food profile; vegetarian, pescatarian and no beef (SQL 049); craving row with World food and Halal & kebab; Leaflet + OpenStreetMap map on web; dish photos on Home cards; `vercel.json`.
+- Changes by me: kept Adib's #141 versions where we had fixed the same thing (no count without a profile, `pickFeaturedDish`, `menuTier`, SQL 050) and kept only what #141 did not cover; SQL numbers 048/049 so they don't clash with 047; CARTO tiles needed an API key, so switched to OpenStreetMap.
+- AI was wrong once: it first suggested CARTO map tiles as "free, no key"; in the browser they showed "API KEY REQUIRED".
+- Checked: tsc, lint and all 218 tests pass (new: fits-you, more diets, duplicate places); tested in the browser as guest and as vegan; SQL 048 checked in Supabase (BHC vegan count 3 → 2).
+- Files changed: `profile-filter.ts`, `map-pins.ts`, `home.tsx`, `map.web.tsx`, `web-map.tsx` (new), `dish-list.tsx`, `food-profile-form.tsx`, `types.ts`, `translations.ts`, `restaurant-service.ts`, `vercel.json` (new), `supabase/sql/048_sea_snail_seafood.sql`, `supabase/sql/049_more_diets.sql`, tests, `PROMPTS.md`.
+
 ## 2026-11-30 — #149 orange instead of blue everywhere, and a loading state for search (Adib)
 - Tool: Claude (Claude Code)
 - Prompt: make everything that is blue orange to match the rest of the UI; and search has no loading state, so while it is still searching it already says nothing was found and users get confused.
