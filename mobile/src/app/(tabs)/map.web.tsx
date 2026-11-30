@@ -3,7 +3,7 @@ import { WebMap } from '@/components/web-map';
 import { useCurrentLocation } from '@/hooks/use-current-location';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
-import { getMapPins, type MapPin } from '@/logic/map-pins';
+import { getMapPins, onlyFitsByDefault, pinsForMapFilter, type MapPin } from '@/logic/map-pins';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -21,6 +21,10 @@ export default function MapScreenWeb() {
   const { profile } = useProfile();
   const { t } = useTranslation();
   const location = useCurrentLocation(); // browser location, or campus if not allowed
+  // #151 "Only places that fit me", same rule as the phone map
+  const [onlyFitsChoice, setOnlyFitsChoice] = useState<boolean | null>(null);
+  const onlyFits = onlyFitsChoice ?? onlyFitsByDefault(profile);
+  const shown = pins === null ? null : pinsForMapFilter(pins, onlyFits);
 
   // #4: only the latest request may set the list (same as the phone map).
   useEffect(() => {
@@ -51,13 +55,23 @@ export default function MapScreenWeb() {
         <Text style={styles.searchText}>{t('searchRestaurantsOrFood')}</Text>
       </Pressable>
 
-      {pins === null ? (
+      <Pressable
+        style={[styles.fitToggle, onlyFits && styles.fitToggleOn]}
+        onPress={() => setOnlyFitsChoice(!onlyFits)}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: onlyFits }}
+        accessibilityLabel={t('onlyPlacesThatFit')}>
+        <Ionicons name={onlyFits ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={onlyFits ? '#fff' : '#F15A3B'} />
+        <Text style={[styles.fitToggleText, onlyFits && styles.fitToggleTextOn]}>{t('onlyPlacesThatFit')}</Text>
+      </Pressable>
+
+      {shown === null ? (
         <Text style={styles.message}>{t('loading')}</Text>
       ) : (
         <>
           <View style={styles.map}>
             <WebMap
-              pins={pins}
+              pins={shown}
               centre={location.point}
               safeLabel={(count) => t('fitsYouCount', { count })}
               openLabel={t('openRestaurant')}
@@ -65,7 +79,7 @@ export default function MapScreenWeb() {
             />
           </View>
           <FlatList
-          data={pins}
+          data={shown}
           keyExtractor={(pin) => pin.id}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
@@ -107,6 +121,23 @@ export default function MapScreenWeb() {
 }
 
 const styles = StyleSheet.create({
+  fitToggle: {
+    alignSelf: 'flex-start',
+    marginHorizontal: 16,
+    marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#F15A3B',
+  },
+  fitToggleOn: { backgroundColor: '#F15A3B' },
+  fitToggleText: { color: '#F15A3B', fontWeight: '700', fontSize: 13 },
+  fitToggleTextOn: { color: '#fff' },
   screen: {
     flex: 1,
     backgroundColor: '#f4f7fa',

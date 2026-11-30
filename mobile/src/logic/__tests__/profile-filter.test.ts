@@ -8,6 +8,7 @@ import {
   fitsYou,
   isTypicalMenu,
   restaurantFits,
+  restaurantSuitability,
   splitMenu,
 } from '@/logic/profile-filter';
 
@@ -276,4 +277,20 @@ describe('more diets', () => {
   });
 });
 
+});
+describe('restaurantSuitability (#151): only say "doesn\'t fit" when we know the menu', () => {
+  test('a real Safe dish: fits', () => {
+    expect(restaurantSuitability(restaurant([dish('비빔밥', ['egg'])]), profile(['halal']))).toBe('fits');
+  });
+
+  test('a real menu where every dish is Avoid: does not fit', () => {
+    expect(restaurantSuitability(restaurant([dish('삼겹살', ['pork'])]), profile(['halal']))).toBe('doesNotFit');
+  });
+
+  test('no menu, a typical menu, or only Ask first: unknown, never "doesn\'t fit"', () => {
+    expect(restaurantSuitability(restaurant([]), profile(['halal']))).toBe('unknown');
+    expect(restaurantSuitability(restaurant([{ ...dish('짜장면', ['wheat']), typical: true }]), profile([]))).toBe('unknown');
+    // chicken at a place without halal certification is Ask first for halal
+    expect(restaurantSuitability(restaurant([dish('치킨', ['chicken'])]), profile(['halal']))).toBe('unknown');
+  });
 });

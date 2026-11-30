@@ -3,7 +3,7 @@ import { RestaurantPreview } from '@/components/restaurant-preview';
 import { useLiveLocation } from '@/hooks/use-live-location';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
-import { getMapPins, type MapPin } from '@/logic/map-pins';
+import { getMapPins, onlyFitsByDefault, pinsForMapFilter, type MapPin } from '@/logic/map-pins';
 import {
   DEFAULT_MAP_HEIGHT_PX,
   OPENING_LATITUDE_DELTA,
@@ -57,12 +57,16 @@ export default function MapScreen() {
   const zoomSize = pinSizeFor(region) ?? 'dot'; // smaller pins the further out you zoom
   // the map's real height on screen, so pins are spaced by their real size (see map-zoom.ts)
   const [mapHeight, setMapHeight] = useState(DEFAULT_MAP_HEIGHT_PX);
+  // #151 "Only places that fit me": on by default once the user has a diet or allergy,
+  // off for a guest. Until they touch it, it follows their profile.
+  const [onlyFitsChoice, setOnlyFitsChoice] = useState<boolean | null>(null);
+  const onlyFits = onlyFitsChoice ?? onlyFitsByDefault(profile);
   const visiblePins = useMemo(() => {
-    const shown = pinsInView(pins, region, mapHeight);
+    const shown = pinsInView(pinsForMapFilter(pins, onlyFits), region, mapHeight);
     // keep the selected pin even if it just left the view
     if (selectedPin && !shown.some((pin) => pin.id === selectedPin.id)) shown.push(selectedPin);
     return shown;
-  }, [pins, region, mapHeight, selectedPin]);
+  }, [pins, onlyFits, region, mapHeight, selectedPin]);
   // A custom marker is redrawn every frame while tracksViewChanges is on, which makes
   // panning with hundreds of pins slow. Keep it on only briefly after the pins change,
   // long enough for their icons and names to draw, then freeze them.
@@ -196,6 +200,18 @@ export default function MapScreen() {
         </View>
       )}
 
+      {!selectedPin && (
+        <Pressable
+          style={[styles.fitToggle, onlyFits && styles.fitToggleOn]}
+          onPress={() => setOnlyFitsChoice(!onlyFits)}
+          accessibilityRole="switch"
+          accessibilityState={{ checked: onlyFits }}
+          accessibilityLabel={t('onlyPlacesThatFit')}>
+          <Ionicons name={onlyFits ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={onlyFits ? '#fff' : '#F15A3B'} />
+          <Text style={[styles.fitToggleText, onlyFits && styles.fitToggleTextOn]}>{t('onlyPlacesThatFit')}</Text>
+        </Pressable>
+      )}
+
       {selectedPin && (
         <View
           style={[
@@ -262,6 +278,29 @@ const styles = StyleSheet.create({
     color: '#8a94a3',
     fontSize: 15,
   },
+  // #151 "Only places that fit me", bottom left (the locate button is bottom right)
+  fitToggle: {
+    position: 'absolute',
+    left: 16,
+    bottom: 24,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    height: 44,
+    borderRadius: 22,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#F15A3B',
+    shadowColor: '#000',
+    shadowOpacity: 0.15,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 2 },
+    elevation: 3,
+  },
+  fitToggleOn: { backgroundColor: '#F15A3B' },
+  fitToggleText: { color: '#F15A3B', fontWeight: '700', fontSize: 13 },
+  fitToggleTextOn: { color: '#fff' },
   locateButton: {
     position: 'absolute',
     right: 16,

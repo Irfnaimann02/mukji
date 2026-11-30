@@ -51,6 +51,21 @@ export function restaurantFits(restaurant: Restaurant, profile: FoodProfile): bo
   );
 }
 
+// What we can honestly say about a place for this person (#151):
+// 'fits'       a real menu item, available, marked Safe for them
+// 'doesNotFit' a real menu, but every available real dish is Avoid for them
+// 'unknown'    no menu, a Kakao place, only a generated typical menu, or only "Ask first"
+// Unknown places stay visible but are never shown as suitable; "doesn't fit" is only said
+// when we actually know the menu.
+export type Suitability = 'fits' | 'unknown' | 'doesNotFit';
+
+export function restaurantSuitability(restaurant: Restaurant, profile: FoodProfile): Suitability {
+  if (restaurantFits(restaurant, profile)) return 'fits';
+  const realDishes = restaurant.dishes.filter((dish) => dish.isAvailable !== false && dish.typical !== true);
+  if (restaurant.source === 'kakao' || realDishes.length === 0) return 'unknown';
+  return realDishes.every((dish) => dishStatus(dish, restaurant, profile) === 'avoid') ? 'doesNotFit' : 'unknown';
+}
+
 // True once the user has said what they avoid. Without that, every dish is "safe",
 // which says nothing, so the safe-dish count is not shown.
 export function hasFoodProfile(profile: FoodProfile): boolean {
