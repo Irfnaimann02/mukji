@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ProfilePictureControl } from '@/components/profile-picture-control';
 import { useAccount } from '@/hooks/use-account';
 import { useTranslation } from '@/hooks/use-translation';
 
@@ -31,9 +32,7 @@ export default function AccountScreen() {
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.identity}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{account.initial}</Text>
-          </View>
+          <ProfilePictureControl size={76} showLabel fallbackText={account.initial} />
           <Text style={styles.name} numberOfLines={1}>{account.displayName}</Text>
           <View style={styles.pills}>
             <View style={styles.modePill}>
@@ -55,22 +54,6 @@ export default function AccountScreen() {
             onPress={() => void account.switchMode()}
           />
         </View>
-
-        {__DEV__ && (
-          <View style={{ gap: 8 }}>
-            <Text style={styles.sectionLabel}>{t('developerSection')}</Text>
-            <View style={[styles.card, styles.devCard]}>
-              <Row
-                icon="storefront-outline"
-                iconBg="#E8F0FB"
-                iconColor="#1B5FAD"
-                title={t('previewBusinessOwnerPage')}
-                sub={t('temporaryPreviewOnlyDevelopment')}
-                onPress={() => router.push({ pathname: '/owner', params: { preview: '1' } })}
-              />
-            </View>
-          </View>
-        )}
 
         <View style={[styles.card, styles.signOutCard]}>
           <Row
@@ -131,15 +114,6 @@ const styles = StyleSheet.create({
   title: { color: '#1E1E1E', fontSize: 20, fontWeight: '700' },
   content: { padding: 16, paddingBottom: 32, gap: 18 },
   identity: { alignItems: 'center', gap: 8, paddingTop: 4 },
-  avatar: {
-    width: 76,
-    height: 76,
-    borderRadius: 24,
-    backgroundColor: '#FCEDE6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { color: '#D2502F', fontSize: 34, fontWeight: '700' },
   name: { color: '#1E1E1E', fontSize: 20, fontWeight: '700' },
   pills: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   modePill: {
@@ -172,7 +146,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
   },
-  devCard: { borderStyle: 'dashed', borderColor: '#C9D6E8' },
   signOutCard: { borderColor: '#F2D9D2' },
   sectionLabel: { marginHorizontal: 4, color: '#6B6460', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },

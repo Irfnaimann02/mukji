@@ -19,6 +19,7 @@ import {
 
 import { DishList } from '@/components/dish-list';
 import { MenuPhotoButton } from '@/components/menu-photo-button';
+import { OpeningHoursCard } from '@/components/opening-hours-card';
 import { ReviewSection } from '@/components/review-section';
 import { ScanMenuCard } from '@/components/scan-menu-card';
 import { showAlert } from '@/components/show-alert';
@@ -156,10 +157,14 @@ export default function RestaurantScreen() {
         </Text>
 
         <Text style={styles.sub}>
-          {restaurant.nameEn !== restaurant.nameKo ? `${restaurant.nameEn} · ` : ''}
+          {/* no English name yet: nameEn is a copy of the Korean title above */}
+          {restaurant.nameEn.trim() !== restaurant.nameKo.trim() ? `${restaurant.nameEn} · ` : ''}
           {'₩'.repeat(restaurant.priceLevel)} ·{' '}
           {restaurant.address}
         </Text>
+
+        {/* #5 owner-set opening hours and closed days */}
+        {restaurant.source !== 'kakao' ? <OpeningHoursCard info={restaurant} /> : null}
 
         {/* Favourite button */}
         <Pressable

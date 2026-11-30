@@ -12,7 +12,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 // #63: web-only version of the Search map tab, for laptop demos.
 // react-native-maps has no web support, so in the browser this tab shows the same
 // restaurants as a list. Phones still use index.tsx with the real map.
-// Same data as the map pins: badges, fading for the user's diet (#4) and allergies (#14), and
+// Same data as the map pins: the "Fits you" count, fading for the user's diet (#4) and allergies (#14), and
 // restaurants around the user's location, including places found with Kakao (#47).
 
 export default function MapScreenWeb() {
@@ -85,13 +85,15 @@ export default function MapScreenWeb() {
 
               <View style={styles.body}>
                 <Text style={styles.name}>{pin.name}</Text>
-                <Text style={styles.badge}>
-                  {pin.safeCount === null
-                    ? t('fitsYouUnknown')
-                    : pin.forYou
-                      ? t('fitsYouCount', { count: pin.safeCount })
-                      : t('dishCount', { count: pin.safeCount })}
-                </Text>
+                {/* Same "Fits you" count as the phone map's pins and preview card (#137).
+                    No food profile: no count, since "safe" would mean nothing. */}
+                {pin.profileSet ? (
+                  <View style={styles.badges}>
+                    <Text style={[styles.badge, !(pin.safeCount && pin.safeCount > 0) && styles.badgeMuted]}>
+                      {pin.safeCount === null ? t('fitsYouUnknown') : t('fitsYouCount', { count: pin.safeCount })}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
 
               <Ionicons name="chevron-forward" size={18} color="#9aa8b8" />
@@ -191,5 +193,9 @@ const styles = StyleSheet.create({
     borderRadius: 8,
     paddingHorizontal: 6,
     alignSelf: 'flex-start',
+  },
+  badgeMuted: {
+    color: '#6b7280',
+    borderColor: '#cbd5e1',
   },
 });

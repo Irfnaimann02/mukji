@@ -1,4 +1,6 @@
+import { OPENING_DAYS, openingHoursFromUnknown, stringArrayFromUnknown } from '@/logic/owner-restaurant-management';
 
+import { pickFeaturedDish } from '@/logic/featured-dish';
 import { MOCK_RESTAURANTS } from './mock-restaurants';
 import { supabase } from './supabase';
 import type { CategoryHint, Dish, Restaurant } from './types';
@@ -148,12 +150,7 @@ function toRestaurant(
 ): Restaurant {
   const dishes = (row.dishes ?? []).map(toDish) as Dish[];
 
-  // #103: a typical menu is a guess, so never feature a guessed dish.
-  const highestPricedDish = dishes.filter((dish) => !dish.typical).reduce<Dish | undefined>(
-    (highest, dish) =>
-      !highest || dish.priceWon > highest.priceWon ? dish : highest,
-    undefined,
-  );
+  const highestPricedDish = pickFeaturedDish(dishes);
 
   const savedFeaturedName = String(row.featured_dish_name_en ?? '').trim();
   const featuredDishNameEn =
@@ -203,6 +200,11 @@ function toRestaurant(
     dishes,
     source: 'mukji',
     kakaoPlaceId: row.kakao_place_id ?? undefined,
+    // #5 owner-set hours and closed days, so customers can see them and not book a closed day
+    openingHours: openingHoursFromUnknown(row.opening_hours),
+    closedDays: stringArrayFromUnknown(row.closed_days).filter((day): day is (typeof OPENING_DAYS)[number]['key'] =>
+      OPENING_DAYS.some((known) => known.key === day),
+    ),
   };
 }
 

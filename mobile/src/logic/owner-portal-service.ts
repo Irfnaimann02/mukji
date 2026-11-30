@@ -14,9 +14,6 @@ import {
 import type { Restaurant } from '@/data/types';
 import { listRestaurantsByIds } from '@/logic/restaurant-service';
 
-
-const PREVIEW_RESTAURANT_ID = 'r16';
-
 export const EMPTY_APPLICATION_DRAFT: ApplicationDraft = {
   kind: 'existing',
   existingRestaurantId: '',
@@ -87,22 +84,10 @@ export function saveRestaurantDrafts(
   return saveOwnerRestaurantDrafts(ownerKey, drafts);
 }
 
-export async function loadOwnerPortalRestaurants(previewMode: boolean): Promise<{
+export async function loadOwnerPortalRestaurants(): Promise<{
   restaurants: Restaurant[];
   ownedRestaurants: Restaurant[];
 }> {
-  if (previewMode) {
-    // Development preview intentionally skips owner authentication, but it
-    // must still display the real restaurant record rather than fabricated data.
-    const restaurants = await listRestaurantsByIds([PREVIEW_RESTAURANT_ID]);
-    if (restaurants.length === 0) {
-      throw new Error(
-        `TriBoTea (${PREVIEW_RESTAURANT_ID}) could not be loaded. Check the Supabase connection and confirm that the restaurant is publicly readable.`,
-      );
-    }
-    return { restaurants, ownedRestaurants: restaurants };
-  }
-
   // Load the exact restaurants linked in public.owners. This also supports
   // approved bulk-import listings; filtering the short hand-curated list
   // would silently hide any owned restaurant outside that list.

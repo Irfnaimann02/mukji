@@ -9,7 +9,9 @@ import {
   type OwnerDashboardData,
 } from '@/data/owner-dashboard-repository';
 import { useTranslation } from '@/hooks/use-translation';
+import { loadOwnerIngredientReviews } from '@/data/owner-menu-management-repository';
 import { summarizeOwnerDashboard } from '@/logic/owner-dashboard';
+import { dishesNeedingAttention } from '@/logic/owner-ingredient-review';
 import { OwnerPortalColors } from '@/constants/owner-portal-theme';
 
 const ACCENT = OwnerPortalColors.orange;
@@ -29,24 +31,35 @@ function statusTranslationKey(status: OwnerDashboardApplication['status']) {
 export function OwnerDashboard({
   restaurants,
   selectedRestaurant,
-  previewMode = false,
 }: {
   restaurants: Restaurant[];
   selectedRestaurant?: Restaurant;
-  previewMode?: boolean;
 }) {
   const { owner, language } = useTranslation();
   const [data, setData] = useState<OwnerDashboardData>(EMPTY_DATA);
-  const [loading, setLoading] = useState(!previewMode);
+  const [loading, setLoading] = useState(true);
   const [error, setError] = useState(false);
   const restaurantIds = useMemo(() => restaurants.map((restaurant) => restaurant.id), [restaurants]);
   const restaurantIdsKey = restaurantIds.join(',');
   const summary = useMemo(() => summarizeOwnerDashboard(data.applications), [data.applications]);
+  // dishes whose ingredient change the Mukji team did not accept, so the owner should fix them
+  const [dishAttention, setDishAttention] = useState(0);
 
   useEffect(() => {
-    // Preview starts with loading=false, so no state update is needed here.
-    if (previewMode) return;
+    let active = true;
+    loadOwnerIngredientReviews(restaurantIdsKey === '' ? [] : restaurantIdsKey.split(','))
+      .then((rows) => {
+        if (active) setDishAttention(dishesNeedingAttention(rows));
+      })
+      .catch(() => {
+        // not critical for Home: the Menus tab shows each dish's state anyway
+      });
+    return () => {
+      active = false;
+    };
+  }, [restaurantIdsKey]);
 
+  useEffect(() => {
     let active = true;
     loadOwnerDashboardData(restaurantIdsKey === '' ? [] : restaurantIdsKey.split(','))
       .then((result) => {
@@ -64,7 +77,7 @@ export function OwnerDashboard({
     return () => {
       active = false;
     };
-  }, [restaurantIdsKey, previewMode]);
+  }, [restaurantIdsKey]);
 
   const dateLabel = (value: string) => {
     if (!value) return '';
@@ -84,7 +97,7 @@ export function OwnerDashboard({
     },
     {
       label: owner('ownerDashboardPendingReservations'),
-      value: previewMode ? '—' : String(data.pendingReservationCount),
+      value: String(data.pendingReservationCount),
       icon: 'calendar-outline' as const,
       tint: '#FFF0E7',
     },
@@ -96,7 +109,7 @@ export function OwnerDashboard({
     },
     {
       label: owner('ownerDashboardApplicationsNeedingAttention'),
-      value: previewMode ? '—' : String(summary.needsInformation),
+      value: String(summary.needsInformation),
       icon: 'alert-circle-outline' as const,
       tint: '#FFF5E5',
     },
@@ -109,11 +122,6 @@ export function OwnerDashboard({
       <View style={styles.hero}>
         <View style={styles.heroTop}>
           <Text style={styles.heroEyebrow}>{owner('ownerDashboardOverviewEyebrow')}</Text>
-          {previewMode ? (
-            <View style={styles.previewBadge}>
-              <Text style={styles.previewBadgeText}>{owner('ownerPreviewBadge')}</Text>
-            </View>
-          ) : null}
         </View>
         <Text style={styles.heroTitle}>
           {owner('ownerDashboardGreeting')}
@@ -171,14 +179,7 @@ export function OwnerDashboard({
           {loading ? <ActivityIndicator size="small" color={ACCENT} /> : null}
         </View>
 
-        {previewMode ? (
-          <View style={styles.emptyAction}>
-            <Ionicons name="lock-closed-outline" size={20} color={OwnerPortalColors.muted} />
-            <Text style={styles.emptyActionText}>
-{owner('ownerDashboardPreviewPrivateNotice')}
-            </Text>
-          </View>
-        ) : error ? (
+        {error ? (
           <Text style={styles.emptyActionText}>{owner('ownerDashboardLoadError')}</Text>
         ) : (
           <>
@@ -194,6 +195,20 @@ export function OwnerDashboard({
               </View>
               <Text style={styles.actionCount}>{data.pendingReservationCount}</Text>
             </View>
+            {dishAttention > 0 ? (
+              <View style={styles.actionRow}>
+                <View style={styles.actionRowIcon}>
+                  <Ionicons name="restaurant-outline" size={18} color={ACCENT} />
+                </View>
+                <View style={styles.actionCopy}>
+                  <Text style={styles.actionName}>{owner('ownerMenu')}</Text>
+                  <Text style={styles.actionDescription}>
+                    {owner('ownerDashboardDishesNeedAttention', { count: dishAttention })}
+                  </Text>
+                </View>
+                <Text style={styles.actionCount}>{dishAttention}</Text>
+              </View>
+            ) : null}
             {attentionApplications.map((application) => (
               <View key={application.id} style={styles.actionRow}>
                 <View style={styles.actionRowIcon}>
@@ -211,7 +226,7 @@ export function OwnerDashboard({
                 </View>
               </View>
             ))}
-            {!loading && data.pendingReservationCount === 0 && attentionApplications.length === 0 ? (
+            {!loading && data.pendingReservationCount === 0 && attentionApplications.length === 0 && dishAttention === 0 ? (
               <Text style={styles.emptyActionText}>
                 {owner('ownerDashboardNoPendingActions')}
               </Text>
@@ -222,9 +237,7 @@ export function OwnerDashboard({
 
       <View style={styles.activityCard}>
         <Text style={styles.sectionTitle}>{owner('ownerDashboardRecentApplicationActivity')}</Text>
-        {previewMode ? (
-          <Text style={styles.emptyActionText}>{owner('ownerDashboardPreviewActivityHidden')}</Text>
-        ) : summary.recentApplications.length === 0 ? (
+        {summary.recentApplications.length === 0 ? (
           <Text style={styles.emptyActionText}>{owner('ownerDashboardNoApplications')}</Text>
         ) : (
           summary.recentApplications.slice(0, 3).map((application) => (
@@ -252,8 +265,6 @@ const styles = StyleSheet.create({
   hero: { marginHorizontal: 16, minHeight: 190, borderRadius: 22, padding: 20, justifyContent: 'center', overflow: 'hidden', backgroundColor: '#24211F' },
   heroTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   heroEyebrow: { color: '#FFD0B4', fontSize: 10, fontWeight: '900', letterSpacing: 1.4 },
-  previewBadge: { backgroundColor: ACCENT, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 5 },
-  previewBadgeText: { color: '#FFFFFF', fontSize: 9, fontWeight: '900', letterSpacing: 0.7 },
   heroTitle: { color: '#FFFFFF', fontSize: 28, fontWeight: '900', marginTop: 17 },
   heroSubtitle: { color: '#FFFFFF', fontSize: 14, fontWeight: '600', marginTop: 5 },
   heroAccent: { position: 'absolute', width: 150, height: 150, borderRadius: 75, right: -60, top: -65, backgroundColor: '#F26A21', opacity: 0.9 },

@@ -25,7 +25,7 @@ import {
   walkMinutes,
   type NearbyRestaurant,
 } from '@/logic/nearby-service';
-import { dishStatus, fitsYou, hasFoodRules } from '@/logic/profile-filter';
+import { dishStatus, fitsYou, hasFoodProfile } from '@/logic/profile-filter';
 
 const COLORS = {
   ink: '#202124',
@@ -58,6 +58,7 @@ export default function HomeScreen() {
     ...profile.diets.map((d) => ({ label: t(DIET_LABEL[d]), icon: 'restaurant-outline' as const })),
     ...profile.allergens.map((a) => ({ label: t(a), icon: 'alert-circle-outline' as const })),
   ];
+  const profileSet = hasFoodProfile(profile);
   const chips = myChips.length > 0
     ? myChips
     : [{ label: t('setWhatYouAvoid'), icon: 'add-circle-outline' as const }];
@@ -210,9 +211,8 @@ export default function HomeScreen() {
         renderItem={({ item }) => {
           const restaurant = item.restaurant;
           const fits = fitsYou(restaurant, profile);
-          const personal = hasFoodRules(profile);
           // Featured = the priciest dish that is Safe for THIS user (never pork belly for a vegan).
-          const featured = personal
+          const featured = profileSet
             ? restaurant.dishes
                 .filter((d) => d.isAvailable !== false && d.priceWon >= 3000 && d.contains.length > 0 && !d.contains.includes('alcohol') && dishStatus(d, restaurant, profile) === 'safe')
                 .sort((a, b) => b.priceWon - a.priceWon)[0]?.nameEn
@@ -238,20 +238,20 @@ export default function HomeScreen() {
                   <Text style={styles.restaurantName} numberOfLines={1}>{restaurant.nameEn}</Text>
                   <View style={styles.rating}><Ionicons name="star" size={12} color="#E6A23C" /><Text style={styles.ratingText}>{restaurant.recommendCount === 0 ? '—' : restaurant.rating.toFixed(1)}</Text></View>
                 </View>
-                {restaurant.nameKo !== restaurant.nameEn && (
+                {/* no English name yet: nameEn is a copy of the Korean one, so don't show it twice */}
+                {restaurant.nameKo.trim() !== restaurant.nameEn.trim() ? (
                   <Text style={styles.restaurantKo} numberOfLines={1}>{restaurant.nameKo}</Text>
-                )}
+                ) : null}
                 {featured ? <Text style={styles.featuredDish} numberOfLines={1}>{t('featured')} {featured}</Text> : null}
                 <Text style={styles.restaurantMeta}>{Math.round(item.meters)} m · {t('walkTime', { minutes: walkMinutes(item.meters) })} · {'₩'.repeat(restaurant.priceLevel)}</Text>
-                <View style={styles.badges}>
-                  <Text style={[styles.badge, personal && fits !== null && fits.safe > 0 && styles.badgeSafe]}>
-                    {fits === null
-                      ? t('fitsYouUnknown')
-                      : personal
-                        ? t('fitsYouCount', { count: fits.safe })
-                        : t('dishCount', { count: fits.safe })}
-                  </Text>
-                </View>
+                {/* no food profile: "X safe for you" would be safe from nothing, so it is hidden */}
+                {profileSet ? (
+                  <View style={styles.badges}>
+                    <Text style={[styles.badge, fits !== null && fits.safe > 0 && styles.badgeSafe]}>
+                      {fits === null ? t('fitsYouUnknown') : t('fitsYouCount', { count: fits.safe })}
+                    </Text>
+                  </View>
+                ) : null}
               </View>
               <Ionicons name="chevron-forward" size={18} color="#B5AAA3" />
             </Pressable>

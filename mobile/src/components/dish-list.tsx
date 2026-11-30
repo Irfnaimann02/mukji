@@ -12,7 +12,7 @@ import type {
   Restaurant,
 } from '@/data/types';
 import { useTranslation } from '@/hooks/use-translation';
-import { dishStatus, hasFoodRules, isTypicalMenu, splitMenu } from '@/logic/profile-filter';
+import { dishStatus, hasFoodProfile, isTypicalMenu, splitMenu } from '@/logic/profile-filter';
 
 const STATUS: Record<
   DishStatus,
@@ -114,7 +114,7 @@ export function DishList({
           status={dishStatus(dish, restaurant, profile)}
           onPress={() => onDishPress(dish)}
           onWhy={() => setWhyDish(dish)}
-          showStatus={hasFoodRules(profile)}
+          showStatus={hasFoodProfile(profile)}
         />
       ))}
 

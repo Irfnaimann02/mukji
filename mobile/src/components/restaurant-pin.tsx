@@ -98,7 +98,7 @@ export function RestaurantPin({ pin, selected, size = 'large' }: Props) {
           )}
         </View>
 
-        {size === 'large' && pin.forYou && pin.safeCount !== null && pin.safeCount > 0 && (
+        {size === 'large' && pin.profileSet && pin.safeCount !== null && pin.safeCount > 0 && (
           <View style={styles.badge}>
             <Text style={styles.badgeText}>{pin.safeCount}</Text>
           </View>

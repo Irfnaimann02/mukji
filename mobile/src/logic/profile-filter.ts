@@ -44,6 +44,12 @@ export function restaurantFits(restaurant: Restaurant, profile: FoodProfile): bo
   return restaurant.dishes.some((d) => d.isAvailable !== false && dishStatus(d, restaurant, profile) === 'safe');
 }
 
+// True once the user has said what they avoid. Without that, every dish is "safe",
+// which says nothing, so the safe-dish count is not shown.
+export function hasFoodProfile(profile: FoodProfile): boolean {
+  return profile.diets.length > 0 || profile.allergens.length > 0;
+}
+
 // "Fits you": how many dishes here are Safe / Ask first for THIS person.
 // Works for any diet or allergy, not only halal.
 // null = no real menu yet (none, or only a typical one), so we can't say.
@@ -58,12 +64,6 @@ export function fitsYou(restaurant: Restaurant, profile: FoodProfile): FitsYou |
     safe: statuses.filter((s) => s === 'safe').length,
     askFirst: statuses.filter((s) => s === 'ask_first').length,
   };
-}
-
-// True when the person has set at least one diet or allergy.
-// Without one, "Safe" means nothing, so screens show a neutral count instead.
-export function hasFoodRules(profile: FoodProfile): boolean {
-  return profile.diets.length > 0 || profile.allergens.length > 0;
 }
 
 // ---------- #14 Allergy filter ----------

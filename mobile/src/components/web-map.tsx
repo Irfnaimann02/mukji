@@ -23,7 +23,7 @@ type Props = {
 function pinIcon(pin: MapPin): L.DivIcon {
   const ring = pin.faded ? '#9aa8b8' : '#2e7d32';
   const bubble =
-    pin.forYou && pin.safeCount !== null && pin.safeCount > 0
+    pin.profileSet && pin.safeCount !== null && pin.safeCount > 0
       ? `<span style="position:absolute;top:-6px;right:-8px;min-width:18px;height:18px;padding:0 4px;border-radius:9px;background:#2e7d32;color:#fff;font:700 11px sans-serif;display:flex;align-items:center;justify-content:center">${pin.safeCount}</span>`
       : '';
   return L.divIcon({
@@ -45,7 +45,7 @@ export function WebMap({ pins, centre, safeLabel, openLabel, onOpen }: Props) {
         <Marker key={pin.id} position={[pin.latitude, pin.longitude]} icon={pinIcon(pin)}>
           <Popup>
             <strong>{pin.name}</strong>
-            {pin.forYou && pin.safeCount !== null ? <div>{safeLabel(pin.safeCount)}</div> : null}
+            {pin.profileSet && pin.safeCount !== null ? <div>{safeLabel(pin.safeCount)}</div> : null}
             <button
               type="button"
               onClick={() => onOpen(pin.id)}

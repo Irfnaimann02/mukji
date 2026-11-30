@@ -16,7 +16,6 @@ import {
   isValidEmail,
   myOwnedRestaurantIds,
   sendEmailCode,
-  signInTestAccount,
   verifyEmailCode,
 } from '@/data/auth';
 import { setAppMode } from '@/data/app-mode';
@@ -41,8 +40,6 @@ export default function OwnerLoginScreen() {
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
   const [ownedList, setOwnedList] = useState<string[]>([]);
-  // Dev builds only: password sign-in for the shared test owner account.
-  const [testPassword, setTestPassword] = useState('');
 
   const signedInAsOwner = auth.user !== null && !auth.isAnonymous;
 
@@ -98,20 +95,19 @@ export default function OwnerLoginScreen() {
       router.replace('/owner');
     });
 
-  const onTestSignIn = () =>
-    run(async () => {
-      if (!isValidEmail(email) || testPassword === '') throw new UserFacingError(t('testAccountMissing'));
-      await signInTestAccount(email, testPassword);
-      await setAppMode('business');
-      setTestPassword('');
-      router.replace('/owner');
-    });
-
   const onSignOut = () =>
-    run(async () => {
-      await signOutAndReturnToWelcome();
-      router.replace('/');
-    });
+    showAlert(t('signOutQuestion'), t('signOutAndReturnWelcome'), [
+      { text: t('cancel'), style: 'cancel' },
+      {
+        text: t('signOut'),
+        style: 'destructive',
+        onPress: () =>
+          run(async () => {
+            await signOutAndReturnToWelcome();
+            router.replace('/');
+          }),
+      },
+    ]);
 
   const onContinueToUserMode = () =>
     run(async () => {
@@ -288,38 +284,6 @@ export default function OwnerLoginScreen() {
               </>
             )}
 
-            {/* Dev builds only: never shown in the real app. */}
-            {__DEV__ && !codeSent && (
-              <View style={styles.testBox}>
-                <View style={styles.testHeading}>
-                  <Ionicons name="flask-outline" size={17} color="#A66500" />
-                  <Text style={styles.testTitle}>{t('testAccountTitle')}</Text>
-                </View>
-                <Text style={styles.testHint}>{t('testAccountHint')}</Text>
-                <TextInput
-                  style={styles.input}
-                  placeholder={t('passwordPlaceholder')}
-                  placeholderTextColor="#94A3B8"
-                  secureTextEntry
-                  autoCapitalize="none"
-                  autoCorrect={false}
-                  value={testPassword}
-                  onChangeText={setTestPassword}
-                  editable={!busy}
-                />
-                <Pressable
-                  style={({ pressed }) => [
-                    styles.testButton,
-                    busy && styles.buttonDisabled,
-                    pressed && !busy && styles.pressed,
-                  ]}
-                  onPress={onTestSignIn}
-                  disabled={busy}
-                  accessibilityRole="button">
-                  <Text style={styles.testButtonText}>{t('signInWithPassword')}</Text>
-                </Pressable>
-              </View>
-            )}
           </View>
         )}
 
@@ -482,27 +446,6 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFF6F0',
   },
   infoText: { flex: 1, color: '#4B4B4B', fontSize: 13, lineHeight: 19 },
-  testBox: {
-    gap: 9,
-    marginTop: 3,
-    paddingTop: 15,
-    borderTopWidth: 1,
-    borderTopColor: '#E7ECF2',
-  },
-  testHeading: { flexDirection: 'row', alignItems: 'center', gap: 7 },
-  testTitle: { color: '#8A5700', fontWeight: '800', fontSize: 13 },
-  testHint: { color: MUTED, fontSize: 12, lineHeight: 18 },
-  testButton: {
-    minHeight: 46,
-    paddingHorizontal: 14,
-    borderRadius: 11,
-    backgroundColor: '#FFF7E8',
-    borderWidth: 1,
-    borderColor: '#F1D7A8',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  testButtonText: { color: '#8A5700', fontWeight: '800', fontSize: 13 },
   errorBox: {
     flexDirection: 'row',
     alignItems: 'center',

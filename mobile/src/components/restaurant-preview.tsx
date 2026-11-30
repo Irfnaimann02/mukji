@@ -116,12 +116,13 @@ export function RestaurantPreview({ pin, from, onClose }: Props) {
         <Text style={styles.name}>{pin.name}</Text>
 
         <Text style={styles.detail}>
-          {t(FOOD_TYPE_KEYS[pin.foodType])} ·{' '}
-          {pin.safeCount === null
-            ? t('fitsYouUnknown')
-            : pin.forYou
-              ? t('fitsYouCount', { count: pin.safeCount })
-              : t('dishCount', { count: pin.safeCount })}
+          {t(FOOD_TYPE_KEYS[pin.foodType])}
+          {/* no food profile: "safe" would mean nothing, so no count */}
+          {!pin.profileSet
+            ? null
+            : pin.safeCount === null
+              ? ` · ${t('fitsYouUnknown')}`
+              : ` · ${t('fitsYouCount', { count: pin.safeCount })}`}
         </Text>
 
         {pin.fadedFor && (

@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import { supabase } from '@/data/supabase';
 import type { Dish, Ingredient } from '@/data/types';
+import type { IngredientReviewRow } from '@/logic/owner-ingredient-review';
 import type { OwnerMenuCategory, OwnerMenuValidation } from '@/logic/owner-menu-management';
 
 const PHOTO_BUCKET = 'menu-item-photos';
@@ -67,6 +68,24 @@ export async function loadOwnerMenuItems(restaurantId: string): Promise<Dish[]> 
   return (data ?? []).map(toDish);
 }
 
+// The team's checks of ingredient changes sent for this restaurant, newest first.
+// Owners may read their own restaurant's requests (SQL 041 policy), including the reason.
+export async function loadOwnerIngredientReviews(restaurantIds: string[]): Promise<IngredientReviewRow[]> {
+  if (restaurantIds.length === 0) return [];
+  const { data, error } = await client()
+    .from('owner_menu_ingredient_changes')
+    .select('dish_id,status,review_note,created_at')
+    .in('restaurant_id', restaurantIds)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((row: any) => ({
+    dishId: String(row.dish_id),
+    status: row.status,
+    reviewNote: row.review_note ?? null,
+    createdAt: String(row.created_at),
+  }));
+}
+
 export async function updateOwnerMenuItem(input: {
   id: string;
   nameKo: string;
@@ -93,8 +112,8 @@ export async function updateOwnerMenuItem(input: {
 export async function createOwnerMenuItem(input: {
   restaurantId: string;
   value: OwnerMenuValidation;
-}): Promise<void> {
-  const { error } = await client().rpc('owner_create_menu_item', {
+}): Promise<string> {
+  const { data, error } = await client().rpc('owner_create_menu_item', {
     p_restaurant_id: input.restaurantId,
     p_name_ko: input.value.nameKo,
     p_name_en: input.value.nameEn,
@@ -106,6 +125,14 @@ export async function createOwnerMenuItem(input: {
     p_leave_out_en: input.value.leaveOutEn,
   });
   if (error) throw error;
+
+  const dishId = data && typeof data === 'object' && 'dish_id' in data
+    ? (data as { dish_id?: unknown }).dish_id
+    : undefined;
+  if (typeof dishId !== 'string' || !dishId) {
+    throw new Error('The new menu item was created, but its ID could not be read.');
+  }
+  return dishId;
 }
 
 export async function submitOwnerIngredientChange(input: {
