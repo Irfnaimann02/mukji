@@ -71,6 +71,9 @@ export const translations = {
     noBeef: 'No beef',
     worldFood: 'World food',
     halalKebab: 'Halal & kebab',
+    notFoundTitle: 'Page not found',
+    notFoundBody: 'This page does not exist or has moved.',
+    backToHome: 'Back to Home',
 
     searchRestaurantsOrFood: 'Search restaurants or food',
     popularForYou: 'Popular for you',
@@ -748,6 +751,9 @@ export const translations = {
     noBeef: '소고기 제외',
     worldFood: '세계 음식',
     halalKebab: '할랄·케밥',
+    notFoundTitle: '페이지를 찾을 수 없어요',
+    notFoundBody: '없는 페이지이거나 주소가 바뀌었어요.',
+    backToHome: '홈으로 돌아가기',
 
     searchRestaurantsOrFood: '식당 또는 음식 검색',
     popularForYou: '추천 검색어',

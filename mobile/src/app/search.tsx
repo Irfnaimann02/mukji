@@ -18,6 +18,8 @@ import { FOOD_TYPE_ICON } from '@/components/restaurant-pin';
 import type { FoodType, Restaurant } from '@/data/types';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
+import type { TranslationKey } from '@/i18n/translations';
+import { isTypicalMenu } from '@/logic/profile-filter';
 import { SEARCH_DELAY_MS, searchStatus } from '@/logic/search-status';
 import {
   forgetSearches,
@@ -31,17 +33,20 @@ import {
 const ACCENT = '#F15A3B';
 const GREY = '#857C76';
 
-const FOOD_TYPE_KEYS: Record<
-  FoodType,
-  'koreanFood' | 'chicken' | 'noodles' | 'cafe' | 'halal' | 'other'
-> = {
+// Same names as the Home craving row.
+const FOOD_TYPE_KEYS: Record<FoodType, TranslationKey> = {
   korean: 'koreanFood',
   chicken: 'chicken',
   noodles: 'noodles',
   cafe: 'cafe',
-  halal: 'halal',
-  other: 'other',
+  halal: 'halalKebab',
+  other: 'worldFood',
 };
+
+// No real menu yet (none, or only a typical guess): we don't know, which is not "doesn't fit".
+function menuUnknown(restaurant: Restaurant): boolean {
+  return restaurant.dishes.length === 0 || isTypicalMenu(restaurant);
+}
 
 export default function SearchScreen() {
   const router = useRouter();
@@ -211,11 +216,15 @@ export default function SearchScreen() {
                 </Text>
               </View>
 
-              {!item.fits && (
+              {menuUnknown(item.restaurant) ? (
+                <Text style={styles.unknownFit}>
+                  {t('fitsYouUnknown')}
+                </Text>
+              ) : !item.fits ? (
                 <Text style={styles.noFit}>
                   {t('doesNotFit')}
                 </Text>
-              )}
+              ) : null}
             </Pressable>
           )}
         />
@@ -387,6 +396,11 @@ const styles = StyleSheet.create({
   noFit: {
     fontSize: 12,
     color: '#c62828',
+    fontWeight: '600',
+  },
+  unknownFit: {
+    fontSize: 12,
+    color: GREY,
     fontWeight: '600',
   },
 });

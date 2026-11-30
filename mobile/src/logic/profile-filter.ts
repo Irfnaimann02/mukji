@@ -55,10 +55,18 @@ export function hasFoodProfile(profile: FoodProfile): boolean {
 // null = no real menu yet (none, or only a typical one), so we can't say.
 export type FitsYou = { safe: number; askFirst: number };
 
+// A dish someone orders as food: not alcohol and not a small add-on or side under ₩3,000
+// (rice, 사리, sauces). Before, a vegetarian saw "15 safe for you" at a dakgalbi place and
+// it was add-ons, rice and makgeolli. Price 0 = no price on the source (some chain sites),
+// so it still counts.
+export function countsAsDish(dish: Dish): boolean {
+  return !dish.contains.includes('alcohol') && (dish.priceWon === 0 || dish.priceWon >= 3000);
+}
+
 export function fitsYou(restaurant: Restaurant, profile: FoodProfile): FitsYou | null {
   if (restaurant.dishes.length === 0 || isTypicalMenu(restaurant)) return null;
   const statuses = restaurant.dishes
-    .filter((d) => d.isAvailable !== false)
+    .filter((d) => d.isAvailable !== false && countsAsDish(d))
     .map((d) => dishStatus(d, restaurant, profile));
   return {
     safe: statuses.filter((s) => s === 'safe').length,
