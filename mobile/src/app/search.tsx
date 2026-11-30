@@ -19,7 +19,6 @@ import type { FoodType, Restaurant } from '@/data/types';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslationKey } from '@/i18n/translations';
-import { SEARCH_DELAY_MS, searchStatus } from '@/logic/search-status';
 import {
   forgetSearches,
   popularSearches,
@@ -28,6 +27,7 @@ import {
   searchRestaurants,
   type SearchResult,
 } from '@/logic/search-service';
+import { SEARCH_DELAY_MS, searchStatus } from '@/logic/search-status';
 
 const ACCENT = '#F15A3B';
 const GREY = '#857C76';
@@ -203,9 +203,9 @@ export default function SearchScreen() {
                 <Text style={styles.resultName}>
                   {item.restaurant.nameEn}
                 </Text>
-                <Text style={styles.resultSub}>
-                  {item.restaurant.nameKo}
-                </Text>
+                {item.restaurant.nameKo.trim() !== item.restaurant.nameEn.trim() ? (
+                  <Text style={styles.resultSub}>{item.restaurant.nameKo}</Text>
+                ) : null}
                 <Text style={styles.resultType}>
                   {t(FOOD_TYPE_KEYS[item.restaurant.foodType])}
                 </Text>
