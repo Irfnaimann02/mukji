@@ -1,7 +1,7 @@
 import {
-    clearRecentSearches,
-    loadRecentSearches,
-    saveRecentSearch,
+  clearRecentSearches,
+  loadRecentSearches,
+  saveRecentSearch,
 } from '@/data/search-history-store';
 import type { Diet, FoodProfile, Restaurant } from '@/data/types';
 import { restaurantFits } from '@/logic/profile-filter';
@@ -13,6 +13,9 @@ const POPULAR_FOR_DIET: Record<Diet, string[]> = {
   halal: ['Halal', 'Kebab'],
   vegan: ['Vegetable', 'Salad'],
   no_pork: ['Chicken', 'Beef'],
+  vegetarian: ['Vegetable', 'Bibimbap'],
+  pescatarian: ['Fish', 'Seafood'],
+  no_beef: ['Chicken', 'Kebab'],
 };
 const MAX_POPULAR = 6;
 

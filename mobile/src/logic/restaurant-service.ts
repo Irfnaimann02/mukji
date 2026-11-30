@@ -65,6 +65,18 @@ export function clearRestaurantsNearCache(): void {
   nearCache.clear();
 }
 
+// Public data lists some places twice (an old and a new business licence), e.g. 게스트하우스컨벤션.
+// Keep one per name + phone (or name + spot when there is no phone); prefer the one with dishes.
+export function withoutDuplicates(list: Restaurant[]): Restaurant[] {
+  const kept = new Map<string, Restaurant>();
+  for (const r of list) {
+    const key = `${r.nameKo}|${r.phone || `${r.lat.toFixed(3)},${r.lng.toFixed(3)}`}`;
+    const seen = kept.get(key);
+    if (!seen || (seen.dishes.length === 0 && r.dishes.length > 0)) kept.set(key, r);
+  }
+  return [...kept.values()];
+}
+
 // #47: our own restaurants plus the places Kakao finds around a point.
 // If Kakao fails (no internet, quota), our own restaurants still show.
 async function loadRestaurantsNear(
@@ -83,7 +95,7 @@ async function loadRestaurantsNear(
   const extra = kakao.filter((place) => !own.some((r) => samePlace(r, place)));
   // The database already keeps to the radius (032); this keeps the map honest
   // even if a search area ever comes back as a square.
-  return withinRadius([...own, ...extra], { lat, lng }, radius);
+  return withinRadius([...withoutDuplicates(own), ...extra], { lat, lng }, radius);
 }
 
 export async function findRestaurant(id: string): Promise<Restaurant | undefined> {

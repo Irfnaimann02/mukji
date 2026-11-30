@@ -10,7 +10,7 @@ export const MAX_FAVOURITE_NOTE = 280; // same as the note box and SQL 045
 
 // Typed so a value added to Diet, Allergen or FoodTag must be added here too.
 // SQL 045 has the same lists.
-const DIETS = { halal: true, vegan: true, no_pork: true } satisfies Record<Diet, true>;
+const DIETS = { halal: true, vegan: true, no_pork: true, vegetarian: true, pescatarian: true, no_beef: true } satisfies Record<Diet, true>;
 const ALLERGENS = {
   peanut: true, seafood: true, egg: true, dairy: true, wheat: true, soy: true,
 } satisfies Record<Allergen, true>;
