@@ -5,6 +5,7 @@ import {
   dishStatus,
   fadeReason,
   fadedForAllergies,
+  countsAsDish,
   fitsYou,
   isTypicalMenu,
   restaurantFits,
@@ -255,6 +256,19 @@ describe('typical menu dishes', () => {
 
   test('no menu means we cannot say', () => {
     expect(fitsYou(restaurant([]), profile(['halal']))).toBeNull();
+  });
+
+  test('alcohol and small add-ons (under ₩3,000) are not counted as safe dishes', () => {
+    const dakgalbi = restaurant([
+      dish('닭갈비', ['chicken', 'soy']),
+      dish('막걸리', ['alcohol']),
+      { ...dish('라면사리', ['wheat']), priceWon: 2000 },
+      { ...dish('공기밥', []), priceWon: 1000 },
+      dish('치즈떡볶이', ['dairy', 'wheat']),
+    ]);
+    expect(fitsYou(dakgalbi, profile(['vegetarian']))).toEqual({ safe: 1, askFirst: 0 });
+    // no price on the source (0) still counts
+    expect(countsAsDish({ ...dish('치킨', ['chicken']), priceWon: 0 })).toBe(true);
   });
 
 describe('more diets', () => {
