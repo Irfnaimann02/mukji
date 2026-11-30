@@ -11,7 +11,7 @@ import type { TranslationKey } from '@/i18n/translations';
 import { explainDish, type Reason, type Rule } from '@/logic/dish-explanation';
 import { SCAN_SOURCE } from '@/logic/menu-scan';
 
-const BLUE = '#1B5FAD';
+const ACCENT = '#F15A3B';
 
 const INGREDIENT_LABEL: Record<Ingredient, TranslationKey> = {
   pork: 'avoidPork',
@@ -32,6 +32,9 @@ const RULE_LABEL: Record<Rule, TranslationKey> = {
   vegan: 'vegan',
   no_pork: 'noPork',
   allergy: 'whyYourAllergy',
+  vegetarian: 'vegetarian',
+  pescatarian: 'pescatarian',
+  no_beef: 'noBeef',
 };
 
 // Known values of restaurant.sources, shown in the user's language. Anything else is shown as written.
@@ -106,12 +109,12 @@ export function DishWhySheet({ dish, restaurant, profile, onClose }: Props) {
                 {/* AI wording */}
                 <View style={styles.aiCard}>
                   <View style={styles.aiLabelRow}>
-                    <Ionicons name="sparkles-outline" size={16} color={BLUE} />
+                    <Ionicons name="sparkles-outline" size={16} color={ACCENT} />
                     <Text style={styles.aiLabel}>{t('whyAiLabel')}</Text>
                   </View>
                   {aiAnswer === undefined ? (
                     <View style={styles.aiLoading}>
-                      <ActivityIndicator color={BLUE} />
+                      <ActivityIndicator color={ACCENT} />
                       <Text style={styles.muted}>{t('whyAiLoading')}</Text>
                     </View>
                   ) : aiAnswer === null ? (
@@ -211,19 +214,19 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 16,
     borderWidth: 1,
-    borderColor: '#D5E2F3',
-    backgroundColor: '#F4F8FD',
+    borderColor: '#F6C9BC',
+    backgroundColor: '#FFF9F5',
   },
   aiLabelRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  aiLabel: { color: BLUE, fontSize: 13, fontWeight: '700' },
+  aiLabel: { color: ACCENT, fontSize: 13, fontWeight: '700' },
   aiLoading: { flexDirection: 'row', alignItems: 'center', gap: 8 },
   aiText: { color: '#1E1E1E', fontSize: 15, lineHeight: 22 },
   heading: { marginTop: 8, color: '#1E1E1E', fontSize: 16, fontWeight: '700' },
   headingRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', marginTop: 8 },
   headingInline: { color: '#1E1E1E', fontSize: 16, fontWeight: '700' },
   aiTag: {
-    color: BLUE,
-    backgroundColor: '#E8F0FB',
+    color: ACCENT,
+    backgroundColor: '#FCEDE6',
     fontSize: 11,
     fontWeight: '700',
     paddingHorizontal: 8,

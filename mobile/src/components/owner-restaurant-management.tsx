@@ -74,7 +74,7 @@ function Field({
         value={value}
         onChangeText={onChangeText}
         placeholder={placeholder}
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor="#A39A94"
         keyboardType={keyboardType}
         multiline={multiline}
         maxLength={maxLength}
@@ -309,8 +309,8 @@ export function OwnerRestaurantManagement({
                 </Pressable>
               </View>
               <View style={styles.row}>
-                <View style={styles.flex}><Text style={styles.smallLabel}>{owner('ownerOpensAt')}</Text><TextInput value={hours.open} onChangeText={(value) => updateHours(day.key, 'open', value)} editable={!closed} maxLength={5} placeholder="09:00" placeholderTextColor="#94A3B8" style={[styles.input, closed && styles.disabledInput]} /></View>
-                <View style={styles.flex}><Text style={styles.smallLabel}>{owner('ownerClosesAt')}</Text><TextInput value={hours.close} onChangeText={(value) => updateHours(day.key, 'close', value)} editable={!closed} maxLength={5} placeholder="18:00" placeholderTextColor="#94A3B8" style={[styles.input, closed && styles.disabledInput]} /></View>
+                <View style={styles.flex}><Text style={styles.smallLabel}>{owner('ownerOpensAt')}</Text><TextInput value={hours.open} onChangeText={(value) => updateHours(day.key, 'open', value)} editable={!closed} maxLength={5} placeholder="09:00" placeholderTextColor="#A39A94" style={[styles.input, closed && styles.disabledInput]} /></View>
+                <View style={styles.flex}><Text style={styles.smallLabel}>{owner('ownerClosesAt')}</Text><TextInput value={hours.close} onChangeText={(value) => updateHours(day.key, 'close', value)} editable={!closed} maxLength={5} placeholder="18:00" placeholderTextColor="#A39A94" style={[styles.input, closed && styles.disabledInput]} /></View>
               </View>
             </View>
           );
@@ -371,7 +371,7 @@ const styles = StyleSheet.create({
   card: { backgroundColor: '#fff', borderRadius: 14, borderWidth: 1, borderColor: OwnerPortalColors.border, padding: 15, gap: 13 },
   sectionTitle: { color: OwnerPortalColors.ink, fontSize: 16, fontWeight: '800' },
   title: { color: OwnerPortalColors.ink, fontSize: 16, fontWeight: '800' },
-  body: { color: '#5c6c80', fontSize: 12, lineHeight: 18, flex: 1 },
+  body: { color: '#5E5752', fontSize: 12, lineHeight: 18, flex: 1 },
   field: { gap: 6, flex: 1 },
   label: { color: OwnerPortalColors.inkSoft, fontSize: 12, fontWeight: '700' },
   input: { borderWidth: 1, borderColor: OwnerPortalColors.border, borderRadius: 10, backgroundColor: '#fff', paddingHorizontal: 11, paddingVertical: 10, color: OwnerPortalColors.ink, fontSize: 14 },
@@ -385,14 +385,14 @@ const styles = StyleSheet.create({
   closedText: { color: OwnerPortalColors.muted, fontSize: 11, fontWeight: '700' },
   closedTextActive: { color: OwnerPortalColors.orange },
   smallLabel: { color: OwnerPortalColors.muted, fontSize: 10, marginBottom: 4 },
-  disabledInput: { backgroundColor: '#f1f4f8', color: '#94a3b8' },
+  disabledInput: { backgroundColor: '#f1f4f8', color: '#A39A94' },
   sectionHeader: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   photoCount: { color: OwnerPortalColors.muted, fontSize: 12, fontWeight: '700' },
   photoGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 9 },
   photoItem: { width: '31%', aspectRatio: 1, position: 'relative' },
   photoPlaceholder: { width: '31%', aspectRatio: 1, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: OwnerPortalColors.border, backgroundColor: '#FAFAF9', alignItems: 'center', justifyContent: 'center', gap: 6 },
   photoPlaceholderText: { color: OwnerPortalColors.muted, fontSize: 11, fontWeight: '700' },
-  photo: { width: '100%', height: '100%', borderRadius: 10, backgroundColor: '#eef2f7' },
+  photo: { width: '100%', height: '100%', borderRadius: 10, backgroundColor: '#F3EEEA' },
   removePhoto: { position: 'absolute', top: 5, right: 5, width: 26, height: 26, borderRadius: 13, backgroundColor: '#a22', alignItems: 'center', justifyContent: 'center' },
   secondaryButton: { borderWidth: 1, borderColor: OwnerPortalColors.orangeSoft, borderRadius: 10, padding: 12, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 8 },
   secondaryButtonText: { color: OwnerPortalColors.orange, fontWeight: '800', fontSize: 13 },

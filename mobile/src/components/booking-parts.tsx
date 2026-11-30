@@ -19,7 +19,7 @@ export function usePeopleLabel(): (count: number) => string {
 export function DateBlock({ iso, small = false, muted = false }: { iso: string; small?: boolean; muted?: boolean }) {
   const { language } = useTranslation();
   const block = dateBlock(new Date(iso), language);
-  const color = muted ? '#4A4440' : '#1B5FAD';
+  const color = muted ? '#4A4440' : '#F15A3B';
   return (
     <View style={[styles.dateBlock, small && styles.dateBlockSmall, muted && styles.dateBlockMuted]}>
       <Text style={[styles.dateSide, small && styles.dateSideSmall, { color }]}>{block.dow}</Text>
@@ -69,7 +69,7 @@ const styles = StyleSheet.create({
   dateBlock: {
     width: 60,
     borderRadius: 14,
-    backgroundColor: '#E8F0FB',
+    backgroundColor: '#FCEDE6',
     alignItems: 'center',
     paddingVertical: 8,
   },

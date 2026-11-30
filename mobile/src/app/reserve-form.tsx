@@ -48,7 +48,7 @@ import { findRestaurant } from '@/logic/restaurant-service';
 import { showAlert } from '@/components/show-alert';
 import { userMessage } from '@/logic/user-error';
 
-const BLUE = '#1B5FAD';
+const ACCENT = '#F15A3B';
 const DISHES_SHOWN_FIRST = 5;
 const SLOTS_PER_ROW = 4;
 
@@ -311,7 +311,7 @@ export default function ReserveFormScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('bookingFewerPeople')}
                 style={[styles.stepButton, people <= MIN_PEOPLE && styles.faded]}>
-                <Ionicons name="remove" size={20} color={BLUE} />
+                <Ionicons name="remove" size={20} color={ACCENT} />
               </Pressable>
               <Text style={styles.peopleCount}>{peopleLabel(people)}</Text>
               <Pressable
@@ -320,7 +320,7 @@ export default function ReserveFormScreen() {
                 accessibilityRole="button"
                 accessibilityLabel={t('bookingMorePeople')}
                 style={[styles.stepButton, people >= MAX_PEOPLE && styles.faded]}>
-                <Ionicons name="add" size={20} color={BLUE} />
+                <Ionicons name="add" size={20} color={ACCENT} />
               </Pressable>
             </View>
           </View>
@@ -332,7 +332,7 @@ export default function ReserveFormScreen() {
               <Text style={styles.hint}>{t('bookingOptional')}</Text>
             </View>
             <View style={styles.hintRow}>
-              <Ionicons name="shield-outline" size={14} color={BLUE} />
+              <Ionicons name="shield-outline" size={14} color={ACCENT} />
               <Text style={styles.hint}>{t('bookingDishesHint')}</Text>
             </View>
             {dishes.length === 0 ? (
@@ -357,7 +357,7 @@ export default function ReserveFormScreen() {
                           accessibilityRole="button"
                           accessibilityLabel={`${t('bookingAdd')} ${dish.nameEn}`}
                           style={styles.addButton}>
-                          <Ionicons name="add" size={14} color={BLUE} />
+                          <Ionicons name="add" size={14} color={ACCENT} />
                           <Text style={styles.addText}>{t('bookingAdd')}</Text>
                         </Pressable>
                       ) : (
@@ -391,7 +391,7 @@ export default function ReserveFormScreen() {
                     <Text style={styles.showAllText}>
                       {showAllDishes ? t('bookingShowFewer') : t('bookingShowAllDishes', { count: dishes.length })}
                     </Text>
-                    <Ionicons name={showAllDishes ? 'chevron-up' : 'chevron-down'} size={16} color={BLUE} />
+                    <Ionicons name={showAllDishes ? 'chevron-up' : 'chevron-down'} size={16} color={ACCENT} />
                   </Pressable>
                 )}
               </View>
@@ -506,7 +506,7 @@ const styles = StyleSheet.create({
   headingRow: { flexDirection: 'row', alignItems: 'baseline', justifyContent: 'space-between', gap: 8 },
   hint: { color: '#6B6460', fontSize: 13 },
   hintRow: { flexDirection: 'row', alignItems: 'center', gap: 6 },
-  selected: { backgroundColor: BLUE, borderColor: BLUE },
+  selected: { backgroundColor: ACCENT, borderColor: ACCENT },
   onText: { color: '#FFFFFF' },
   faded: { opacity: 0.4 },
   dateRow: { gap: 8, paddingRight: 16 },
@@ -560,8 +560,8 @@ const styles = StyleSheet.create({
     height: 44,
     borderRadius: 22,
     borderWidth: 1,
-    borderColor: '#D5E2F3',
-    backgroundColor: '#F4F8FD',
+    borderColor: '#F6C9BC',
+    backgroundColor: '#FFF9F5',
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -586,11 +586,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     borderRadius: 18,
     borderWidth: 1.5,
-    borderColor: BLUE,
+    borderColor: ACCENT,
     backgroundColor: '#FFFFFF',
   },
-  addText: { color: BLUE, fontSize: 14, fontWeight: '700' },
-  qtyControl: { flexDirection: 'row', alignItems: 'center', height: 36, borderRadius: 18, backgroundColor: BLUE },
+  addText: { color: ACCENT, fontSize: 14, fontWeight: '700' },
+  qtyControl: { flexDirection: 'row', alignItems: 'center', height: 36, borderRadius: 18, backgroundColor: ACCENT },
   qtyButton: { width: 36, height: 36, alignItems: 'center', justifyContent: 'center' },
   qtyText: { minWidth: 18, textAlign: 'center', color: '#FFFFFF', fontSize: 15, fontWeight: '700' },
   showAll: {
@@ -603,7 +603,7 @@ const styles = StyleSheet.create({
     borderTopColor: '#F0E9E3',
     backgroundColor: '#FBF8F5',
   },
-  showAllText: { color: BLUE, fontSize: 14, fontWeight: '700' },
+  showAllText: { color: ACCENT, fontSize: 14, fontWeight: '700' },
   contactRow: { flexDirection: 'row', gap: 10 },
   label: { color: '#4A4440', fontSize: 13, fontWeight: '600', marginBottom: 6 },
   labelOptional: { color: '#6B6460', fontWeight: '400' },
@@ -638,7 +638,7 @@ const styles = StyleSheet.create({
     height: 52,
     paddingHorizontal: 20,
     borderRadius: 14,
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
   },
   sendDisabled: { backgroundColor: '#E9E3DE' },
   sendText: { color: '#FFFFFF', fontSize: 16, fontWeight: '700' },

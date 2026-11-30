@@ -56,7 +56,7 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#14213d',
+    color: '#1E1E1E',
     flexShrink: 1,
   },
   askFirst: {

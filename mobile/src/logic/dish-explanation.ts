@@ -29,7 +29,7 @@ export interface DishExplanation {
   questions: OrderPhrase[]; // Korean questions for the staff
 }
 
-const DIETS: Diet[] = ['halal', 'vegan', 'no_pork'];
+const DIETS: Diet[] = ['halal', 'vegan', 'no_pork', 'vegetarian', 'pescatarian', 'no_beef'];
 
 const HALAL_QUESTION: OrderPhrase = {
   ko: '할랄 고기인가요?',

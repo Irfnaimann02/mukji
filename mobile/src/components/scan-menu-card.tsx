@@ -13,13 +13,13 @@ export function ScanMenuCard({ title, sub, onPress, style }: Props) {
   return (
     <Pressable style={[styles.card, style]} onPress={onPress} accessibilityRole="button" accessibilityLabel={title}>
       <View style={styles.icon}>
-        <Ionicons name="scan-outline" size={22} color="#1B5FAD" />
+        <Ionicons name="scan-outline" size={22} color="#F15A3B" />
       </View>
       <View style={styles.flex}>
         <Text style={styles.title}>{title}</Text>
         <Text style={styles.sub}>{sub}</Text>
       </View>
-      <Ionicons name="chevron-forward" size={18} color="#8A97A8" />
+      <Ionicons name="chevron-forward" size={18} color="#857C76" />
     </Pressable>
   );
 }
@@ -33,8 +33,8 @@ const styles = StyleSheet.create({
     padding: 14,
     borderRadius: 14,
     borderWidth: 1,
-    borderColor: '#D5E2F3',
-    backgroundColor: '#F4F8FD',
+    borderColor: '#F6C9BC',
+    backgroundColor: '#FFF9F5',
   },
   icon: {
     width: 40,
@@ -42,9 +42,9 @@ const styles = StyleSheet.create({
     borderRadius: 12,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#E8F0FB',
+    backgroundColor: '#FCEDE6',
   },
   flex: { flex: 1, gap: 2 },
-  title: { color: '#14213D', fontSize: 16, fontWeight: '700' },
-  sub: { color: '#4A5568', fontSize: 13, lineHeight: 18 },
+  title: { color: '#1E1E1E', fontSize: 16, fontWeight: '700' },
+  sub: { color: '#4A4440', fontSize: 13, lineHeight: 18 },
 });

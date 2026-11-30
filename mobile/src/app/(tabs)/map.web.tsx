@@ -1,8 +1,9 @@
 import { FOOD_TYPE_ICON } from '@/components/restaurant-pin';
+import { WebMap } from '@/components/web-map';
 import { useCurrentLocation } from '@/hooks/use-current-location';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
-import { getMapPins, type MapPin } from '@/logic/map-pins';
+import { getMapPins, onlyFitsByDefault, pinsForMapFilter, type MapPin } from '@/logic/map-pins';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
@@ -20,6 +21,10 @@ export default function MapScreenWeb() {
   const { profile } = useProfile();
   const { t } = useTranslation();
   const location = useCurrentLocation(); // browser location, or campus if not allowed
+  // #151 "Only places that fit me", same rule as the phone map
+  const [onlyFitsChoice, setOnlyFitsChoice] = useState<boolean | null>(null);
+  const onlyFits = onlyFitsChoice ?? onlyFitsByDefault(profile);
+  const shown = pins === null ? null : pinsForMapFilter(pins, onlyFits);
 
   // #4: only the latest request may set the list (same as the phone map).
   useEffect(() => {
@@ -46,15 +51,35 @@ export default function MapScreenWeb() {
         onPress={() => router.push('/search')}
         accessibilityRole="button"
         accessibilityLabel={t('searchRestaurantsOrFood')}>
-        <Ionicons name="search" size={20} color="#8a94a3" />
+        <Ionicons name="search" size={20} color="#857C76" />
         <Text style={styles.searchText}>{t('searchRestaurantsOrFood')}</Text>
       </Pressable>
 
-      {pins === null ? (
+      <Pressable
+        style={[styles.fitToggle, onlyFits && styles.fitToggleOn]}
+        onPress={() => setOnlyFitsChoice(!onlyFits)}
+        accessibilityRole="switch"
+        accessibilityState={{ checked: onlyFits }}
+        accessibilityLabel={t('onlyPlacesThatFit')}>
+        <Ionicons name={onlyFits ? 'checkmark-circle' : 'ellipse-outline'} size={18} color={onlyFits ? '#fff' : '#F15A3B'} />
+        <Text style={[styles.fitToggleText, onlyFits && styles.fitToggleTextOn]}>{t('onlyPlacesThatFit')}</Text>
+      </Pressable>
+
+      {shown === null ? (
         <Text style={styles.message}>{t('loading')}</Text>
       ) : (
-        <FlatList
-          data={pins}
+        <>
+          <View style={styles.map}>
+            <WebMap
+              pins={shown}
+              centre={location.point}
+              safeLabel={(count) => t('fitsYouCount', { count })}
+              openLabel={t('openRestaurant')}
+              onOpen={(id) => router.push({ pathname: '/restaurant/[id]', params: { id } })}
+            />
+          </View>
+          <FlatList
+          data={shown}
           keyExtractor={(pin) => pin.id}
           contentContainerStyle={styles.list}
           ListEmptyComponent={
@@ -85,19 +110,44 @@ export default function MapScreenWeb() {
                 ) : null}
               </View>
 
-              <Ionicons name="chevron-forward" size={18} color="#9aa8b8" />
+              <Ionicons name="chevron-forward" size={18} color="#A39A94" />
             </Pressable>
           )}
         />
+        </>
       )}
     </View>
   );
 }
 
 const styles = StyleSheet.create({
+  fitToggle: {
+    alignSelf: 'flex-start',
+    marginHorizontal: 16,
+    marginBottom: 8,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 6,
+    paddingHorizontal: 14,
+    height: 38,
+    borderRadius: 19,
+    backgroundColor: '#fff',
+    borderWidth: 1,
+    borderColor: '#F15A3B',
+  },
+  fitToggleOn: { backgroundColor: '#F15A3B' },
+  fitToggleText: { color: '#F15A3B', fontWeight: '700', fontSize: 13 },
+  fitToggleTextOn: { color: '#fff' },
   screen: {
     flex: 1,
-    backgroundColor: '#f4f7fa',
+    backgroundColor: '#FFF9F5',
+  },
+  map: {
+    height: 360,
+    marginHorizontal: 16,
+    marginBottom: 8,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   searchBar: {
     margin: 16,
@@ -110,10 +160,10 @@ const styles = StyleSheet.create({
     borderRadius: 24,
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#e2e8f0',
+    borderColor: '#EFE7E1',
   },
   searchText: {
-    color: '#8a94a3',
+    color: '#857C76',
     fontSize: 15,
   },
   list: {
@@ -147,7 +197,7 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   iconFaded: {
-    borderColor: '#9aa8b8',
+    borderColor: '#A39A94',
   },
   iconText: {
     fontSize: 20,
@@ -159,7 +209,7 @@ const styles = StyleSheet.create({
   name: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   badges: {
     flexDirection: 'row',
@@ -173,9 +223,10 @@ const styles = StyleSheet.create({
     borderColor: '#2e7d32',
     borderRadius: 8,
     paddingHorizontal: 6,
+    alignSelf: 'flex-start',
   },
   badgeMuted: {
-    color: '#6b7280',
-    borderColor: '#cbd5e1',
+    color: '#6B6460',
+    borderColor: '#D9CFC7',
   },
 });

@@ -32,7 +32,7 @@ const FOOD_TYPE_COLOR: Record<MapPin['foodType'], string> = {
   noodles: '#7C3AED',
   cafe: '#92400E',
   halal: '#059669',
-  other: '#64748B',
+  other: '#6B6460',
 };
 
 // Each size, top to bottom: padding, circle, (large only) a fixed name slot.
@@ -126,8 +126,8 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'center',
   },
-  circleFaded: { borderColor: '#9aa8b8' },
-  dotFaded: { backgroundColor: '#9aa8b8' },
+  circleFaded: { borderColor: '#A39A94' },
+  dotFaded: { backgroundColor: '#A39A94' },
   circleSelected: { borderColor: '#d84315', borderWidth: 3 },
   badge: {
     position: 'absolute',
@@ -150,7 +150,7 @@ const styles = StyleSheet.create({
     borderRadius: 6,
     overflow: 'hidden',
     backgroundColor: 'rgba(255,255,255,0.92)',
-    color: '#14213d',
+    color: '#1E1E1E',
     fontSize: 11,
     fontWeight: '600',
     textAlign: 'center',

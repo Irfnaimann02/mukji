@@ -47,8 +47,8 @@ export default function AccountScreen() {
         <View style={styles.card}>
           <Row
             icon="swap-horizontal-outline"
-            iconBg="#E8F0FB"
-            iconColor="#1B5FAD"
+            iconBg="#FCEDE6"
+            iconColor="#F15A3B"
             title={account.switchLabel}
             sub={account.switchDescription}
             onPress={() => void account.switchMode()}

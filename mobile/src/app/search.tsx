@@ -3,6 +3,7 @@ import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import { useEffect, useState } from 'react';
 import {
+  ActivityIndicator,
   FlatList,
   Pressable,
   ScrollView,
@@ -17,6 +18,7 @@ import { FOOD_TYPE_ICON } from '@/components/restaurant-pin';
 import type { FoodType, Restaurant } from '@/data/types';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
+import { SEARCH_DELAY_MS, searchStatus } from '@/logic/search-status';
 import {
   forgetSearches,
   popularSearches,
@@ -26,8 +28,8 @@ import {
   type SearchResult,
 } from '@/logic/search-service';
 
-const BLUE = '#1b5fad';
-const GREY = '#8a94a3';
+const ACCENT = '#F15A3B';
+const GREY = '#857C76';
 
 const FOOD_TYPE_KEYS: Record<
   FoodType,
@@ -48,6 +50,10 @@ export default function SearchScreen() {
 
   const [query, setQuery] = useState('');
   const [results, setResults] = useState<SearchResult[]>([]);
+  // the query `results` belong to, and whether that search failed (see search-status.ts)
+  const [answeredQuery, setAnsweredQuery] = useState<string | null>(null);
+  const [failed, setFailed] = useState(false);
+  const [retry, setRetry] = useState(0);
   const [recent, setRecent] = useState<string[]>([]);
 
   useEffect(() => {
@@ -68,19 +74,37 @@ export default function SearchScreen() {
 
   useEffect(() => {
     let active = true;
+    const asked = query;
+    if (!asked.trim()) return;
 
-    searchRestaurants(query, profile)
-      .then((found) => {
-        if (active) setResults(found);
-      })
-      .catch(() => {
-        if (active) setResults([]);
-      });
+    // wait until the user stops typing; a newer query cancels this one
+    const timer = setTimeout(() => {
+      searchRestaurants(asked, profile)
+        .then((found) => {
+          if (!active) return;
+          setResults(found);
+          setFailed(false);
+          setAnsweredQuery(asked);
+        })
+        .catch(() => {
+          if (!active) return;
+          setResults([]);
+          setFailed(true);
+          setAnsweredQuery(asked);
+        });
+    }, SEARCH_DELAY_MS);
 
     return () => {
       active = false;
+      clearTimeout(timer);
     };
-  }, [query, profile]);
+  }, [query, profile, retry]);
+
+  const status = searchStatus({ query, answeredQuery, failed, resultCount: results.length });
+  const retrySearch = () => {
+    setAnsweredQuery(null);
+    setRetry((n) => n + 1);
+  };
 
   const saveSearch = async (value: string) => {
     const trimmed = value.trim();
@@ -121,7 +145,7 @@ export default function SearchScreen() {
           hitSlop={12}
           accessibilityRole="button"
           accessibilityLabel={t('back')}>
-          <Ionicons name="arrow-back" size={24} color={BLUE} />
+          <Ionicons name="arrow-back" size={24} color={ACCENT} />
         </Pressable>
 
         <TextInput
@@ -139,14 +163,33 @@ export default function SearchScreen() {
 
       {typing ? (
         <FlatList
-          data={results}
+          // while searching, older results stay (faded) instead of a misleading "no results"
+          data={status === 'failed' ? [] : results}
           keyExtractor={(item) => item.restaurant.id}
           keyboardShouldPersistTaps="handled"
           contentContainerStyle={styles.body}
+          style={status === 'searching' && results.length > 0 ? styles.stale : undefined}
+          ListHeaderComponent={
+            status === 'searching' ? (
+              <View style={styles.searching} accessibilityRole="progressbar" accessibilityLabel={t('searching')}>
+                <ActivityIndicator color={ACCENT} />
+                <Text style={styles.searchingText}>{t('searching')}</Text>
+              </View>
+            ) : undefined
+          }
           ListEmptyComponent={
-            <Text style={styles.empty}>
-              {t('noSearchResults')}
-            </Text>
+            status === 'searching' ? undefined : status === 'failed' ? (
+              <View style={styles.failedBox}>
+                <Text style={styles.empty}>{t('searchFailed')}</Text>
+                <Pressable onPress={retrySearch} accessibilityRole="button" hitSlop={8}>
+                  <Text style={styles.clear}>{t('tryAgain')}</Text>
+                </Pressable>
+              </View>
+            ) : (
+              <Text style={styles.empty}>
+                {t('noSearchResults')}
+              </Text>
+            )
           }
           renderItem={({ item }) => (
             <Pressable
@@ -168,11 +211,12 @@ export default function SearchScreen() {
                 </Text>
               </View>
 
-              {!item.fits && (
-                <Text style={styles.noFit}>
-                  {t('doesNotFit')}
-                </Text>
-              )}
+              {/* #151: only say "doesn't fit" when we know the real menu; otherwise it's unknown */}
+              {item.suitability === 'doesNotFit' ? (
+                <Text style={styles.noFit}>{t('doesNotFit')}</Text>
+              ) : item.suitability === 'unknown' ? (
+                <Text style={styles.unknownFit}>{t('fitsYouUnknown')}</Text>
+              ) : null}
             </Pressable>
           )}
         />
@@ -237,9 +281,13 @@ export default function SearchScreen() {
 }
 
 const styles = StyleSheet.create({
+  searching: { flexDirection: 'row', alignItems: 'center', gap: 10, paddingVertical: 12 },
+  searchingText: { color: '#6B6460', fontSize: 14 },
+  stale: { opacity: 0.5 },
+  failedBox: { alignItems: 'flex-start', gap: 8 },
   screen: {
     flex: 1,
-    backgroundColor: '#f4f7fa',
+    backgroundColor: '#FFF9F5',
   },
   header: {
     flexDirection: 'row',
@@ -254,9 +302,9 @@ const styles = StyleSheet.create({
     borderRadius: 22,
     backgroundColor: '#fff',
     borderWidth: 1,
-    borderColor: '#dbe3ec',
+    borderColor: '#E2DAD3',
     fontSize: 15,
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   body: {
     paddingHorizontal: 16,
@@ -266,7 +314,7 @@ const styles = StyleSheet.create({
   heading: {
     fontSize: 16,
     fontWeight: '700',
-    color: '#14213d',
+    color: '#1E1E1E',
     marginTop: 8,
   },
   chips: {
@@ -278,11 +326,11 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 16,
-    backgroundColor: '#e8f0fb',
+    backgroundColor: '#FCEDE6',
   },
   chipText: {
     fontSize: 14,
-    color: BLUE,
+    color: ACCENT,
   },
   recentHeader: {
     flexDirection: 'row',
@@ -291,7 +339,7 @@ const styles = StyleSheet.create({
   },
   clear: {
     fontSize: 14,
-    color: BLUE,
+    color: ACCENT,
     marginTop: 8,
   },
   recentRow: {
@@ -302,10 +350,10 @@ const styles = StyleSheet.create({
   },
   recentText: {
     fontSize: 15,
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   empty: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     marginTop: 8,
   },
   result: {
@@ -325,18 +373,19 @@ const styles = StyleSheet.create({
   resultName: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   resultSub: {
     fontSize: 13,
-    color: '#6b7a8d',
+    color: '#6B6460',
     marginTop: 2,
   },
   resultType: {
     fontSize: 12,
-    color: '#6b7a8d',
+    color: '#6B6460',
     marginTop: 2,
   },
+  unknownFit: { color: '#857C76', fontSize: 12, fontWeight: '600' },
   noFit: {
     fontSize: 12,
     color: '#c62828',

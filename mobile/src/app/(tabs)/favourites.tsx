@@ -148,7 +148,7 @@ export default function FavouritesScreen() {
     return (
       <SafeAreaView style={styles.root} edges={['top']}>
         <View style={styles.center}>
-          <ActivityIndicator size="large" color="#1b5fad" />
+          <ActivityIndicator size="large" color="#F15A3B" />
           <Text style={styles.helper}>
             {t('loadingFavourites')}
           </Text>
@@ -164,7 +164,7 @@ export default function FavouritesScreen() {
           <Ionicons
             name="cloud-offline-outline"
             size={42}
-            color="#8a94a3"
+            color="#857C76"
           />
           <Text style={styles.emptyTitle}>
             {t('favouritesLoadError')}
@@ -202,7 +202,7 @@ export default function FavouritesScreen() {
               <Ionicons
                 name="heart-outline"
                 size={34}
-                color="#1b5fad"
+                color="#F15A3B"
               />
             </View>
 
@@ -303,7 +303,7 @@ export default function FavouritesScreen() {
                     <Ionicons
                       name="lock-closed-outline"
                       size={15}
-                      color="#6b7a8d"
+                      color="#6B6460"
                     />
                     <Text style={styles.noteLabel}>
                       {t('privateNote')}
@@ -319,7 +319,7 @@ export default function FavouritesScreen() {
                       }))
                     }
                     placeholder={t('privateNotePlaceholder')}
-                    placeholderTextColor="#8a94a3"
+                    placeholderTextColor="#857C76"
                     multiline
                     maxLength={280}
                     textAlignVertical="top"
@@ -365,7 +365,7 @@ export default function FavouritesScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: '#f4f7fa',
+    backgroundColor: '#FFF9F5',
   },
   content: {
     padding: 16,
@@ -374,15 +374,15 @@ const styles = StyleSheet.create({
   title: {
     fontSize: 25,
     fontWeight: '700',
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   subtitle: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     marginTop: 4,
     marginBottom: 20,
   },
   count: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     fontSize: 13,
     fontWeight: '600',
     marginBottom: 10,
@@ -404,16 +404,16 @@ const styles = StyleSheet.create({
     gap: 3,
   },
   restaurantName: {
-    color: '#14213d',
+    color: '#1E1E1E',
     fontSize: 17,
     fontWeight: '700',
   },
   restaurantKo: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     fontSize: 13,
   },
   restaurantDetail: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     fontSize: 12,
     marginTop: 3,
   },
@@ -423,7 +423,7 @@ const styles = StyleSheet.create({
     gap: 6,
   },
   noteLabel: {
-    color: '#14213d',
+    color: '#1E1E1E',
     fontSize: 13,
     fontWeight: '600',
   },
@@ -431,10 +431,10 @@ const styles = StyleSheet.create({
     minHeight: 76,
     maxHeight: 140,
     borderWidth: 1,
-    borderColor: '#dbe3ec',
+    borderColor: '#E2DAD3',
     borderRadius: 10,
     padding: 11,
-    color: '#14213d',
+    color: '#1E1E1E',
     backgroundColor: '#fbfcfe',
     fontSize: 14,
   },
@@ -444,11 +444,11 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
   },
   characterCount: {
-    color: '#8a94a3',
+    color: '#857C76',
     fontSize: 11,
   },
   saveButton: {
-    backgroundColor: '#1b5fad',
+    backgroundColor: '#F15A3B',
     borderRadius: 9,
     paddingHorizontal: 15,
     paddingVertical: 9,
@@ -476,20 +476,20 @@ const styles = StyleSheet.create({
     width: 76,
     height: 76,
     borderRadius: 38,
-    backgroundColor: '#e8f0fb',
+    backgroundColor: '#FCEDE6',
     alignItems: 'center',
     justifyContent: 'center',
     marginBottom: 18,
   },
   emptyTitle: {
-    color: '#14213d',
+    color: '#1E1E1E',
     fontSize: 19,
     fontWeight: '700',
     textAlign: 'center',
     marginTop: 10,
   },
   helper: {
-    color: '#6b7a8d',
+    color: '#6B6460',
     fontSize: 14,
     lineHeight: 21,
     textAlign: 'center',
@@ -502,7 +502,7 @@ const styles = StyleSheet.create({
     padding: 24,
   },
   primaryButton: {
-    backgroundColor: '#1b5fad',
+    backgroundColor: '#F15A3B',
     borderRadius: 10,
     paddingHorizontal: 18,
     paddingVertical: 12,
@@ -513,7 +513,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   privacy: {
-    color: '#8a94a3',
+    color: '#857C76',
     fontSize: 11,
     lineHeight: 16,
     textAlign: 'center',
