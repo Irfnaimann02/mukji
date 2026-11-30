@@ -27,7 +27,7 @@ import {
 import { userMessage } from '@/logic/user-error';
 import { OwnerPortalColors } from '@/constants/owner-portal-theme';
 
-type Props = { restaurant: Restaurant; previewMode: boolean };
+type Props = { restaurant: Restaurant };
 type PhotoSource = 'camera' | 'library';
 type MenuPhotoAsset = Pick<ImagePicker.ImagePickerAsset, 'uri' | 'mimeType' | 'fileName'>;
 const CATEGORIES: OwnerMenuCategory[] = ['main', 'side', 'drink', 'other'];
@@ -54,7 +54,7 @@ const blankItem = (): OwnerMenuItemDraft => ({
   contains: '', mayContain: '', leaveOutKo: '', leaveOutEn: '', ingredientsVerified: false, editable: true,
 });
 
-export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
+export function OwnerMenuManagement({ restaurant }: Props) {
   const { owner } = useTranslation();
   const [items, setItems] = useState<OwnerMenuItemDraft[]>([]);
   const [newItem, setNewItem] = useState<OwnerMenuItemDraft>(blankItem);
@@ -65,11 +65,6 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
   const [error, setError] = useState('');
 
   const reload = useCallback(async () => {
-    if (previewMode) {
-      setItems(ownerMenuItemsFromDishes(restaurant.dishes));
-      setLoading(false);
-      return;
-    }
     setLoading(true);
     setError('');
     try {
@@ -80,11 +75,9 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
     } finally {
       setLoading(false);
     }
-  }, [owner, previewMode, restaurant.dishes, restaurant.id]);
+  }, [owner, restaurant.id]);
 
   useEffect(() => {
-    if (previewMode) return;
-
     let active = true;
     loadOwnerMenuItems(restaurant.id)
       .then((rows) => {
@@ -102,18 +95,15 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
     return () => {
       active = false;
     };
-  }, [owner, previewMode, restaurant.id]);
+  }, [owner, restaurant.id]);
 
-  const visibleItems = previewMode
-    ? ownerMenuItemsFromDishes(restaurant.dishes)
-    : items;
 
   const updateItem = (id: string, patch: Partial<OwnerMenuItemDraft>) => {
     setItems((current) => current.map((item) => item.id === id ? { ...item, ...patch } : item));
   };
 
   const saveItem = async (item: OwnerMenuItemDraft) => {
-    if (!item.id || previewMode) return;
+    if (!item.id) return;
     const validation = validateOwnerMenuItem({
       nameKo: item.nameKo, nameEn: item.nameEn, priceWon: item.priceWon,
       category: item.category, contains: item.contains, mayContain: item.mayContain,
@@ -138,7 +128,7 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
   };
 
   const submitIngredients = async (item: OwnerMenuItemDraft) => {
-    if (!item.id || previewMode) return;
+    if (!item.id) return;
     const contains = parseOwnerIngredients(item.contains);
     const mayContain = parseOwnerIngredients(item.mayContain);
     if (contains.unknown.length || mayContain.unknown.length) {
@@ -185,7 +175,7 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
   };
 
   const selectAndUploadItemPhoto = async (item: OwnerMenuItemDraft, source: PhotoSource) => {
-    if (!item.id || !item.editable || previewMode) return;
+    if (!item.id || !item.editable) return;
     try {
       const asset = await pickPhotoAsset(source);
       if (!asset) return;
@@ -207,7 +197,7 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
   };
 
   const choosePhoto = (item: OwnerMenuItemDraft) => {
-    if (!item.id || !item.editable || previewMode || photoBusy === item.id) return;
+    if (!item.id || !item.editable || photoBusy === item.id) return;
     showAlert(owner('ownerMenuPhotoSourceTitle'), owner('ownerMenuPhotoSourceMessage'), [
       { text: owner('ownerCancel'), style: 'cancel' },
       { text: owner('ownerMenuPhotoTake'), onPress: () => { void selectAndUploadItemPhoto(item, 'camera'); } },
@@ -224,7 +214,6 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
   };
 
   const chooseNewItemPhoto = () => {
-    if (previewMode) return;
     showAlert(owner('ownerMenuPhotoSourceTitle'), owner('ownerMenuPhotoSourceMessage'), [
       { text: owner('ownerCancel'), style: 'cancel' },
       { text: owner('ownerMenuPhotoTake'), onPress: () => { void selectNewItemPhoto('camera'); } },
@@ -232,7 +221,7 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
     ]);
   };
   const removePhoto = (item: OwnerMenuItemDraft) => {
-    if (!item.id || previewMode) return;
+    if (!item.id) return;
     showAlert(owner('ownerMenuPhotoRemoveTitle'), owner('ownerMenuPhotoRemoveMessage'), [
       { text: owner('ownerCancel'), style: 'cancel' },
       { text: owner('ownerDelete'), style: 'destructive', onPress: async () => {
@@ -245,7 +234,6 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
   };
 
   const addItem = async () => {
-    if (previewMode) return;
     const validation = validateOwnerMenuItem({
       nameKo: newItem.nameKo, nameEn: newItem.nameEn, priceWon: newItem.priceWon,
       category: newItem.category, contains: newItem.contains, mayContain: newItem.mayContain,
@@ -295,7 +283,7 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
   };
 
   const removeItem = (item: OwnerMenuItemDraft) => {
-    if (!item.id || previewMode) return;
+    if (!item.id) return;
     showAlert(owner('ownerDeleteMenuItemTitle'), owner('ownerDeleteMenuItemMessage'), [
       { text: owner('ownerCancel'), style: 'cancel' },
       { text: owner('ownerDelete'), style: 'destructive', onPress: async () => {
@@ -307,11 +295,10 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
     ]);
   };
 
-  if (loading && !previewMode) return <View style={styles.loading}><ActivityIndicator color={OwnerPortalColors.orange} /><Text style={styles.muted}>{owner('ownerLoadingMenu')}</Text></View>;
+  if (loading) return <View style={styles.loading}><ActivityIndicator color={OwnerPortalColors.orange} /><Text style={styles.muted}>{owner('ownerLoadingMenu')}</Text></View>;
 
   return (
     <View style={styles.content}>
-      {previewMode ? <View style={styles.notice}><Text style={styles.noticeText}>{owner('ownerMenuPreviewOnly')}</Text></View> : null}
       {error ? <View style={styles.error}><Text style={styles.errorText}>{error}</Text><Pressable onPress={() => void reload()}><Text style={styles.link}>{owner('ownerTryAgain')}</Text></Pressable></View> : null}
       <View style={styles.notice}>
         <Ionicons name="shield-checkmark-outline" size={21} color={OwnerPortalColors.orange} />
@@ -320,8 +307,8 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
           <Text style={styles.body}>{owner('ownerMenuManagementIntro')}</Text>
         </View>
       </View>
-      {visibleItems.length === 0 ? <Text style={styles.muted}>{owner('ownerMenuEmpty')}</Text> : null}
-      {visibleItems.map((item, index) => (
+      {items.length === 0 ? <Text style={styles.muted}>{owner('ownerMenuEmpty')}</Text> : null}
+      {items.map((item, index) => (
         <View key={item.id ?? `dish-${index}`} style={styles.card}>
           <View style={styles.rowBetween}>
             <Text style={styles.title}>{owner('ownerMenuItem')} {index + 1}</Text>
@@ -333,13 +320,13 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
             </View>
           </View>
           {item.photoUrl ? (
-            <Pressable disabled={!item.editable || photoBusy === item.id || previewMode} onPress={() => choosePhoto(item)} accessibilityRole="button" accessibilityLabel={owner('ownerMenuPhotoChoose')}>
+            <Pressable disabled={!item.editable || photoBusy === item.id} onPress={() => choosePhoto(item)} accessibilityRole="button" accessibilityLabel={owner('ownerMenuPhotoChoose')}>
               <Image source={{ uri: item.photoUrl }} style={styles.menuPhoto} resizeMode="cover" />
             </Pressable>
           ) : (
             <Pressable
               style={styles.menuPhotoPlaceholder}
-              disabled={!item.editable || photoBusy === item.id || previewMode}
+              disabled={!item.editable || photoBusy === item.id}
               onPress={() => choosePhoto(item)}
               accessibilityRole="button"
               accessibilityLabel={owner('ownerInsertPicture')}>
@@ -349,37 +336,37 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
           )}
           {item.editable ? (
             <View style={styles.photoActions}>
-              <Pressable style={styles.photoButton} disabled={photoBusy === item.id || previewMode} onPress={() => choosePhoto(item)}>
+              <Pressable style={styles.photoButton} disabled={photoBusy === item.id} onPress={() => choosePhoto(item)}>
                 <Ionicons name="image-outline" size={17} color={OwnerPortalColors.orange} />
                 <Text style={styles.photoButtonText}>{photoBusy === item.id ? owner('ownerSaving') : owner('ownerMenuPhotoChoose')}</Text>
               </Pressable>
-              {item.photoUrl ? <Pressable style={styles.photoRemove} disabled={photoBusy === item.id || previewMode} onPress={() => removePhoto(item)}><Text style={styles.deleteText}>{owner('ownerMenuPhotoRemove')}</Text></Pressable> : null}
+              {item.photoUrl ? <Pressable style={styles.photoRemove} disabled={photoBusy === item.id} onPress={() => removePhoto(item)}><Text style={styles.deleteText}>{owner('ownerMenuPhotoRemove')}</Text></Pressable> : null}
             </View>
           ) : null}
-          <TextInput style={styles.input} value={item.nameKo} editable={item.editable && !previewMode} onChangeText={(v) => updateItem(item.id!, { nameKo: v })} placeholder={owner('ownerNameKorean')} />
-          <TextInput style={styles.input} value={item.nameEn} editable={item.editable && !previewMode} onChangeText={(v) => updateItem(item.id!, { nameEn: v })} placeholder={owner('ownerNameEnglish')} />
-          <TextInput style={styles.input} value={item.priceWon} editable={item.editable && !previewMode} onChangeText={(v) => updateItem(item.id!, { priceWon: v.replace(/[^0-9,]/g, '') })} keyboardType="numeric" placeholder={owner('ownerPriceKRW')} />
-          <CategoryPicker value={item.category} disabled={!item.editable || previewMode} onChange={(category) => updateItem(item.id!, { category })} />
-          <Pressable style={styles.availability} disabled={!item.editable || previewMode} onPress={() => updateItem(item.id!, { isAvailable: !item.isAvailable })}>
+          <TextInput style={styles.input} value={item.nameKo} editable={item.editable} onChangeText={(v) => updateItem(item.id!, { nameKo: v })} placeholder={owner('ownerNameKorean')} />
+          <TextInput style={styles.input} value={item.nameEn} editable={item.editable} onChangeText={(v) => updateItem(item.id!, { nameEn: v })} placeholder={owner('ownerNameEnglish')} />
+          <TextInput style={styles.input} value={item.priceWon} editable={item.editable} onChangeText={(v) => updateItem(item.id!, { priceWon: v.replace(/[^0-9,]/g, '') })} keyboardType="numeric" placeholder={owner('ownerPriceKRW')} />
+          <CategoryPicker value={item.category} disabled={!item.editable} onChange={(category) => updateItem(item.id!, { category })} />
+          <Pressable style={styles.availability} disabled={!item.editable} onPress={() => updateItem(item.id!, { isAvailable: !item.isAvailable })}>
             <Ionicons name={item.isAvailable ? 'checkbox' : 'square-outline'} size={20} color={OwnerPortalColors.orange} />
             <Text style={styles.body}>{item.isAvailable ? owner('ownerMenuAvailable') : owner('ownerMenuUnavailable')}</Text>
           </Pressable>
           {item.editable ? (
             <>
-              <Pressable style={styles.primary} disabled={busy === item.id || previewMode} onPress={() => void saveItem(item)}>
+              <Pressable style={styles.primary} disabled={busy === item.id} onPress={() => void saveItem(item)}>
                 <Text style={styles.primaryText}>{busy === item.id ? owner('ownerSaving') : owner('ownerSaveMenuDetails')}</Text>
               </Pressable>
               <View style={styles.separator} />
               <Text style={styles.subtitle}>{owner('ownerIngredientInformation')}</Text>
               <Text style={styles.body}>{owner('ownerMenuIngredientReviewExplanation')}</Text>
-              <TextInput style={styles.input} value={item.contains} editable={!previewMode} onChangeText={(v) => updateItem(item.id!, { contains: v })} placeholder={owner('ownerContains')} />
-              <TextInput style={styles.input} value={item.mayContain} editable={!previewMode} onChangeText={(v) => updateItem(item.id!, { mayContain: v })} placeholder={owner('ownerMayContainAskFirst')} />
-              <TextInput style={styles.input} value={item.leaveOutKo} editable={!previewMode} onChangeText={(v) => updateItem(item.id!, { leaveOutKo: v })} placeholder={owner('ownerOrderingConditionKorean')} />
-              <TextInput style={styles.input} value={item.leaveOutEn} editable={!previewMode} onChangeText={(v) => updateItem(item.id!, { leaveOutEn: v })} placeholder={owner('ownerOrderingConditionEnglish')} />
-              <Pressable style={styles.secondary} disabled={busy === `ingredients:${item.id}` || previewMode} onPress={() => void submitIngredients(item)}>
+              <TextInput style={styles.input} value={item.contains} editable={item.editable} onChangeText={(v) => updateItem(item.id!, { contains: v })} placeholder={owner('ownerContains')} />
+              <TextInput style={styles.input} value={item.mayContain} editable={item.editable} onChangeText={(v) => updateItem(item.id!, { mayContain: v })} placeholder={owner('ownerMayContainAskFirst')} />
+              <TextInput style={styles.input} value={item.leaveOutKo} editable={item.editable} onChangeText={(v) => updateItem(item.id!, { leaveOutKo: v })} placeholder={owner('ownerOrderingConditionKorean')} />
+              <TextInput style={styles.input} value={item.leaveOutEn} editable={item.editable} onChangeText={(v) => updateItem(item.id!, { leaveOutEn: v })} placeholder={owner('ownerOrderingConditionEnglish')} />
+              <Pressable style={styles.secondary} disabled={busy === `ingredients:${item.id}`} onPress={() => void submitIngredients(item)}>
                 <Text style={styles.secondaryText}>{busy === `ingredients:${item.id}` ? owner('ownerSaving') : owner('ownerSubmitIngredientChange')}</Text>
               </Pressable>
-              <Pressable style={styles.delete} disabled={busy === `delete:${item.id}` || previewMode} onPress={() => removeItem(item)}>
+              <Pressable style={styles.delete} disabled={busy === `delete:${item.id}`} onPress={() => removeItem(item)}>
                 <Ionicons name="trash-outline" size={17} color="#b3261e" /><Text style={styles.deleteText}>{owner('ownerDeleteMenuItem')}</Text>
               </Pressable>
             </>
@@ -387,41 +374,39 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
         </View>
       ))}
 
-      {!previewMode ? (
-        <View style={styles.card}>
-          <Text style={styles.title}>{owner('ownerAddMenuItem')}</Text>
-          <Text style={styles.body}>{owner('ownerNewMenuIngredientExplanation')}</Text>
-          {newItemPhoto ? (
-            <Pressable onPress={chooseNewItemPhoto} accessibilityRole="button" accessibilityLabel={owner('ownerMenuPhotoChoose')}>
-              <Image source={{ uri: newItemPhoto.uri }} style={styles.menuPhoto} resizeMode="cover" />
-            </Pressable>
-          ) : (
-            <Pressable style={styles.menuPhotoPlaceholder} onPress={chooseNewItemPhoto} accessibilityRole="button" accessibilityLabel={owner('ownerInsertPicture')}>
-              <Ionicons name="image-outline" size={25} color={OwnerPortalColors.muted} />
-              <Text style={styles.muted}>{owner('ownerInsertPicture')}</Text>
-            </Pressable>
-          )}
-          <View style={styles.photoActions}>
-            <Pressable style={styles.photoButton} onPress={chooseNewItemPhoto}>
-              <Ionicons name="image-outline" size={17} color={OwnerPortalColors.orange} />
-              <Text style={styles.photoButtonText}>{owner('ownerMenuPhotoChoose')}</Text>
-            </Pressable>
-            {newItemPhoto ? <Pressable style={styles.photoRemove} onPress={() => setNewItemPhoto(null)}><Text style={styles.deleteText}>{owner('ownerMenuPhotoRemove')}</Text></Pressable> : null}
-          </View>
-          <TextInput style={styles.input} value={newItem.nameKo} onChangeText={(v) => setNewItem((x) => ({ ...x, nameKo: v }))} placeholder={owner('ownerNameKorean')} />
-          <TextInput style={styles.input} value={newItem.nameEn} onChangeText={(v) => setNewItem((x) => ({ ...x, nameEn: v }))} placeholder={owner('ownerNameEnglish')} />
-          <TextInput style={styles.input} value={newItem.priceWon} onChangeText={(v) => setNewItem((x) => ({ ...x, priceWon: v.replace(/[^0-9,]/g, '') }))} keyboardType="numeric" placeholder={owner('ownerPriceKRW')} />
-          <CategoryPicker value={newItem.category} onChange={(category) => setNewItem((x) => ({ ...x, category }))} />
-          <TextInput style={styles.input} value={newItem.contains} onChangeText={(v) => setNewItem((x) => ({ ...x, contains: v }))} placeholder={owner('ownerContains')} />
-          <TextInput style={styles.input} value={newItem.mayContain} onChangeText={(v) => setNewItem((x) => ({ ...x, mayContain: v }))} placeholder={owner('ownerMayContainAskFirst')} />
-          <TextInput style={styles.input} value={newItem.leaveOutKo} onChangeText={(v) => setNewItem((x) => ({ ...x, leaveOutKo: v }))} placeholder={owner('ownerOrderingConditionKorean')} />
-          <TextInput style={styles.input} value={newItem.leaveOutEn} onChangeText={(v) => setNewItem((x) => ({ ...x, leaveOutEn: v }))} placeholder={owner('ownerOrderingConditionEnglish')} />
-          <Text style={styles.muted}>{owner('ownerMenuIngredientNamesHelp')}</Text>
-          <Pressable style={styles.primary} disabled={busy === 'add'} onPress={() => void addItem()}>
-            <Text style={styles.primaryText}>{busy === 'add' ? owner('ownerSaving') : owner('ownerAddMenuItem')}</Text>
+      <View style={styles.card}>
+        <Text style={styles.title}>{owner('ownerAddMenuItem')}</Text>
+        <Text style={styles.body}>{owner('ownerNewMenuIngredientExplanation')}</Text>
+        {newItemPhoto ? (
+          <Pressable onPress={chooseNewItemPhoto} accessibilityRole="button" accessibilityLabel={owner('ownerMenuPhotoChoose')}>
+            <Image source={{ uri: newItemPhoto.uri }} style={styles.menuPhoto} resizeMode="cover" />
           </Pressable>
+        ) : (
+          <Pressable style={styles.menuPhotoPlaceholder} onPress={chooseNewItemPhoto} accessibilityRole="button" accessibilityLabel={owner('ownerInsertPicture')}>
+            <Ionicons name="image-outline" size={25} color={OwnerPortalColors.muted} />
+            <Text style={styles.muted}>{owner('ownerInsertPicture')}</Text>
+          </Pressable>
+        )}
+        <View style={styles.photoActions}>
+          <Pressable style={styles.photoButton} onPress={chooseNewItemPhoto}>
+            <Ionicons name="image-outline" size={17} color={OwnerPortalColors.orange} />
+            <Text style={styles.photoButtonText}>{owner('ownerMenuPhotoChoose')}</Text>
+          </Pressable>
+          {newItemPhoto ? <Pressable style={styles.photoRemove} onPress={() => setNewItemPhoto(null)}><Text style={styles.deleteText}>{owner('ownerMenuPhotoRemove')}</Text></Pressable> : null}
         </View>
-      ) : null}
+        <TextInput style={styles.input} value={newItem.nameKo} onChangeText={(v) => setNewItem((x) => ({ ...x, nameKo: v }))} placeholder={owner('ownerNameKorean')} />
+        <TextInput style={styles.input} value={newItem.nameEn} onChangeText={(v) => setNewItem((x) => ({ ...x, nameEn: v }))} placeholder={owner('ownerNameEnglish')} />
+        <TextInput style={styles.input} value={newItem.priceWon} onChangeText={(v) => setNewItem((x) => ({ ...x, priceWon: v.replace(/[^0-9,]/g, '') }))} keyboardType="numeric" placeholder={owner('ownerPriceKRW')} />
+        <CategoryPicker value={newItem.category} onChange={(category) => setNewItem((x) => ({ ...x, category }))} />
+        <TextInput style={styles.input} value={newItem.contains} onChangeText={(v) => setNewItem((x) => ({ ...x, contains: v }))} placeholder={owner('ownerContains')} />
+        <TextInput style={styles.input} value={newItem.mayContain} onChangeText={(v) => setNewItem((x) => ({ ...x, mayContain: v }))} placeholder={owner('ownerMayContainAskFirst')} />
+        <TextInput style={styles.input} value={newItem.leaveOutKo} onChangeText={(v) => setNewItem((x) => ({ ...x, leaveOutKo: v }))} placeholder={owner('ownerOrderingConditionKorean')} />
+        <TextInput style={styles.input} value={newItem.leaveOutEn} onChangeText={(v) => setNewItem((x) => ({ ...x, leaveOutEn: v }))} placeholder={owner('ownerOrderingConditionEnglish')} />
+        <Text style={styles.muted}>{owner('ownerMenuIngredientNamesHelp')}</Text>
+        <Pressable style={styles.primary} disabled={busy === 'add'} onPress={() => void addItem()}>
+          <Text style={styles.primaryText}>{busy === 'add' ? owner('ownerSaving') : owner('ownerAddMenuItem')}</Text>
+        </Pressable>
+      </View>
     </View>
   );
 }

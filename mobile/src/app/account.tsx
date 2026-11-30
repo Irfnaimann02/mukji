@@ -56,22 +56,6 @@ export default function AccountScreen() {
           />
         </View>
 
-        {__DEV__ && (
-          <View style={{ gap: 8 }}>
-            <Text style={styles.sectionLabel}>{t('developerSection')}</Text>
-            <View style={[styles.card, styles.devCard]}>
-              <Row
-                icon="storefront-outline"
-                iconBg="#E8F0FB"
-                iconColor="#1B5FAD"
-                title={t('previewBusinessOwnerPage')}
-                sub={t('temporaryPreviewOnlyDevelopment')}
-                onPress={() => router.push({ pathname: '/owner', params: { preview: '1' } })}
-              />
-            </View>
-          </View>
-        )}
-
         <View style={[styles.card, styles.signOutCard]}>
           <Row
             icon="log-out-outline"
@@ -172,7 +156,6 @@ const styles = StyleSheet.create({
     borderRadius: 20,
     overflow: 'hidden',
   },
-  devCard: { borderStyle: 'dashed', borderColor: '#C9D6E8' },
   signOutCard: { borderColor: '#F2D9D2' },
   sectionLabel: { marginHorizontal: 4, color: '#6B6460', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   row: { flexDirection: 'row', alignItems: 'center', gap: 12, paddingVertical: 14, paddingHorizontal: 16 },

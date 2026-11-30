@@ -1,5 +1,5 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Stack, useLocalSearchParams, useRouter } from 'expo-router';
+import { Stack, useRouter } from 'expo-router';
 import type { ComponentRef } from 'react';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -104,9 +104,6 @@ const tabs: { key: PortalTab; label: OwnerPortalTranslationKey; icon: keyof type
 export default function OwnerPortalScreen() {
   const auth = useAuth();
   const router = useRouter();
-  const params = useLocalSearchParams<{ preview?: string }>();
-  // Preview is a development-only entry path and must not require an owner login.
-  const previewMode = __DEV__ && params.preview === '1';
   const { t, owner, language } = useTranslation();
   const { profile, setProfile } = useProfile();
 
@@ -124,8 +121,7 @@ export default function OwnerPortalScreen() {
 
   const signedInAsOwner = auth.user !== null && !auth.isAnonymous;
   const userId = auth.user?.id ?? '';
-  // Preview drafts are stored separately from every real account.
-  const draftOwnerKey = previewMode ? 'preview' : userId;
+  const draftOwnerKey = userId;
 
   const selectedRestaurant = useMemo(
     () =>
@@ -143,7 +139,7 @@ export default function OwnerPortalScreen() {
     let alive = true;
 
     async function loadDrafts() {
-      if (!auth.ready || !draftOwnerKey || (!previewMode && auth.isAnonymous)) {
+      if (!auth.ready || !draftOwnerKey || auth.isAnonymous) {
         setDraftsLoading(false);
         return;
       }
@@ -168,7 +164,7 @@ export default function OwnerPortalScreen() {
     return () => {
       alive = false;
     };
-  }, [auth.ready, auth.isAnonymous, draftOwnerKey, previewMode, owner]);
+  }, [auth.ready, auth.isAnonymous, draftOwnerKey, owner]);
 
   // Restaurant ownership is assigned by the MUKJI team in Supabase.
   useEffect(() => {
@@ -177,7 +173,7 @@ export default function OwnerPortalScreen() {
     async function loadOwnerData() {
       if (!auth.ready) return;
 
-      if (!signedInAsOwner && !previewMode) {
+      if (!signedInAsOwner) {
         setOwnedRestaurants([]);
         setLoading(false);
         return;
@@ -187,7 +183,7 @@ export default function OwnerPortalScreen() {
       setPortalError('');
 
       try {
-        const { ownedRestaurants: linked } = await loadOwnerPortalRestaurants(previewMode);
+        const { ownedRestaurants: linked } = await loadOwnerPortalRestaurants();
         if (!alive) return;
         setOwnedRestaurants(linked);
         setSelectedRestaurantId((current) =>
@@ -208,7 +204,7 @@ export default function OwnerPortalScreen() {
     return () => {
       alive = false;
     };
-  }, [auth.ready, auth.user?.id, signedInAsOwner, previewMode, owner]);
+  }, [auth.ready, auth.user?.id, signedInAsOwner, owner]);
 
   function changeTab(tab: PortalTab) {
     setActiveTab(tab);
@@ -279,7 +275,7 @@ export default function OwnerPortalScreen() {
           <Text style={styles.pageTitle}>{owner('ownerRestaurantOwnerApplication')}</Text>
           <Text style={styles.bodyText}>{owner('ownerYourAccountIsSignedInButItIsNotLinkedToARestaurantYetYo6b975e40')}</Text>
         </View>
-        <OwnerDashboard restaurants={[]} previewMode={previewMode} />
+        <OwnerDashboard restaurants={[]} />
         <View style={styles.noticeCard}>
           <Ionicons name="document-text-outline" size={23} color={OwnerPortalColors.orange} />
           <View style={styles.flex}>
@@ -304,7 +300,7 @@ export default function OwnerPortalScreen() {
   function renderHome() {
     return (
       <View style={styles.screenContent}>
-        <OwnerDashboard restaurants={ownedRestaurants} selectedRestaurant={selectedRestaurant} previewMode={previewMode} />
+        <OwnerDashboard restaurants={ownedRestaurants} selectedRestaurant={selectedRestaurant} />
       </View>
     );
   }
@@ -327,7 +323,7 @@ export default function OwnerPortalScreen() {
             <View style={styles.activePill}><Text style={styles.activePillText}>{owner('ownerPortalLinked')}</Text></View>
           </View>
         ) : null}
-        <OwnerRestaurantManagement restaurant={selectedRestaurant} previewMode={previewMode} />
+        <OwnerRestaurantManagement restaurant={selectedRestaurant} />
         {selectedRestaurant && activeDraft ? (
           <View style={styles.content}>
             <View style={styles.noticeCard}>
@@ -355,28 +351,12 @@ export default function OwnerPortalScreen() {
           <Text style={styles.pageTitle}>{owner('ownerPortalMenus')}</Text>
           <Text style={styles.mutedText}>{owner('ownerPortalMenuSubtitle')}</Text>
         </View>
-        <OwnerMenuManagement key={selectedRestaurant.id} restaurant={selectedRestaurant} previewMode={previewMode} />
+        <OwnerMenuManagement key={selectedRestaurant.id} restaurant={selectedRestaurant} />
       </View>
     );
   }
 
   function renderReservations() {
-    if (previewMode && !signedInAsOwner) {
-      return (
-        <View style={styles.screenContent}>
-          <View style={styles.screenHeading}>
-            <Text style={styles.pageTitle}>{owner('ownerReservations')}</Text>
-            <Text style={styles.mutedText}>{owner('ownerPreviewReservationsSubtitle')}</Text>
-          </View>
-          <View style={styles.previewFootnote}>
-            <Ionicons name="lock-closed-outline" size={17} color={OwnerPortalColors.orange} />
-            <Text style={styles.mutedText}>{owner('ownerPreviewReservationsLocked')}</Text>
-          </View>
-          <PrimaryButton title={owner('ownerGoToOwnerLogin')} onPress={() => router.push('/owner-login')} />
-        </View>
-      );
-    }
-
     return (
       <View style={styles.screenContent}>
         <Text style={[styles.mutedText, { paddingHorizontal: OwnerPortalSpacing.md }]}>{owner('ownerPortalReservationsSubtitle')}</Text>
@@ -486,7 +466,7 @@ export default function OwnerPortalScreen() {
           <ActivityIndicator size="large" color={OwnerPortalColors.orange} />
           <Text style={styles.mutedText}>{owner('ownerLoadingOwnerPortal')}</Text>
         </View>
-      ) : !signedInAsOwner && !previewMode ? (
+      ) : !signedInAsOwner ? (
         <View style={styles.emptyCard}>
           <Ionicons name="lock-closed-outline" size={48} color={OwnerPortalColors.orange} />
           <Text style={styles.cardTitle}>{owner('ownerOwnerSignInRequired')}</Text>
@@ -510,7 +490,6 @@ export default function OwnerPortalScreen() {
         </View>
       ) : ownedRestaurants.length === 0 ? (
         <ScrollView contentContainerStyle={styles.page} keyboardShouldPersistTaps="handled">
-          {previewMode ? <PreviewNotice onExit={() => router.replace('/(tabs)/profile')} owner={owner} /> : null}
           {renderApplicationForm()}
         </ScrollView>
       ) : (
@@ -523,12 +502,10 @@ export default function OwnerPortalScreen() {
                   <Text style={styles.brandName}>MUKJI</Text>
                 </View>
                 <View style={styles.headerRight}>
-                  {previewMode ? <View style={styles.previewPill}><Text style={styles.previewPillText}>{owner('ownerPreviewBadge')}</Text></View> : null}
                   <View style={styles.ownerAvatar}><Ionicons name="person" size={19} color={OwnerPortalColors.orange} /></View>
                 </View>
               </View>
-              {previewMode ? <PreviewNotice onExit={() => router.replace('/(tabs)/profile')} owner={owner} /> : null}
-              <Pressable
+                  <Pressable
                 style={styles.restaurantSelector}
                 onPress={() => ownedRestaurants.length > 1 && setRestaurantPickerOpen((open) => !open)}
                 accessibilityRole={ownedRestaurants.length > 1 ? 'button' : undefined}
@@ -584,18 +561,6 @@ export default function OwnerPortalScreen() {
   );
 }
 
-function PreviewNotice({ onExit, owner }: { onExit: () => void; owner: (key: OwnerPortalTranslationKey) => string }) {
-  return (
-    <View style={styles.previewNotice}>
-      <Ionicons name="eye-outline" size={20} color={OwnerPortalColors.orange} />
-      <View style={styles.flex}>
-        <Text style={styles.cardTitle}>{owner('ownerTemporaryPreviewNotOwnerAccess')}</Text>
-        <Text style={styles.bodyText}>{owner('ownerYouCanInspectTheOwnerDashboardAndEditLocalSampleDraftsN85e67155')}</Text>
-        <Pressable onPress={onExit} accessibilityRole="button"><Text style={styles.previewExit}>{owner('ownerExitPreview')}</Text></Pressable>
-      </View>
-    </View>
-  );
-}
 
 const styles = StyleSheet.create({
   screen: { flex: 1, backgroundColor: OwnerPortalColors.canvas },
@@ -603,10 +568,6 @@ const styles = StyleSheet.create({
   mainWorkspace: { flex: 1 },
   languagePill: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 20, backgroundColor: OwnerPortalColors.orangeSoft },
   languagePillText: { color: OwnerPortalColors.orangeDark, fontSize: 11, fontWeight: '900' },
-  previewBooking: { marginHorizontal: OwnerPortalSpacing.md, padding: 14, borderRadius: 15, borderWidth: 1, borderColor: OwnerPortalColors.border, backgroundColor: '#FFFFFF', flexDirection: 'row', alignItems: 'center', gap: 12 },
-  previewBookingAvatar: { width: 42, height: 42, borderRadius: 14, backgroundColor: OwnerPortalColors.orangeSoft, alignItems: 'center', justifyContent: 'center' },
-  previewBookingStatus: { color: OwnerPortalColors.orangeDark, fontSize: 11, fontWeight: '800', marginTop: 4 },
-  previewFootnote: { marginHorizontal: OwnerPortalSpacing.md, padding: 12, borderRadius: 12, backgroundColor: OwnerPortalColors.orangeTint, flexDirection: 'row', gap: 8, alignItems: 'flex-start' },
   page: { paddingBottom: OwnerPortalSpacing.xl },
   flex: { flex: 1 },
   loading: { flex: 1, padding: 40, alignItems: 'center', justifyContent: 'center', gap: 12, backgroundColor: OwnerPortalColors.canvas },
@@ -618,8 +579,6 @@ const styles = StyleSheet.create({
   brandName: { color: OwnerPortalColors.ink, fontSize: 21, fontWeight: '900', letterSpacing: 1.2 },
   headerRight: { flexDirection: 'row', alignItems: 'center', gap: 10 },
   ownerAvatar: { width: 38, height: 38, borderRadius: 19, backgroundColor: OwnerPortalColors.orangeSoft, alignItems: 'center', justifyContent: 'center' },
-  previewPill: { backgroundColor: OwnerPortalColors.orangeSoft, borderRadius: 20, paddingHorizontal: 10, paddingVertical: 6 },
-  previewPillText: { color: OwnerPortalColors.orangeDark, fontSize: 9, fontWeight: '900', letterSpacing: 0.7 },
   restaurantSelector: { marginHorizontal: OwnerPortalSpacing.md, marginBottom: OwnerPortalSpacing.md, backgroundColor: OwnerPortalColors.orange, borderRadius: OwnerPortalRadii.lg, padding: 13, flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 76 },
   selectorIcon: { width: 44, height: 44, borderRadius: 13, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center' },
   selectorName: { color: '#fff', fontSize: 15, fontWeight: '800' },
@@ -653,8 +612,6 @@ const styles = StyleSheet.create({
   navLabel: { color: OwnerPortalColors.muted, fontSize: 9, fontWeight: '600' },
   navLabelActive: { color: OwnerPortalColors.orange, fontWeight: '900' },
   navIndicator: { position: 'absolute', top: -7, width: 25, height: 3, borderRadius: 2, backgroundColor: OwnerPortalColors.orange },
-  previewNotice: { marginHorizontal: OwnerPortalSpacing.md, marginBottom: 12, padding: 13, borderRadius: OwnerPortalRadii.md, backgroundColor: OwnerPortalColors.orangeTint, flexDirection: 'row', alignItems: 'flex-start', gap: 10 },
-  previewExit: { color: OwnerPortalColors.orangeDark, fontSize: 12, fontWeight: '800', marginTop: 7 },
   applicationIntro: { alignItems: 'flex-start', gap: 10, paddingVertical: 9 },
   emptyCard: { flex: 1, margin: 16, padding: 24, borderRadius: OwnerPortalRadii.lg, backgroundColor: '#fff', alignItems: 'center', justifyContent: 'center', gap: 12 },
   card: { backgroundColor: '#fff', padding: 16, borderRadius: OwnerPortalRadii.md, gap: 12, borderWidth: 1, borderColor: OwnerPortalColors.border },
