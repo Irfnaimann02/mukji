@@ -95,6 +95,9 @@ export interface Restaurant {
   source?: 'mukji' | 'kakao';
   kakaoPlaceId?: string;
   kakaoUrl?: string;
+  // Set by the owner in the Owner Portal (SQL 039). Missing = not known, never "closed".
+  openingHours?: Partial<Record<'mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun', { open: string; close: string }>>;
+  closedDays?: ('mon' | 'tue' | 'wed' | 'thu' | 'fri' | 'sat' | 'sun')[];
 }
 
 // #52 reviews after eating. Every review comes from a proven visit.

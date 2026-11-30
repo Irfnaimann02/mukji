@@ -42,6 +42,7 @@ import {
   weekdayShort,
   type TimeGroup,
 } from '@/logic/booking-times';
+import { isClosedOn, isSlotWithinHours, type OpeningInfo } from '@/logic/opening-hours';
 import { dishStatus } from '@/logic/profile-filter';
 import { findRestaurant } from '@/logic/restaurant-service';
 import { showAlert } from '@/components/show-alert';
@@ -77,13 +78,16 @@ export default function ReserveFormScreen() {
   // "now" is fixed when the screen opens, so the lists do not jump while the user chooses.
   const [now] = useState(() => new Date());
   const days = useMemo(() => nextDays(now), [now]);
+  // #5 owner-set hours: a slot must be in the future AND within opening hours on a day the
+  // place is open. Unknown hours never block (most places have none).
+  const hours: OpeningInfo = restaurant ?? {};
+  const bookable = (d: Date, s: string) => isSlotOpen(d, s, now) && isSlotWithinHours(hours, d, s);
   // Start on the first day that still has a free time (late at night that is tomorrow).
-  const firstOpenDay = useMemo(() => {
-    const index = days.findIndex((day) => TIME_SLOTS.some((slot) => isSlotOpen(day, slot, now)));
-    return index === -1 ? 0 : index;
-  }, [days, now]);
+  const firstOpenDay = days.findIndex((d) => TIME_SLOTS.some((s) => bookable(d, s)));
 
-  const [dayIndex, setDayIndex] = useState(firstOpenDay);
+  const [pickedDay, setPickedDay] = useState<number | null>(null);
+  // Until the user picks, follow the first bookable day (it can change once the restaurant loads).
+  const dayIndex = pickedDay ?? (firstOpenDay === -1 ? 0 : firstOpenDay);
   const [slot, setSlot] = useState<string | null>(null);
   const [people, setPeople] = useState(2);
   const [quantities, setQuantities] = useState<Record<string, number>>({});
@@ -113,13 +117,14 @@ export default function ReserveFormScreen() {
   // Times that have already passed today are hidden, not greyed out.
   const groups = TIME_GROUPS.map((group) => ({
     key: group.key,
-    slots: group.slots.filter((s) => isSlotOpen(day, s, now)),
+    slots: group.slots.filter((s) => bookable(day, s)),
   })).filter((group) => group.slots.length > 0);
 
   const pickDay = (index: number) => {
-    setDayIndex(index);
+    if (isClosedOn(hours, days[index])) return;
+    setPickedDay(index);
     // Keep the chosen time only if it is still possible on the new day.
-    if (slot && !isSlotOpen(days[index], slot, now)) setSlot(null);
+    if (slot && !bookable(days[index], slot)) setSlot(null);
   };
 
   const setQuantity = (id: string, qty: number) =>
@@ -235,22 +240,27 @@ export default function ReserveFormScreen() {
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.dateRow}>
               {days.map((d, index) => {
                 const on = index === dayIndex;
+                const closed = isClosedOn(hours, d);
                 return (
                   <Pressable
                     key={d.toISOString()}
                     onPress={() => pickDay(index)}
+                    disabled={closed}
                     accessibilityRole="button"
-                    accessibilityLabel={index === 0 ? t('bookingToday') : formatDay(d, language)}
-                    accessibilityState={{ selected: on }}
-                    style={[styles.dateCard, on && styles.selected]}>
+                    accessibilityLabel={`${index === 0 ? t('bookingToday') : formatDay(d, language)}${closed ? `, ${t('bookingClosedDay')}` : ''}`}
+                    accessibilityState={{ selected: on, disabled: closed }}
+                    style={[styles.dateCard, on && styles.selected, closed && styles.dateClosed]}>
                     <Text style={[styles.dateTop, on && styles.dateTopOn]} numberOfLines={1}>
-                      {index === 0 ? t('bookingToday') : weekdayShort(d, language)}
+                      {closed ? t('bookingClosedDay') : index === 0 ? t('bookingToday') : weekdayShort(d, language)}
                     </Text>
-                    <Text style={[styles.dateNumber, on && styles.onText]}>{d.getDate()}</Text>
+                    <Text style={[styles.dateNumber, on && styles.onText, closed && styles.dateClosedText]}>{d.getDate()}</Text>
                   </Pressable>
                 );
               })}
             </ScrollView>
+            {(hours.closedDays?.length ?? 0) > 0 || Object.keys(hours.openingHours ?? {}).length > 0 ? (
+              <Text style={styles.hint}>{t('bookingClosedHint')}</Text>
+            ) : null}
           </View>
 
           {/* Time */}
@@ -500,6 +510,8 @@ const styles = StyleSheet.create({
   onText: { color: '#FFFFFF' },
   faded: { opacity: 0.4 },
   dateRow: { gap: 8, paddingRight: 16 },
+  dateClosed: { opacity: 0.4 },
+  dateClosedText: { textDecorationLine: 'line-through' },
   dateCard: {
     width: 62,
     height: 70,
