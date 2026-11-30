@@ -1,4 +1,5 @@
 import { FOOD_TYPE_ICON } from '@/components/restaurant-pin';
+import { WebMap } from '@/components/web-map';
 import { useCurrentLocation } from '@/hooks/use-current-location';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
@@ -13,12 +14,6 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 // restaurants as a list. Phones still use index.tsx with the real map.
 // Same data as the map pins: badges, fading for the user's diet (#4) and allergies (#14), and
 // restaurants around the user's location, including places found with Kakao (#47).
-
-const BADGE_LABEL: Record<string, 'halal' | 'noPork' | 'vegan'> = {
-  halal: 'halal',
-  'no-pork': 'noPork',
-  'vegan-option': 'vegan',
-};
 
 export default function MapScreenWeb() {
   const [pins, setPins] = useState<MapPin[] | null>(null);
@@ -59,7 +54,17 @@ export default function MapScreenWeb() {
       {pins === null ? (
         <Text style={styles.message}>{t('loading')}</Text>
       ) : (
-        <FlatList
+        <>
+          <View style={styles.map}>
+            <WebMap
+              pins={pins}
+              centre={location.point}
+              safeLabel={(count) => t('fitsYouCount', { count })}
+              openLabel={t('openRestaurant')}
+              onOpen={(id) => router.push({ pathname: '/restaurant/[id]', params: { id } })}
+            />
+          </View>
+          <FlatList
           data={pins}
           keyExtractor={(pin) => pin.id}
           contentContainerStyle={styles.list}
@@ -80,19 +85,20 @@ export default function MapScreenWeb() {
 
               <View style={styles.body}>
                 <Text style={styles.name}>{pin.name}</Text>
-                <View style={styles.badges}>
-                  {pin.badges.map((badge) => (
-                    <Text key={badge} style={styles.badge}>
-                      {BADGE_LABEL[badge] ? t(BADGE_LABEL[badge]) : badge}
-                    </Text>
-                  ))}
-                </View>
+                <Text style={styles.badge}>
+                  {pin.safeCount === null
+                    ? t('fitsYouUnknown')
+                    : pin.forYou
+                      ? t('fitsYouCount', { count: pin.safeCount })
+                      : t('dishCount', { count: pin.safeCount })}
+                </Text>
               </View>
 
               <Ionicons name="chevron-forward" size={18} color="#9aa8b8" />
             </Pressable>
           )}
         />
+        </>
       )}
     </View>
   );
@@ -102,6 +108,13 @@ const styles = StyleSheet.create({
   screen: {
     flex: 1,
     backgroundColor: '#f4f7fa',
+  },
+  map: {
+    height: 360,
+    marginHorizontal: 16,
+    marginBottom: 8,
+    borderRadius: 16,
+    overflow: 'hidden',
   },
   searchBar: {
     margin: 16,
@@ -177,5 +190,6 @@ const styles = StyleSheet.create({
     borderColor: '#2e7d32',
     borderRadius: 8,
     paddingHorizontal: 6,
+    alignSelf: 'flex-start',
   },
 });
