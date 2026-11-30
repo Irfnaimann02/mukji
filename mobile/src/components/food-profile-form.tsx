@@ -2,14 +2,15 @@ import { Ionicons } from '@expo/vector-icons';
 import { useEffect, useRef, useState, type ComponentProps, type ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 
-import { ALL_INGREDIENTS, type Allergen, type Diet, type FoodProfile, type FoodTag, type Ingredient } from '@/data/types';
+import { ALL_INGREDIENTS, type Allergen, type Diet, type FoodProfile, type FoodTag } from '@/data/types';
 import { useCurrentLocation } from '@/hooks/use-current-location';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
 import { translations, type TranslationKey } from '@/i18n/translations';
 import { FOOD_TAGS } from '@/logic/food-tags';
+import { INGREDIENT_LABEL } from '@/logic/ingredient-labels';
 import { nearbyRestaurants } from '@/logic/nearby-service';
-import { BLOCKED_BY_DIET, blockedIngredients } from '@/logic/profile-filter';
+import { BLOCKED_BY_DIET, blockedIngredients, restaurantSuitability } from '@/logic/profile-filter';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -36,19 +37,6 @@ const ALLERGENS: { key: Allergen; label: TranslationKey; emoji: string }[] = [
 
 // "You avoid" list. Same rules as profile-filter.ts. A Record, so a new
 // ingredient can't be forgotten here.
-const INGREDIENT_LABEL: Record<Ingredient, TranslationKey> = {
-  pork: 'avoidPork',
-  alcohol: 'avoidAlcohol',
-  beef: 'avoidBeef',
-  chicken: 'avoidChicken',
-  lamb: 'avoidLamb',
-  seafood: 'seafood',
-  egg: 'egg',
-  dairy: 'dairy',
-  peanut: 'peanut',
-  wheat: 'wheat',
-  soy: 'soy',
-};
 const INGREDIENTS = ALL_INGREDIENTS.map((key) => ({ key, label: INGREDIENT_LABEL[key] }));
 
 // #48 food personality
@@ -95,7 +83,9 @@ export function FoodProfileForm() {
     savedTimer.current = setTimeout(() => setSaved(false), 1400);
   };
 
-  // "N places nearby fit your profile": same list as Home, without the food-type filter.
+  // "N places nearby fit your profile": the places on Home's list that really fit (a real menu
+  // item is Safe for this person). Since #151 that list also shows places we can't vouch for,
+  // so counting the whole list said ~600 places fit whatever the profile was.
   const location = useCurrentLocation();
   const [fitCount, setFitCount] = useState<number | null>(null);
   useEffect(() => {
@@ -103,7 +93,7 @@ export function FoodProfileForm() {
     let active = true;
     nearbyRestaurants(profile, null, location.point)
       .then((list) => {
-        if (active) setFitCount(list.length);
+        if (active) setFitCount(list.filter(({ restaurant }) => restaurantSuitability(restaurant, profile) === 'fits').length);
       })
       .catch(() => {
         if (active) setFitCount(null);

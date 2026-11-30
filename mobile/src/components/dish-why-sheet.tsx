@@ -5,27 +5,15 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { DishFitPill } from '@/components/booking-parts';
 import { fetchAiExplanation, type AiExplanation } from '@/data/dish-explanation-repository';
-import type { Dish, FoodProfile, Ingredient, Restaurant } from '@/data/types';
+import type { Dish, FoodProfile, Restaurant } from '@/data/types';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslationKey } from '@/i18n/translations';
 import { explainDish, type Reason, type Rule } from '@/logic/dish-explanation';
+import { INGREDIENT_LABEL } from '@/logic/ingredient-labels';
 import { SCAN_SOURCE } from '@/logic/menu-scan';
 
 const ACCENT = '#F15A3B';
 
-const INGREDIENT_LABEL: Record<Ingredient, TranslationKey> = {
-  pork: 'avoidPork',
-  alcohol: 'avoidAlcohol',
-  beef: 'avoidBeef',
-  chicken: 'avoidChicken',
-  lamb: 'avoidLamb',
-  seafood: 'seafood',
-  egg: 'egg',
-  dairy: 'dairy',
-  peanut: 'peanut',
-  wheat: 'wheat',
-  soy: 'soy',
-};
 
 const RULE_LABEL: Record<Rule, TranslationKey> = {
   halal: 'halal',

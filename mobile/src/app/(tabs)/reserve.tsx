@@ -11,7 +11,7 @@ import type { Restaurant } from '@/data/types';
 import { useTranslation } from '@/hooks/use-translation';
 import { preorderSummary, preorderTotalLabel } from '@/logic/booking-details';
 import { formatTime } from '@/logic/booking-times';
-import { openDirections } from '@/logic/directions';
+import { directionsOpenInBrowser, openDirections } from '@/logic/directions';
 import { listRestaurantsByIds } from '@/logic/restaurant-service';
 import { showAlert } from '@/components/show-alert';
 
@@ -101,6 +101,10 @@ export default function ReserveScreen() {
 
   const directions = (restaurant: Restaurant) => {
     const to = { name: restaurant.nameKo, lat: restaurant.lat, lng: restaurant.lng };
+    if (directionsOpenInBrowser) {
+      void openDirections('kakao', to);
+      return;
+    }
     showAlert(t('directions'), t('directionsMessage'), [
       { text: t('naverMap'), onPress: () => void openDirections('naver', to) },
       { text: t('kakaoMap'), onPress: () => void openDirections('kakao', to) },
