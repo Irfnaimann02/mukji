@@ -49,6 +49,9 @@ const DIET_LABEL: Record<Diet, TranslationKey> = {
   halal: 'halal',
   vegan: 'vegan',
   no_pork: 'noPork',
+  vegetarian: 'vegetarian',
+  pescatarian: 'pescatarian',
+  no_beef: 'noBeef',
 };
 
 export function ReviewSection({ restaurant }: { restaurant: Restaurant }) {

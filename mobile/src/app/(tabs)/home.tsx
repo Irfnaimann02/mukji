@@ -25,7 +25,7 @@ import {
   walkMinutes,
   type NearbyRestaurant,
 } from '@/logic/nearby-service';
-import { fitsYou, hasFoodProfile } from '@/logic/profile-filter';
+import { dishStatus, fitsYou, hasFoodProfile } from '@/logic/profile-filter';
 
 const COLORS = {
   ink: '#202124',
@@ -35,18 +35,19 @@ const COLORS = {
   border: '#F0E8E2',
 };
 
-const FOOD_TYPES: {
-  type: FoodType;
-  label: 'koreanFood' | 'chicken' | 'noodles' | 'cafe' | 'halal';
-}[] = [
+// Cuisines only. Diets (halal, vegan, …) live in the profile, so this row is for everyone.
+const FOOD_TYPES: { type: FoodType; label: TranslationKey }[] = [
   { type: 'korean', label: 'koreanFood' },
   { type: 'chicken', label: 'chicken' },
   { type: 'noodles', label: 'noodles' },
   { type: 'cafe', label: 'cafe' },
-  { type: 'halal', label: 'halal' },
+  { type: 'other', label: 'worldFood' },
+  { type: 'halal', label: 'halalKebab' },
 ];
 
-const DIET_LABEL: Record<Diet, TranslationKey> = { halal: 'halal', vegan: 'vegan', no_pork: 'noPork' };
+const DIET_LABEL: Record<Diet, TranslationKey> = { halal: 'halal', vegan: 'vegan', no_pork: 'noPork',  vegetarian: 'vegetarian',
+  pescatarian: 'pescatarian',
+  no_beef: 'noBeef'};
 
 export default function HomeScreen() {
   const location = useCurrentLocation();
@@ -210,13 +211,27 @@ export default function HomeScreen() {
         renderItem={({ item }) => {
           const restaurant = item.restaurant;
           const fits = fitsYou(restaurant, profile);
+          // Featured = the priciest dish that is Safe for THIS user (never pork belly for a vegan).
+          const featured = profileSet
+            ? restaurant.dishes
+                .filter((d) => d.isAvailable !== false && d.priceWon >= 3000 && d.contains.length > 0 && !d.contains.includes('alcohol') && dishStatus(d, restaurant, profile) === 'safe')
+                .sort((a, b) => b.priceWon - a.priceWon)[0]?.nameEn
+            : restaurant.featuredDishNameEn;
+          // #69: a real dish photo (the featured one first), else the food-type emoji.
+          const realDishes = restaurant.dishes.filter((d) => !d.typical && d.photoUrl);
+          const photo =
+            realDishes.find((d) => d.nameEn === featured)?.photoUrl ??
+            restaurant.featuredDishImageUrl ??
+            realDishes[0]?.photoUrl;
 
           return (
             <Pressable style={styles.restaurantCard} onPress={() => openRestaurant(item)}>
               <View style={styles.restaurantIconContainer}>
-                <Text style={styles.restaurantIcon}>
-                  {FOOD_TYPE_ICON[restaurant.foodType]}
-                </Text>
+                {photo ? (
+                  <Image source={{ uri: photo }} style={styles.restaurantPhoto} resizeMode="cover" />
+                ) : (
+                  <Text style={styles.restaurantIcon}>{FOOD_TYPE_ICON[restaurant.foodType]}</Text>
+                )}
               </View>
               <View style={styles.restaurantInfo}>
                 <View style={styles.restaurantNameRow}>
@@ -227,7 +242,7 @@ export default function HomeScreen() {
                 {restaurant.nameKo.trim() !== restaurant.nameEn.trim() ? (
                   <Text style={styles.restaurantKo} numberOfLines={1}>{restaurant.nameKo}</Text>
                 ) : null}
-                {restaurant.featuredDishNameEn ? <Text style={styles.featuredDish} numberOfLines={1}>{t('featured')} {restaurant.featuredDishNameEn}</Text> : null}
+                {featured ? <Text style={styles.featuredDish} numberOfLines={1}>{t('featured')} {featured}</Text> : null}
                 <Text style={styles.restaurantMeta}>{Math.round(item.meters)} m · {t('walkTime', { minutes: walkMinutes(item.meters) })} · {'₩'.repeat(restaurant.priceLevel)}</Text>
                 {/* no food profile: "X safe for you" would be safe from nothing, so it is hidden */}
                 {profileSet ? (
@@ -295,11 +310,13 @@ const styles = StyleSheet.create({
     backgroundColor: '#F5EAE2',
     alignItems: 'center',
     justifyContent: 'center',
+    overflow: 'hidden',
   },
 
   restaurantIcon: {
     fontSize: 38,
   },
+  restaurantPhoto: { width: '100%', height: '100%' },
   restaurantInfo: { flex: 1, minWidth: 0 },
   restaurantNameRow: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 5 },
   restaurantName: { color: COLORS.ink, fontSize: 13, fontWeight: '900', flex: 1 },

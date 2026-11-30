@@ -435,7 +435,8 @@
       "price_won": 15000,
       "contains": [
         "wheat",
-        "soy"
+        "soy",
+        "seafood"
       ],
       "may_contain": [],
       "allergens_as_written": "골뱅이: 대두, 밀 ; 소면: 밀 ; 무침소스: 밀, 대두",

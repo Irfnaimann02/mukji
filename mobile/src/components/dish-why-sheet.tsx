@@ -32,6 +32,9 @@ const RULE_LABEL: Record<Rule, TranslationKey> = {
   vegan: 'vegan',
   no_pork: 'noPork',
   allergy: 'whyYourAllergy',
+  vegetarian: 'vegetarian',
+  pescatarian: 'pescatarian',
+  no_beef: 'noBeef',
 };
 
 // Known values of restaurant.sources, shown in the user's language. Anything else is shown as written.
