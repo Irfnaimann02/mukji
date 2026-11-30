@@ -94,27 +94,30 @@ export async function fetchRestaurantsByIds(ids: string[]): Promise<Restaurant[]
   return toRestaurants(rows);
 }
 
-// Restaurants whose name, food type or one of whose dishes contains the word.
-// The word is reduced to letters, numbers and spaces first, so it cannot change
-// the query itself.
-export async function searchRestaurantRows(query: string): Promise<Restaurant[]> {
-  const word = query.replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim();
-  if (!word) return [];
+// Restaurants whose name, food type or one of whose dishes contains the word (or any of
+// the words, item 10: an English word and its Korean equivalents). Each word is reduced to
+// letters, numbers and spaces first, so it cannot change the query itself.
+export async function searchRestaurantRows(query: string | string[]): Promise<Restaurant[]> {
+  const words = (Array.isArray(query) ? query : [query])
+    .map((w) => w.replace(/[^\p{L}\p{N} ]/gu, ' ').replace(/\s+/g, ' ').trim())
+    .filter(Boolean);
+  if (words.length === 0) return [];
   if (!supabase) {
     warnMock();
     return MOCK_RESTAURANTS;
   }
-  const like = `%${word}%`;
+  const either = (columns: string[]) =>
+    words.flatMap((w) => columns.map((c) => `${c}.ilike.%${w}%`)).join(',');
   const [byName, byDish] = await Promise.all([
     supabase
       .from('restaurants')
       .select('id')
-      .or(`name_ko.ilike.${like},name_en.ilike.${like},food_type.ilike.${like}`)
+      .or(either(['name_ko', 'name_en', 'food_type']))
       .limit(SEARCH_MAX),
     supabase
       .from('dishes')
       .select('restaurant_id')
-      .or(`name_ko.ilike.${like},name_en.ilike.${like}`)
+      .or(either(['name_ko', 'name_en']))
       .limit(SEARCH_MAX * 4),
   ]);
   if (byName.error) throw byName.error;

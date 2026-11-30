@@ -73,11 +73,11 @@ const styles = StyleSheet.create({
     color: '#a66500',
   },
   note: {
-    color: '#444',
+    color: '#4A4440',
     lineHeight: 20,
   },
   small: {
     fontSize: 12,
-    color: '#666',
+    color: '#6B6460',
   },
 });

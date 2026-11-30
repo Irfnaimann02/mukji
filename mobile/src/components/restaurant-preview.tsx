@@ -167,7 +167,7 @@ export function RestaurantPreview({ pin, from, onClose }: Props) {
         style={styles.closeButton}
         accessibilityRole="button"
         accessibilityLabel={t('closePreview')}>
-        <Ionicons name="close" size={20} color="#666" />
+        <Ionicons name="close" size={20} color="#6B6460" />
       </Pressable>
     </View>
   );
@@ -193,7 +193,7 @@ const styles = StyleSheet.create({
   },
   info: { flex: 1 },
   name: { fontSize: 17, fontWeight: 'bold', color: '#222' },
-  detail: { fontSize: 14, color: '#666', marginTop: 4 },
+  detail: { fontSize: 14, color: '#6B6460', marginTop: 4 },
   warning: {
     fontSize: 13,
     color: '#c62828',
@@ -207,7 +207,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f0f3f7',
+    backgroundColor: '#F3EEEA',
   },
   closeButton: {
     width: 36,
@@ -216,7 +216,7 @@ const styles = StyleSheet.create({
     marginLeft: 8,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f0f3f7',
+    backgroundColor: '#F3EEEA',
   },
   more: { fontSize: 13, color: '#F15A3B', marginTop: 6 },
 });

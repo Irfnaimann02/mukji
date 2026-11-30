@@ -62,6 +62,6 @@ const styles = StyleSheet.create({
     alignItems: 'center',
   },
   title: { fontSize: 16, fontWeight: '600', color: '#1E1E1E' },
-  sub: { color: '#666' },
-  hint: { fontSize: 12, color: '#888' },
+  sub: { color: '#6B6460' },
+  hint: { fontSize: 12, color: '#857C76' },
 });

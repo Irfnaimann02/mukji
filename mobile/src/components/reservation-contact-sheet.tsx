@@ -153,7 +153,7 @@ const styles = StyleSheet.create({
   overlay: {
     flex: 1,
     justifyContent: 'flex-end',
-    backgroundColor: 'rgba(20, 33, 61, 0.55)',
+    backgroundColor: 'rgba(30, 24, 20, 0.55)',
   },
   sheet: {
     backgroundColor: '#fff',

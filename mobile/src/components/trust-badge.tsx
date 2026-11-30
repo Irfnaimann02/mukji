@@ -9,7 +9,7 @@ const CONFIDENCE: Record<
 > = {
   high: { label: 'confidenceHigh', color: '#2e7d32' },
   medium: { label: 'confidenceMedium', color: '#ef6c00' },
-  low: { label: 'confidenceLow', color: '#757575' },
+  low: { label: 'confidenceLow', color: '#857C76' },
 };
 
 export function TrustBadge({ confidence }: { confidence: Confidence }) {

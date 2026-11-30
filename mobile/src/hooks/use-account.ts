@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import {  } from 'react-native';
 
 import { getAppMode, setAppMode, type AppMode } from '@/data/app-mode';
 import { useAuth } from '@/hooks/use-auth';
@@ -15,40 +14,42 @@ export function useAccount() {
   const auth = useAuth();
   const router = useRouter();
   const { t } = useTranslation();
-  const [mode, setMode] = useState<AppMode>('user');
+  // Bug list 7: these screens (Profile tab, Account) only exist in User Mode, but the
+  // label used to come from the saved preference, read late and sometimes stale (left the
+  // owner portal without switching, or switched on another device). Then the button said
+  // "Switch to user mode" and tapping it went nowhere. Here we are always in User Mode.
+  const mode: AppMode = 'user';
+  const [switching, setSwitching] = useState(false);
 
   useEffect(() => {
     let alive = true;
-    getAppMode().then(async (saved) => {
-      if (!alive || !auth.ready || !saved) return;
-      // A guest may browse in User Mode, but cannot activate Business Mode
-      // until they authenticate with an owner/business account.
-      if (saved === 'business' && (auth.user === null || auth.isAnonymous)) {
-        await setAppMode('user');
-        if (alive) setMode('user');
-        return;
-      }
-      setMode(saved);
-    }).catch(() => undefined);
+    getAppMode()
+      .then(async (saved) => {
+        // Being here means User Mode: fix a stale saved "business" so the next app
+        // start does not jump into the owner portal unexpectedly.
+        if (alive && auth.ready && saved === 'business') await setAppMode('user');
+      })
+      .catch(() => undefined);
     return () => { alive = false; };
-  }, [auth.ready, auth.user, auth.isAnonymous]);
+  }, [auth.ready, auth.user?.id]);
 
   async function switchMode() {
-    if (mode === 'business') {
-      await setAppMode('user');
-      setMode('user');
-      router.replace('/(tabs)/map');
-      return;
-    }
+    if (switching) return; // a double tap must not push two screens
     if (auth.user === null || auth.isAnonymous) {
       // Do not mark a guest as being in Business Mode. Let them authenticate,
       // with an explicit route back to the regular app if they cancel.
       router.push('/owner-login');
       return;
     }
-    await setAppMode('business');
-    setMode('business');
-    router.replace('/owner');
+    setSwitching(true);
+    try {
+      await setAppMode('business');
+      router.replace('/owner');
+    } catch (error) {
+      showAlert(t('couldNotContinue'), userMessage(error, t('pleaseTryAgain'), t));
+    } finally {
+      setSwitching(false);
+    }
   }
 
   async function leaveAccount() {
@@ -88,11 +89,12 @@ export function useAccount() {
     initial: guest ? 'G' : (auth.email?.[0]?.toUpperCase() ?? 'M'),
     displayName: guest ? t('guestAccount') : (auth.email ?? t('mukjiMember')),
     mode,
-    modeLabel: mode === 'business' ? t('businessMode') : t('userMode'),
+    modeLabel: t('userMode'),
     statusLabel: guest ? t('guestStatus') : t('memberStatus'),
     switchMode,
-    switchLabel: mode === 'business' ? t('switchToUserMode') : t('switchToBusinessMode'),
-    switchDescription: mode === 'business' ? t('browseMukjiAsCustomer') : t('manageRestaurantWithMukji'),
+    switchLabel: t('switchToBusinessMode'),
+    switchDescription: t('manageRestaurantWithMukji'),
+    switching,
     confirmSignOut,
     signOutDescription: guest ? t('endGuestSessionReturnWelcome') : t('signOutOfMukjiAccount'),
   };

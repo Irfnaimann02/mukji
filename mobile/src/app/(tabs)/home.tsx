@@ -29,7 +29,7 @@ import { countsAsDish, dishStatus, fitsYou, hasFoodProfile } from '@/logic/profi
 
 const COLORS = {
   ink: '#202124',
-  muted: '#777B83',
+  muted: '#857C76',
   coral: '#F15A3B',
   background: '#FFF9F5',
   border: '#F0E8E2',
