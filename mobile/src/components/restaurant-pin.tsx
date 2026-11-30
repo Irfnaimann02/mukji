@@ -65,7 +65,10 @@ export function RestaurantPin({ pin, selected, size = 'large' }: Props) {
 
   return (
     // #14 + #4: faded = nothing here fits the user (allergies, or no dish Safe for their diet).
+    // collapsable={false}: Android may otherwise flatten this view away, and the marker
+    // then has nothing to draw and shows the default red pin.
     <View
+      collapsable={false}
       style={[
         styles.wrapper,
         {

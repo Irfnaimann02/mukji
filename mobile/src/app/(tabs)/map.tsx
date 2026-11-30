@@ -16,7 +16,7 @@ import { distanceInMeters, ERICA_CENTRE, type Point } from '@/logic/nearby-servi
 import { Ionicons } from '@expo/vector-icons';
 import { useFocusEffect, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Pressable, StyleSheet, Text, View } from 'react-native';
+import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import MapView, { Marker } from 'react-native-maps';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
@@ -29,6 +29,8 @@ const ERICA_REGION = {
 
 const SEARCH_BAR_HEIGHT = 48;
 const EDGE_GAP = 12;
+// how long a pin may draw before it is frozen (see `tracking` below)
+const PIN_DRAW_MS = Platform.OS === 'android' ? 2000 : 700;
 
 export default function MapScreen() {
   const [pins, setPins] = useState<MapPin[]>([]);
@@ -70,12 +72,13 @@ export default function MapScreen() {
   // A custom marker is redrawn every frame while tracksViewChanges is on, which makes
   // panning with hundreds of pins slow. Keep it on only briefly after the pins change,
   // long enough for their icons and names to draw, then freeze them.
+  // Slower Android phones need longer: frozen too early, a pin shows as the default red pin.
   // eslint-disable-next-line react-hooks/exhaustive-deps -- a new object each time the pins look different
   const pinsDrawing = useMemo(() => ({}), [visiblePins, zoomSize, selectedPin, language]);
   const [frozenDrawing, setFrozenDrawing] = useState<object | null>(null);
   const tracking = frozenDrawing !== pinsDrawing;
   useEffect(() => {
-    const timer = setTimeout(() => setFrozenDrawing(pinsDrawing), 700);
+    const timer = setTimeout(() => setFrozenDrawing(pinsDrawing), PIN_DRAW_MS);
     return () => clearTimeout(timer);
   }, [pinsDrawing]);
   const movedToMe = useRef(false);
