@@ -157,7 +157,8 @@ export default function RestaurantScreen() {
         </Text>
 
         <Text style={styles.sub}>
-          {restaurant.nameEn} ·{' '}
+          {/* no English name yet: nameEn is a copy of the Korean title above */}
+          {restaurant.nameEn.trim() !== restaurant.nameKo.trim() ? `${restaurant.nameEn} · ` : ''}
           {'₩'.repeat(restaurant.priceLevel)} ·{' '}
           {restaurant.address}
         </Text>
