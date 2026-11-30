@@ -29,15 +29,14 @@ export async function nearbyRestaurants(
   from: Point = ERICA_CENTRE,
 ): Promise<NearbyRestaurant[]> {
   const all = await listRestaurantsNear(from.lat, from.lng, profile.maxDistanceM);
-  // Kakao places have no menu, so we can't promise they fit a diet or allergy.
-  // Show them in the list only to people with no restrictions.
-  const noRestrictions = profile.diets.length === 0 && profile.allergens.length === 0;
+  // Match the map: a place needs at least one available, real menu item marked Safe.
+  // Kakao places and generated typical-only menus are unknown, not suitable.
   const fitting = all
     .map((restaurant) => ({ restaurant, meters: distanceInMeters(from, restaurant) }))
     .filter(
       ({ restaurant, meters }) =>
         meters <= profile.maxDistanceM &&
-        (restaurant.source === 'kakao' ? noRestrictions : restaurantFits(restaurant, profile)) &&
+        restaurantFits(restaurant, profile) &&
         (foodType === null || restaurant.foodType === foodType),
     );
   return rankSuggestions(fitting, profile.maxDistanceM, profile.likes ?? []);

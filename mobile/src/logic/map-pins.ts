@@ -5,6 +5,7 @@ import {
   fadeReason,
   fitsYou,
   hasFoodProfile,
+  restaurantFits,
   isTypicalMenu,
   type FadeReason,
 } from '@/logic/profile-filter';
@@ -49,7 +50,9 @@ export function badgesFor(r: Restaurant): string[] {
 export async function getMapPins(profile: FoodProfile, centre: Point): Promise<MapPin[]> {
   const restaurants = await listRestaurantsNear(centre.lat, centre.lng, profile.maxDistanceM);
   const profileSet = hasFoodProfile(profile);
-  return restaurants.map((r) => {
+  // Option B: the map only shows places with at least one available, real menu item
+  // that is Safe for this profile. Unknown (Kakao/no-menu) and unsuitable places stay hidden.
+  return restaurants.filter((restaurant) => restaurantFits(restaurant, profile)).map((r) => {
     const badges = badgesFor(r);
     const fadedFor = fadeReason(r, profile);
     const fits = fitsYou(r, profile);

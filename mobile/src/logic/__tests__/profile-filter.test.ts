@@ -212,8 +212,10 @@ describe('typical menu dishes', () => {
     expect(dishStatus(typical('삼겹살', ['pork']), restaurant([]), profile(['halal']))).toBe('avoid');
   });
 
-  test('with no diet and no allergy a typical dish is not forced to Ask first', () => {
-    expect(dishStatus(typical('공기밥', []), restaurant([]), profile([]))).toBe('safe');
+  test('with no diet and no allergy a typical dish has no ingredient conflict, but a typical-only restaurant still does not count as suitable', () => {
+    const typicalDish = typical('공기밥', []);
+    expect(dishStatus(typicalDish, restaurant([]), profile([]))).toBe('safe');
+    expect(restaurantFits(restaurant([typicalDish]), profile([]))).toBe(false);
   });
 
   test('isTypicalMenu is true only when every dish is typical', () => {

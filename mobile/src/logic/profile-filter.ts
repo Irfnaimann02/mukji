@@ -38,7 +38,14 @@ export function isTypicalMenu(restaurant: Restaurant): boolean {
 }
 
 export function restaurantFits(restaurant: Restaurant, profile: FoodProfile): boolean {
-  return restaurant.dishes.some((d) => d.isAvailable !== false && dishStatus(d, restaurant, profile) === 'safe');
+  // A generated typical menu is not evidence of what this restaurant actually serves.
+  // Only an available, real menu item marked Safe can make a restaurant suitable.
+  return restaurant.dishes.some(
+    (dish) =>
+      dish.isAvailable !== false &&
+      dish.typical !== true &&
+      dishStatus(dish, restaurant, profile) === 'safe',
+  );
 }
 
 // True once the user has said what they avoid. Without that, every dish is "safe",
@@ -55,8 +62,9 @@ export type FitsYou = { safe: number; askFirst: number };
 export function fitsYou(restaurant: Restaurant, profile: FoodProfile): FitsYou | null {
   if (restaurant.dishes.length === 0 || isTypicalMenu(restaurant)) return null;
   const statuses = restaurant.dishes
-    .filter((d) => d.isAvailable !== false)
+    .filter((d) => d.isAvailable !== false && d.typical !== true)
     .map((d) => dishStatus(d, restaurant, profile));
+  if (statuses.length === 0) return null;
   return {
     safe: statuses.filter((s) => s === 'safe').length,
     askFirst: statuses.filter((s) => s === 'ask_first').length,
