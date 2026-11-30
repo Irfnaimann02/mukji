@@ -381,7 +381,7 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Checked: tsc, lint and all 226 tests pass; Aqil's two tests rewritten for the new rules (map pins carry suitability, switch on = only the fitting place, Home order, guest view), plus 3 tests for `restaurantSuitability`.
 - Files changed: `mobile/src/logic/profile-filter.ts`, `mobile/src/logic/map-pins.ts`, `mobile/src/logic/nearby-service.ts`, `mobile/src/logic/search-service.ts`, `mobile/src/app/(tabs)/map.tsx`, `mobile/src/app/(tabs)/map.web.tsx`, `mobile/src/app/search.tsx`, `mobile/src/i18n/translations.ts`, `mobile/src/logic/__tests__/map-pins-suitable-only.test.ts`, `mobile/src/logic/__tests__/nearby-service-suitable-only.test.ts`, `mobile/src/logic/__tests__/profile-filter.test.ts`, `PROMPTS.md`.
 
-## 2026-11-30 — Demo bugs: profile "places fit" count, web directions, Korean ingredient names (fill in name)
+## 2026-11-30 — #157 demo bugs: profile "places fit" count, web directions, Korean ingredient names (Adib)
 - Tool: Claude (Claude Code)
 - Prompt: test everything on the live site (mukji-mobile.vercel.app) for bugs before the demo; then fix three of them on a branch: the Profile count, Directions on the web, and English words left in Korean mode.
 - Found (live site): Profile said "612 places nearby fit your profile" whatever the diet (Halal + Peanut 612, Vegan 607), because since #151 it counted Home's whole list, unknown places included. Directions on the web asked to type 1 or 2 in a browser prompt, then opened `nmap://` / `kakaomap://`, which do nothing in a browser and never fail, so the web fallback never ran. In Korean, dish ingredient tags stayed English ("포함 성분: lamb") and Home's featured dish showed its English name.
