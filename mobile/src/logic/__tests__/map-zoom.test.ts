@@ -11,12 +11,19 @@ import {
   zoomedInEnough,
 } from '@/logic/map-zoom';
 
+// A real phone map: about 400 x 700 px. Its width in longitude is wider than
+// latitudeDelta * 400/700, because longitude degrees are narrower on screen (cos(latitude)).
+const LAT = 37.2967;
+const COS = Math.cos((LAT * Math.PI) / 180);
 const region = (latitudeDelta: number) => ({
-  latitude: 37.2967,
+  latitude: LAT,
   longitude: 126.836,
   latitudeDelta,
-  longitudeDelta: latitudeDelta,
+  longitudeDelta: (latitudeDelta * (400 / 700)) / COS,
 });
+// screen px -> degrees at a 700 px tall map
+const pxLat = (px: number, latitudeDelta: number) => (px * latitudeDelta) / 700;
+const pxLng = (px: number, latitudeDelta: number) => pxLat(px, latitudeDelta) / COS;
 
 const pin = (
   id: string,
@@ -80,6 +87,47 @@ describe('pins never sit on top of each other', () => {
     const few = pin('few', 37.2967, 126.836, { badgeCount: 1 });
     const many = pin('many', 37.29671, 126.836, { badgeCount: 3 });
     expect(thinPins([few, many], view, 'medium').map((p) => p.id)).toEqual(['many']);
+  });
+
+  test('two pins a few px apart across a grid line: only one is kept (#131 review)', () => {
+    const d = OPENING_LATITUDE_DELTA;
+    // slide a pair 5 px apart across 60 px, so some pairs straddle a cell border
+    for (let step = 0; step < 30; step++) {
+      const lat = LAT + pxLat(step * 2, d);
+      const pair = [pin('a', lat, 126.836), pin('b', lat + pxLat(5, d), 126.836)];
+      expect(thinPins(pair, region(d), 'medium')).toHaveLength(1);
+      const sideBySide = [
+        pin('a', 37.3, 126.836 + pxLng(step * 2, d)),
+        pin('b', 37.3, 126.836 + pxLng(step * 2 + 5, d)),
+      ];
+      expect(thinPins(sideBySide, region(d), 'medium')).toHaveLength(1);
+    }
+  });
+
+  test('icons 25 px apart side by side overlap (a 28 px icon), 45 px apart do not (#131 review)', () => {
+    const d = OPENING_LATITUDE_DELTA;
+    const near = [pin('a', LAT, 126.836), pin('b', LAT, 126.836 + pxLng(25, d))];
+    expect(thinPins(near, region(d), 'medium')).toHaveLength(1);
+    const apart = [pin('a', LAT, 126.836), pin('b', LAT, 126.836 + pxLng(45, d))];
+    expect(thinPins(apart, region(d), 'medium')).toHaveLength(2);
+  });
+
+  test('full pins with names need more room side by side than up and down', () => {
+    const d = MAX_LARGE_LATITUDE_DELTA;
+    // 80 px apart: the 96 px wide names would touch side by side, but not stacked
+    expect(
+      thinPins([pin('a', LAT, 126.836), pin('b', LAT, 126.836 + pxLng(80, d))], region(d), 'large'),
+    ).toHaveLength(1);
+    expect(
+      thinPins([pin('a', LAT, 126.836), pin('b', LAT + pxLat(80, d), 126.836)], region(d), 'large'),
+    ).toHaveLength(2);
+  });
+
+  test('a shorter map on screen spaces pins further apart in degrees', () => {
+    const d = OPENING_LATITUDE_DELTA;
+    const pair = [pin('a', LAT, 126.836), pin('b', LAT + pxLat(45, d), 126.836)]; // 45 px apart on a 700 px map
+    expect(thinPins(pair, region(d), 'medium', 700)).toHaveLength(2);
+    expect(thinPins(pair, region(d), 'medium', 400)).toHaveLength(1); // only about 26 px apart on a 400 px map
   });
 
   test('pins far apart are all kept', () => {

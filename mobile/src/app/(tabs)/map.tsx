@@ -5,6 +5,7 @@ import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
 import { getMapPins, type MapPin } from '@/logic/map-pins';
 import {
+  DEFAULT_MAP_HEIGHT_PX,
   OPENING_LATITUDE_DELTA,
   pinSizeFor,
   pinsInView,
@@ -54,12 +55,14 @@ export default function MapScreen() {
   const [region, setRegion] = useState<MapRegion>(ERICA_REGION);
   const zoomedIn = zoomedInEnough(region);
   const zoomSize = pinSizeFor(region) ?? 'dot'; // smaller pins the further out you zoom
+  // the map's real height on screen, so pins are spaced by their real size (see map-zoom.ts)
+  const [mapHeight, setMapHeight] = useState(DEFAULT_MAP_HEIGHT_PX);
   const visiblePins = useMemo(() => {
-    const shown = pinsInView(pins, region);
+    const shown = pinsInView(pins, region, mapHeight);
     // keep the selected pin even if it just left the view
     if (selectedPin && !shown.some((pin) => pin.id === selectedPin.id)) shown.push(selectedPin);
     return shown;
-  }, [pins, region, selectedPin]);
+  }, [pins, region, mapHeight, selectedPin]);
   // A custom marker is redrawn every frame while tracksViewChanges is on, which makes
   // panning with hundreds of pins slow. Keep it on only briefly after the pins change,
   // long enough for their icons and names to draw, then freeze them.
@@ -126,6 +129,7 @@ export default function MapScreen() {
       <MapView
         ref={mapRef}
         style={styles.map}
+        onLayout={(event) => setMapHeight(event.nativeEvent.layout.height || DEFAULT_MAP_HEIGHT_PX)}
         initialRegion={ERICA_REGION}
         showsUserLocation
         showsMyLocationButton={false}
