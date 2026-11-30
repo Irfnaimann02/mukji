@@ -1,8 +1,7 @@
-import { useEffect, useState } from 'react';
 import { useRouter } from 'expo-router';
-import {  } from 'react-native';
 
-import { getAppMode, setAppMode, type AppMode } from '@/data/app-mode';
+import { setAppMode, type AppMode } from '@/data/app-mode';
+import { accountSwitchTarget } from '@/logic/account-mode';
 import { useAuth } from '@/hooks/use-auth';
 import { useTranslation } from '@/hooks/use-translation';
 import { signOutAndReturnToWelcome } from '@/logic/session-service';
@@ -15,39 +14,20 @@ export function useAccount() {
   const auth = useAuth();
   const router = useRouter();
   const { t } = useTranslation();
-  const [mode, setMode] = useState<AppMode>('user');
-
-  useEffect(() => {
-    let alive = true;
-    getAppMode().then(async (saved) => {
-      if (!alive || !auth.ready || !saved) return;
-      // A guest may browse in User Mode, but cannot activate Business Mode
-      // until they authenticate with an owner/business account.
-      if (saved === 'business' && (auth.user === null || auth.isAnonymous)) {
-        await setAppMode('user');
-        if (alive) setMode('user');
-        return;
-      }
-      setMode(saved);
-    }).catch(() => undefined);
-    return () => { alive = false; };
-  }, [auth.ready, auth.user, auth.isAnonymous]);
+  // The account card and Account screen only exist in the user app (the Owner Portal has
+  // its own More tab), so here you are always in User Mode. Before, this was read from the
+  // saved mode, which is shared with your other devices and reloaded while the Owner Portal
+  // was open, so the user app could say "Business Mode · Switch to User Mode".
+  const mode: AppMode = 'user';
 
   async function switchMode() {
-    if (mode === 'business') {
-      await setAppMode('user');
-      setMode('user');
-      router.replace('/(tabs)/map');
-      return;
-    }
-    if (auth.user === null || auth.isAnonymous) {
+    if (accountSwitchTarget(auth.user === null || auth.isAnonymous) === '/owner-login') {
       // Do not mark a guest as being in Business Mode. Let them authenticate,
       // with an explicit route back to the regular app if they cancel.
       router.push('/owner-login');
       return;
     }
     await setAppMode('business');
-    setMode('business');
     router.replace('/owner');
   }
 
@@ -88,11 +68,11 @@ export function useAccount() {
     initial: guest ? 'G' : (auth.email?.[0]?.toUpperCase() ?? 'M'),
     displayName: guest ? t('guestAccount') : (auth.email ?? t('mukjiMember')),
     mode,
-    modeLabel: mode === 'business' ? t('businessMode') : t('userMode'),
+    modeLabel: t('userMode'),
     statusLabel: guest ? t('guestStatus') : t('memberStatus'),
     switchMode,
-    switchLabel: mode === 'business' ? t('switchToUserMode') : t('switchToBusinessMode'),
-    switchDescription: mode === 'business' ? t('browseMukjiAsCustomer') : t('manageRestaurantWithMukji'),
+    switchLabel: t('switchToBusinessMode'),
+    switchDescription: t('manageRestaurantWithMukji'),
     confirmSignOut,
     signOutDescription: guest ? t('endGuestSessionReturnWelcome') : t('signOutOfMukjiAccount'),
   };

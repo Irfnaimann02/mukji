@@ -352,3 +352,12 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Changes by me: kept "pick from our list" as the first choice so existing places keep their reviews and position; the owner can still fine-tune the position later in Restaurant settings.
 - Checked: the SQL test passes on a local copy with all migrations and fails without 051; the same checks passed on the live database inside a rolled-back transaction (nothing kept). tsc, lint and all 182 tests pass (7 new in `team-owner-tools.test.ts`).
 - Files changed: `supabase/sql/051_team_approve_new_restaurant.sql` (new), `supabase/tests/051_team_approve_new_restaurant.sql` (new), `mobile/src/app/team-owner-tools.tsx`, `mobile/src/logic/team-owner-tools.ts`, `mobile/src/data/team-owner-repository.ts`, `mobile/src/logic/__tests__/team-owner-tools.test.ts`, `mobile/src/i18n/translations.ts`, `PROMPTS.md`.
+
+## 2026-11-30 — #152 account screens show the wrong mode after switching (Adib)
+- Tool: Claude (Claude Code)
+- Prompt: switching between user and business sometimes glitches: the account screen says "Switch to User Mode" when you are already in User Mode.
+- Found: the Profile tab's account card and the Account screen read the mode from the saved preference (`preferred_mode`, shared with the account's other devices) instead of where you are. While the Owner Portal was open, the Profile tab underneath reloaded that preference ("business") whenever the login changed (switching mode updates the login), so back in the user app it said "Business Mode · Switch to User Mode". Another device in Business Mode caused the same.
+- Output used: `useAccount` always shows User Mode and "Switch to Business Mode", since these screens only exist in the user app (the Owner Portal has its own "Switch to User Mode"); `account-mode.ts` decides where the switch goes (guest → partner sign-in first, member → Owner Portal). The saved preference is still written and still decides where the app opens.
+- Changes by me: kept the rule that a guest is never put in Business Mode.
+- Checked: tsc, lint and all 216 tests pass (2 new in `account-mode.test.ts`).
+- Files changed: `mobile/src/hooks/use-account.ts`, `mobile/src/logic/account-mode.ts` (new), `mobile/src/logic/__tests__/account-mode.test.ts` (new), `PROMPTS.md`.
