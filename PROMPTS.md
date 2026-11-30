@@ -303,3 +303,19 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Changes by me: kept the filtering (badges, fading) unchanged, so a diet toggle now updates the pins without the network. Left out narrowing the `dishes(*)` columns, because other screens share that code.
 - Checked: 4 new tests (one request for the same area, a new one for a new area or distance, failures not reused, expiry after a minute); all 164 tests, `tsc` and lint pass.
 - Files changed: `mobile/src/logic/restaurant-service.ts`, `mobile/src/logic/__tests__/restaurants-near-cache.test.ts` (new), `mobile/src/app/(tabs)/map.tsx`, `PROMPTS.md`.
+
+## 2026-11-29 — #130 map pins only when zoomed in close, no overlap (Adib)
+- Tool: Claude (Claude Code)
+- Prompt: the search map still shows pins too far out, and pins overlap even when the places are apart; only show pins when zoomed in close.
+- Output used: `map-zoom.ts` now shows pins only at about 1.3 km map height or less (dots), icons under about 650 m, full pins with names under about 330 m; the map opens at about 550 m. New `thinPins` keeps one pin per grid cell sized to the pin, so pins never sit on top of each other; zooming in shows the hidden ones. A place that fits the user's food profile wins over a faded one, then the one with more badges, then a fixed order so pins don't swap while panning. The selected pin is always drawn.
+- Changes by me: chose the zoom levels after trying the app; the grid is tied to map coordinates, not the screen, so pins stay put while panning.
+- Checked: tsc, lint and all 165 tests pass (map-zoom tests rewritten for the new levels, 5 new tests for overlap).
+- Files changed: `mobile/src/logic/map-zoom.ts`, `mobile/src/logic/__tests__/map-zoom.test.ts`, `mobile/src/app/(tabs)/map.tsx`, `PROMPTS.md`.
+
+## 2026-11-30 — #130 review fixes (Adib)
+- Tool: Claude (Claude Code)
+- Prompt: Nik's review of #131: pins still overlap in two cases. Two pins either side of a grid line were both kept even 1 px apart, and the grid squares were too narrow because the width used the map's height share and ignored that longitude degrees are narrower on screen (cos(latitude)).
+- Output used: `thinPins` now spaces pins by their real size on screen (icon 36 px, full pin with name 96 x 66 px, dot 20 px, all with a 4 px gap), corrects longitude by cos(latitude), and keeps a pin only if no better pin already kept is close enough to touch it (checking the 3x3 grid squares around it). The map screen passes its real height in px, so short and tall phones both space correctly. Ranking and the stable order are unchanged.
+- Changes by me: used the pin sizes from `restaurant-pin.tsx` instead of a share of the screen; left the selected pin as is (always full size, Nik's nit).
+- Checked: the 4 new tests (pins across a grid line, icons 25 px vs 45 px apart side by side, full pins wider than tall, a shorter map) fail on the old code and pass now; tsc, lint and all 173 tests pass. Merged the latest main (#133) and kept both PROMPTS entries.
+- Files changed: `mobile/src/logic/map-zoom.ts`, `mobile/src/logic/__tests__/map-zoom.test.ts`, `mobile/src/app/(tabs)/map.tsx`, `PROMPTS.md`.
