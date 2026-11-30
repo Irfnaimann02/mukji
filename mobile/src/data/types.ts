@@ -1,4 +1,4 @@
-export type Diet = 'halal' | 'vegan' | 'no_pork';
+export type Diet = 'halal' | 'vegan' | 'no_pork' | 'vegetarian' | 'pescatarian' | 'no_beef';
 
 // What can be in a dish. Diets and allergies both check against this list.
 export type Ingredient =

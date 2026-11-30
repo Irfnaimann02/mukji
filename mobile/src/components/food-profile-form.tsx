@@ -9,7 +9,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { translations, type TranslationKey } from '@/i18n/translations';
 import { FOOD_TAGS } from '@/logic/food-tags';
 import { nearbyRestaurants } from '@/logic/nearby-service';
-import { blockedIngredients } from '@/logic/profile-filter';
+import { BLOCKED_BY_DIET, blockedIngredients } from '@/logic/profile-filter';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
@@ -20,6 +20,9 @@ const DIETS: { key: Diet; label: TranslationKey; icon: IconName }[] = [
   { key: 'halal', label: 'halal', icon: 'ribbon-outline' },
   { key: 'vegan', label: 'vegan', icon: 'leaf-outline' },
   { key: 'no_pork', label: 'noPork', icon: 'ban-outline' },
+  { key: 'vegetarian', label: 'vegetarian', icon: 'nutrition-outline' },
+  { key: 'pescatarian', label: 'pescatarian', icon: 'fish-outline' },
+  { key: 'no_beef', label: 'noBeef', icon: 'close-circle-outline' },
 ];
 
 const ALLERGENS: { key: Allergen; label: TranslationKey; emoji: string }[] = [
@@ -114,7 +117,8 @@ export function FoodProfileForm() {
   const avoid = INGREDIENTS.filter(({ key }) => blocked.has(key));
 
   // Halal and vegan already block pork, so "No pork" is shown as included.
-  const porkSources = DIETS.filter(({ key }) => key !== 'no_pork' && profile.diets.includes(key));
+  // Diets that already block pork (halal, vegan, vegetarian, pescatarian), so "No pork" is shown as included.
+  const porkSources = DIETS.filter(({ key }) => key !== 'no_pork' && profile.diets.includes(key) && BLOCKED_BY_DIET[key].includes('pork'));
   const porkIncluded = porkSources.length > 0;
 
   return (
@@ -404,9 +408,10 @@ const styles = StyleSheet.create({
     overflow: 'hidden',
   },
   subheading: { color: '#1E1E1E', fontSize: 15, fontWeight: '700', marginTop: 18, marginBottom: 10 },
-  dietRow: { flexDirection: 'row', gap: 10 },
+  dietRow: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   dietTile: {
-    flex: 1,
+    flexBasis: '30%',
+    flexGrow: 1,
     height: 104,
     padding: 12,
     borderRadius: 14,
@@ -420,7 +425,7 @@ const styles = StyleSheet.create({
   dietTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   dietStatus: { flexDirection: 'row', alignItems: 'center', gap: 3 },
   dietStatusText: { color: '#6B6460', fontSize: 12, fontWeight: '700' },
-  dietLabel: { color: '#1E1E1E', fontSize: 15, fontWeight: '700' },
+  dietLabel: { color: '#1E1E1E', fontSize: 13, fontWeight: '700' },
   onText: { color: '#FFFFFF' },
   onSubText: { color: 'rgba(255,255,255,0.88)' },
   lockedText: { color: '#5E5752' },

@@ -57,6 +57,9 @@ export const translations = {
     setWhatYouAvoid: 'Set what you avoid',
     dishCount: '{count} dishes',
     openRestaurant: 'Open restaurant',
+    vegetarian: 'Vegetarian',
+    pescatarian: 'Pescatarian',
+    noBeef: 'No beef',
 
     searchRestaurantsOrFood: 'Search restaurants or food',
     popularForYou: 'Popular for you',
@@ -710,6 +713,9 @@ export const translations = {
     setWhatYouAvoid: '피하는 음식 설정하기',
     dishCount: '메뉴 {count}개',
     openRestaurant: '식당 보기',
+    vegetarian: '채식 (계란·유제품 OK)',
+    pescatarian: '페스코 (해산물 OK)',
+    noBeef: '소고기 제외',
 
     searchRestaurantsOrFood: '식당 또는 음식 검색',
     popularForYou: '추천 검색어',

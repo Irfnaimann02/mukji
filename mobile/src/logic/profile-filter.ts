@@ -4,6 +4,9 @@ export const BLOCKED_BY_DIET: Record<Diet, Ingredient[]> = {
   halal: ['pork', 'alcohol'],
   no_pork: ['pork'],
   vegan: ['pork', 'beef', 'chicken', 'lamb', 'seafood', 'egg', 'dairy'],
+  vegetarian: ['pork', 'beef', 'chicken', 'lamb', 'seafood'], // egg and dairy are fine
+  pescatarian: ['pork', 'beef', 'chicken', 'lamb'], // seafood is fine
+  no_beef: ['beef'], // e.g. Hindu
 };
 
 export const HALAL_MEAT: Ingredient[] = ['beef', 'chicken', 'lamb'];

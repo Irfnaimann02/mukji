@@ -46,7 +46,9 @@ const FOOD_TYPES: {
   { type: 'halal', label: 'halal' },
 ];
 
-const DIET_LABEL: Record<Diet, TranslationKey> = { halal: 'halal', vegan: 'vegan', no_pork: 'noPork' };
+const DIET_LABEL: Record<Diet, TranslationKey> = { halal: 'halal', vegan: 'vegan', no_pork: 'noPork',  vegetarian: 'vegetarian',
+  pescatarian: 'pescatarian',
+  no_beef: 'noBeef'};
 
 export default function HomeScreen() {
   const location = useCurrentLocation();
