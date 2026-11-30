@@ -15,16 +15,17 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { FOOD_TYPE_ICON } from '@/components/restaurant-pin';
 import { ScanMenuCard } from '@/components/scan-menu-card';
-import type { FoodType } from '@/data/types';
+import type { Diet, FoodType } from '@/data/types';
 import { useCurrentLocation } from '@/hooks/use-current-location';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
-import { badgesFor } from '@/logic/map-pins';
+import type { TranslationKey } from '@/i18n/translations';
 import {
   nearbyRestaurants,
   walkMinutes,
   type NearbyRestaurant,
 } from '@/logic/nearby-service';
+import { fitsYou } from '@/logic/profile-filter';
 
 const COLORS = {
   ink: '#202124',
@@ -45,10 +46,20 @@ const FOOD_TYPES: {
   { type: 'halal', label: 'halal' },
 ];
 
+const DIET_LABEL: Record<Diet, TranslationKey> = { halal: 'halal', vegan: 'vegan', no_pork: 'noPork' };
+
 export default function HomeScreen() {
   const location = useCurrentLocation();
   const { profile } = useProfile();
   const { t } = useTranslation();
+  // The user's own diets and allergies, not a fixed list. Empty = invite them to set it.
+  const myChips = [
+    ...profile.diets.map((d) => ({ label: t(DIET_LABEL[d]), icon: 'restaurant-outline' as const })),
+    ...profile.allergens.map((a) => ({ label: t(a), icon: 'alert-circle-outline' as const })),
+  ];
+  const chips = myChips.length > 0
+    ? myChips
+    : [{ label: t('setWhatYouAvoid'), icon: 'add-circle-outline' as const }];
 
   const [foodType, setFoodType] = useState<FoodType | null>(null);
   const [items, setItems] = useState<NearbyRestaurant[]>([]);
@@ -145,12 +156,7 @@ export default function HomeScreen() {
               <Pressable onPress={() => router.push('/(tabs)/profile')}><Text style={styles.editText}>{t('edit')}</Text></Pressable>
             </View>
             <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.preferenceRow}>
-              {[
-                { label: t('halal'), icon: 'moon-outline' as const },
-                { label: t('vegan'), icon: 'leaf-outline' as const },
-                { label: t('noPork'), icon: 'ban-outline' as const },
-                { label: t('allergies'), icon: 'alert-circle-outline' as const },
-              ].map((preference) => (
+              {chips.map((preference) => (
                 <Pressable key={preference.label} style={styles.preferenceChip} onPress={() => router.push('/(tabs)/profile')}>
                   <Ionicons name={preference.icon} size={15} color={COLORS.coral} />
                   <Text style={styles.preferenceText}>{preference.label}</Text>
@@ -202,6 +208,7 @@ export default function HomeScreen() {
         }
         renderItem={({ item }) => {
           const restaurant = item.restaurant;
+          const fits = fitsYou(restaurant, profile);
 
           return (
             <Pressable style={styles.restaurantCard} onPress={() => openRestaurant(item)}>
@@ -219,7 +226,9 @@ export default function HomeScreen() {
                 {restaurant.featuredDishNameEn ? <Text style={styles.featuredDish} numberOfLines={1}>{t('featured')} {restaurant.featuredDishNameEn}</Text> : null}
                 <Text style={styles.restaurantMeta}>{Math.round(item.meters)} m · {t('walkTime', { minutes: walkMinutes(item.meters) })} · {'₩'.repeat(restaurant.priceLevel)}</Text>
                 <View style={styles.badges}>
-                  {badgesFor(restaurant).slice(0, 3).map((badge) => <Text key={badge} style={styles.badge}>{badge}</Text>)}
+                  <Text style={[styles.badge, fits !== null && fits.safe > 0 && styles.badgeSafe]}>
+                    {fits === null ? t('fitsYouUnknown') : t('fitsYouCount', { count: fits.safe })}
+                  </Text>
                 </View>
               </View>
               <Ionicons name="chevron-forward" size={18} color="#B5AAA3" />
@@ -294,6 +303,7 @@ const styles = StyleSheet.create({
   restaurantMeta: { color: COLORS.muted, fontSize: 10, marginTop: 6 },
   badges: { flexDirection: 'row', flexWrap: 'wrap', gap: 5, marginTop: 7 },
   badge: { color: '#A64B34', backgroundColor: '#FFF0EA', fontSize: 9, fontWeight: '800', paddingHorizontal: 7, paddingVertical: 3, borderRadius: 7, overflow: 'hidden' },
+  badgeSafe: { color: '#2e7d32', backgroundColor: '#E8F5E9' },
   emptyState: { minHeight: 115, alignItems: 'center', justifyContent: 'center', gap: 10, paddingHorizontal: 25 },
   emptyTitle: { color: COLORS.muted, fontSize: 12, textAlign: 'center' },
   retry: { backgroundColor: COLORS.coral, borderRadius: 10, paddingHorizontal: 15, paddingVertical: 8 },

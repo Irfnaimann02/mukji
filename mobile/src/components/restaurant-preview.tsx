@@ -1,5 +1,6 @@
 
 import { DirectionsButton } from '@/components/directions-button';
+import { showAlert } from '@/components/show-alert';
 import {
   addFavourite,
   getFavourites,
@@ -7,12 +8,12 @@ import {
 } from '@/data/favourites-store';
 import type { FoodType } from '@/data/types';
 import { useTranslation } from '@/hooks/use-translation';
-import type { MapPin } from '@/logic/map-pins';
-import type { FadeReason } from '@/logic/profile-filter';
 import type { TranslationKey } from '@/i18n/translations';
+import type { MapPin } from '@/logic/map-pins';
 import { distanceInMeters, walkMinutes, type Point } from '@/logic/nearby-service';
+import type { FadeReason } from '@/logic/profile-filter';
 import { Ionicons } from '@expo/vector-icons';
-import { useFocusEffect, router } from 'expo-router';
+import { router, useFocusEffect } from 'expo-router';
 import { useCallback, useState } from 'react';
 import {
   Pressable,
@@ -20,7 +21,6 @@ import {
   Text,
   View,
 } from 'react-native';
-import { showAlert } from '@/components/show-alert';
 
 // Why a pin is faded (#14, #4, #103), as shown in the preview.
 const FADE_MESSAGE: Record<FadeReason, TranslationKey> = {
@@ -117,7 +117,9 @@ export function RestaurantPreview({ pin, from, onClose }: Props) {
 
         <Text style={styles.detail}>
           {t(FOOD_TYPE_KEYS[pin.foodType])} ·{' '}
-          {t('badgeCount', { count: pin.badgeCount })}
+          {pin.safeCount === null
+            ? t('fitsYouUnknown')
+            : t('fitsYouCount', { count: pin.safeCount })}
         </Text>
 
         {pin.fadedFor && (
