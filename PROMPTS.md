@@ -420,3 +420,12 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Output used: the Profile count keeps only places whose `restaurantSuitability` is 'fits'; `directionsOpenInBrowser` in `directions.ts` sends the web app straight to the Kakao Map web route (no chooser, no app links), used by the Directions button and the Reserve tab; `ingredient-labels.ts` (new) holds the one ingredient → translation map (it was copied in the profile form and the Why sheet) and `ingredientList`, used by the dish list and the typical-menu card; Home shows the featured dish's Korean name in Korean.
 - Checked: tsc and all 235 tests pass (3 new in `ingredient-labels.test.ts`); lint only reports the existing leaflet import errors in `web-map.tsx`. In the browser on localhost: Profile count 20 with nothing set → 17 with Halal + Peanut → 10 with Vegan as well; Directions opens map.kakao.com with no prompt; Sarai in Korean shows "포함 성분: 양고기 · 포함 가능 성분: 소고기, 밀, 유제품, 계란, 대두"; Home in Korean shows "추천 메뉴: 얼큰어묵탕".
 - Files changed: `mobile/src/components/food-profile-form.tsx`, `mobile/src/logic/directions.ts`, `mobile/src/components/directions-button.tsx`, `mobile/src/app/(tabs)/reserve.tsx`, `mobile/src/logic/ingredient-labels.ts` (new), `mobile/src/components/dish-list.tsx`, `mobile/src/components/category-hint-card.tsx`, `mobile/src/components/dish-why-sheet.tsx`, `mobile/src/app/(tabs)/home.tsx`, `mobile/src/logic/__tests__/ingredient-labels.test.ts` (new), `PROMPTS.md`.
+
+## 2026-12-01 — #160 Android red pins on the map (Adib)
+- Tool: Claude (Claude Code)
+- Prompt: review Aqil's #159 (removes every restaurant pin from the map); then, after seeing red pins all over Aqil's Android phone, fix the cause instead of removing the pins.
+- Found: red pins are react-native-maps' default marker, shown when a custom marker has nothing to draw. Two likely causes on Android: the pin's outer view can be flattened away, and pins are frozen after 0.7 s, before a slower phone has drawn them.
+- Output used: `collapsable={false}` on the pin's outer view in `restaurant-pin.tsx`; pins get 2 s to draw before freezing on Android (`PIN_DRAW_MS` in `map.tsx`), iPhone stays at 0.7 s.
+- Changes by me: kept the pins, preview card, "Only places that fit me" switch and #131 zoom instead of merging #159.
+- Checked: tsc, lint and all 250 tests pass. Needs a test on Aqil's Android phone.
+- Files changed: `mobile/src/components/restaurant-pin.tsx`, `mobile/src/app/(tabs)/map.tsx`, `PROMPTS.md`.
