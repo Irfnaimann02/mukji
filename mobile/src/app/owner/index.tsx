@@ -14,6 +14,7 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import { OwnerReservations } from '@/components/owner-reservations';
+import { ProfilePictureControl } from '@/components/profile-picture-control';
 import { OwnerDashboard } from '@/components/owner-dashboard';
 import { OwnerMenuManagement } from '@/components/owner-menu-management';
 import { OwnerRestaurantManagement } from '@/components/owner-restaurant-management';
@@ -260,6 +261,22 @@ export default function OwnerPortalScreen() {
     }
   }
 
+  async function handleSwitchToUserMode() {
+    try {
+      await switchToUserMode();
+      router.replace('/(tabs)/home');
+    } catch {
+      showAlert(owner('ownerSwitchToUserModeFailed'), owner('ownerPleaseTryAgain'));
+    }
+  }
+
+  function confirmSwitchToUserMode() {
+    showAlert(owner('ownerSwitchToUserModeConfirmTitle'), owner('ownerSwitchToUserModeConfirmMessage'), [
+      { text: owner('ownerCancel'), style: 'cancel' },
+      { text: owner('ownerSwitchToUserMode'), onPress: () => void handleSwitchToUserMode() },
+    ]);
+  }
+
   function confirmSignOut() {
     showAlert(t('signOutQuestion'), t('signOutAndReturnWelcome'), [
       { text: t('cancel'), style: 'cancel' },
@@ -288,7 +305,7 @@ export default function OwnerPortalScreen() {
         <Text style={styles.mutedText}>{owner('ownerForRestaurantOwnershipCertificationOrPublicDataCorrecti620066e6')}</Text>
         <Pressable
           style={styles.secondaryButton}
-          onPress={() => { void switchToUserMode().then(() => router.replace('/(tabs)/map')); }}
+          onPress={confirmSwitchToUserMode}
           accessibilityRole="button">
           <Ionicons name="swap-horizontal-outline" size={19} color={OwnerPortalColors.orange} />
           <Text style={styles.secondaryButtonText}>{owner('ownerSwitchToUserMode')}</Text>
@@ -375,7 +392,7 @@ export default function OwnerPortalScreen() {
         </View>
 
         <View style={styles.accountCard}>
-          <View style={styles.accountAvatar}><Ionicons name="person" size={23} color={OwnerPortalColors.orange} /></View>
+          <ProfilePictureControl size={52} showLabel fallbackText={auth.email?.[0] ?? 'M'} />
           <View style={styles.flex}>
             <Text style={styles.cardTitle}>{owner('ownerAccount')}</Text>
             <Text style={styles.mutedText}>{auth.email ?? '-'}</Text>
@@ -426,7 +443,7 @@ export default function OwnerPortalScreen() {
         <View style={styles.moreSection}>
           <Text style={styles.moreSectionTitle}>{owner('ownerMoreActions')}</Text>
           <View style={styles.menuCard}>
-            <Pressable style={styles.moreAction} onPress={() => { void switchToUserMode().then(() => router.replace('/(tabs)/map')); }} accessibilityRole="button">
+            <Pressable style={styles.moreAction} onPress={confirmSwitchToUserMode} accessibilityRole="button">
               <Ionicons name="swap-horizontal-outline" size={21} color={OwnerPortalColors.orange} />
               <Text style={styles.moreActionText}>{owner('ownerSwitchToUserMode')}</Text>
               <Ionicons name="chevron-forward" size={18} color={OwnerPortalColors.muted} />
@@ -594,7 +611,6 @@ const styles = StyleSheet.create({
   activePill: { backgroundColor: '#e6f5eb', paddingHorizontal: 9, paddingVertical: 5, borderRadius: 20 },
   activePillText: { color: '#247443', fontSize: 10, fontWeight: '800' },
   accountCard: { marginHorizontal: OwnerPortalSpacing.md, padding: 15, backgroundColor: '#fff', borderRadius: OwnerPortalRadii.lg, borderWidth: 1, borderColor: OwnerPortalColors.border, flexDirection: 'row', alignItems: 'center', gap: 12 },
-  accountAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: OwnerPortalColors.orangeTint, alignItems: 'center', justifyContent: 'center' },
   menuCard: { marginHorizontal: OwnerPortalSpacing.md, paddingHorizontal: 14, backgroundColor: '#fff', borderRadius: OwnerPortalRadii.lg, borderWidth: 1, borderColor: OwnerPortalColors.border },
   moreSection: { gap: 8 },
   moreSectionTitle: { color: OwnerPortalColors.inkSoft, fontSize: 12, fontWeight: '800', letterSpacing: 0.35, paddingHorizontal: OwnerPortalSpacing.md },
