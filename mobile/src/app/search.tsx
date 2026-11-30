@@ -19,7 +19,6 @@ import type { FoodType, Restaurant } from '@/data/types';
 import { useProfile } from '@/hooks/use-profile';
 import { useTranslation } from '@/hooks/use-translation';
 import type { TranslationKey } from '@/i18n/translations';
-import { isTypicalMenu } from '@/logic/profile-filter';
 import { SEARCH_DELAY_MS, searchStatus } from '@/logic/search-status';
 import {
   forgetSearches,
@@ -43,10 +42,6 @@ const FOOD_TYPE_KEYS: Record<FoodType, TranslationKey> = {
   other: 'worldFood',
 };
 
-// No real menu yet (none, or only a typical guess): we don't know, which is not "doesn't fit".
-function menuUnknown(restaurant: Restaurant): boolean {
-  return restaurant.dishes.length === 0 || isTypicalMenu(restaurant);
-}
 
 export default function SearchScreen() {
   const router = useRouter();
@@ -216,14 +211,11 @@ export default function SearchScreen() {
                 </Text>
               </View>
 
-              {menuUnknown(item.restaurant) ? (
-                <Text style={styles.unknownFit}>
-                  {t('fitsYouUnknown')}
-                </Text>
-              ) : !item.fits ? (
-                <Text style={styles.noFit}>
-                  {t('doesNotFit')}
-                </Text>
+              {/* #151: only say "doesn't fit" when we know the real menu; otherwise it's unknown */}
+              {item.suitability === 'doesNotFit' ? (
+                <Text style={styles.noFit}>{t('doesNotFit')}</Text>
+              ) : item.suitability === 'unknown' ? (
+                <Text style={styles.unknownFit}>{t('fitsYouUnknown')}</Text>
               ) : null}
             </Pressable>
           )}
@@ -393,14 +385,10 @@ const styles = StyleSheet.create({
     color: '#6B6460',
     marginTop: 2,
   },
+  unknownFit: { color: '#857C76', fontSize: 12, fontWeight: '600' },
   noFit: {
     fontSize: 12,
     color: '#c62828',
-    fontWeight: '600',
-  },
-  unknownFit: {
-    fontSize: 12,
-    color: GREY,
     fontWeight: '600',
   },
 });
