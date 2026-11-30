@@ -59,6 +59,11 @@ export type TeamOwnerErrorCode =
   | 'restaurant_not_found'
   | 'claim_restaurant_mismatch'
   | 'message_too_long'
+  // 051: creating a brand-new restaurant on approval
+  | 'not_new_application'
+  | 'location_invalid'
+  | 'food_type_invalid'
+  | 'restaurant_exists'
   | 'unknown';
 
 const KNOWN: TeamOwnerErrorCode[] = [
@@ -69,6 +74,10 @@ const KNOWN: TeamOwnerErrorCode[] = [
   'restaurant_not_found',
   'claim_restaurant_mismatch',
   'message_too_long',
+  'not_new_application',
+  'location_invalid',
+  'food_type_invalid',
+  'restaurant_exists',
 ];
 
 export class TeamOwnerError extends Error {
@@ -111,6 +120,26 @@ export async function reviewOwnerApplication(
     p_restaurant_id: restaurantId,
   });
   if (error) throw toTeamOwnerError(error);
+}
+
+// 051: approve a "new restaurant" application by creating the restaurant on the map
+// (for a place that is not in our list yet). Returns the new restaurant's id.
+export async function approveNewRestaurant(input: {
+  applicationId: string;
+  lat: number;
+  lng: number;
+  foodType: string;
+  message: string;
+}): Promise<string> {
+  const { data, error } = await client().rpc('team_approve_new_restaurant', {
+    p_application_id: input.applicationId,
+    p_lat: input.lat,
+    p_lng: input.lng,
+    p_food_type: input.foodType,
+    p_message: input.message.trim() || null,
+  });
+  if (error) throw toTeamOwnerError(error);
+  return String((data as { restaurantId?: string } | null)?.restaurantId ?? '');
 }
 
 // A link to an uploaded document that works for 10 minutes; the bucket stays private.

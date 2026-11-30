@@ -17,20 +17,24 @@ import { showAlert } from '@/components/show-alert';
 import { setAppMode } from '@/data/app-mode';
 import type { PendingOwnerApplication, TeamOwnerAccess } from '@/data/team-owner-repository';
 import type { Restaurant } from '@/data/types';
+import type { TranslationKey } from '@/i18n/translations';
 import { useTranslation } from '@/hooks/use-translation';
 import { isTeamMember } from '@/logic/menu-review';
 import { findRestaurantsMatching } from '@/logic/restaurant-service';
 import {
+  teamOwnerErrorKey,
   applicationTitle,
   approvalTarget,
   closeAsOwner,
+  createAndApproveNewRestaurant,
   decideOwnerApplication,
   loadMyTeamOwnerAccess,
   loadPendingOwnerApplications,
+  NEW_RESTAURANT_FOOD_TYPES,
+  newRestaurantProblem,
   openAsOwner,
   ownerDocumentUrl,
   reviewProblem,
-  teamOwnerErrorKey,
 } from '@/logic/team-owner-tools';
 
 // Team only (#118, SQL 043):
@@ -137,6 +141,15 @@ export default function TeamOwnerToolsScreen() {
   );
 }
 
+const FOOD_TYPE_LABEL: Record<(typeof NEW_RESTAURANT_FOOD_TYPES)[number], TranslationKey> = {
+  korean: 'koreanFood',
+  chicken: 'chicken',
+  noodles: 'noodles',
+  cafe: 'cafe',
+  halal: 'halal',
+  other: 'other',
+};
+
 // ---------- one application ----------
 
 function ApplicationReview({
@@ -150,6 +163,10 @@ function ApplicationReview({
   const [message, setMessage] = useState('');
   const [picked, setPicked] = useState<Restaurant | null>(null);
   const [busy, setBusy] = useState(false);
+  // 051: "not in our list" -> create it on the map
+  const [lat, setLat] = useState('');
+  const [lng, setLng] = useState('');
+  const [foodType, setFoodType] = useState<string | null>(null);
   const business = application.business;
   const isNew = application.applicationType === 'new';
 
@@ -183,6 +200,30 @@ function ApplicationReview({
     showAlert(t(approve ? 'teamOwnerApprove' : 'teamOwnerReject'), t(approve ? 'teamOwnerApproveConfirm' : 'teamOwnerRejectConfirm'), [
       { text: t('cancel'), style: 'cancel' },
       { text: t(approve ? 'teamOwnerApprove' : 'teamOwnerReject'), style: approve ? 'default' : 'destructive', onPress: () => void run() },
+    ]);
+  };
+
+  const createOnMap = () => {
+    const problem = newRestaurantProblem(lat, lng, foodType, message);
+    if (problem) {
+      showAlert(t('teamOwnerTitle'), t(teamOwnerErrorKey(problem)));
+      return;
+    }
+    const run = async () => {
+      setBusy(true);
+      try {
+        await createAndApproveNewRestaurant(application, lat, lng, foodType, message);
+        showAlert(t('teamOwnerTitle'), t('teamOwnerCreated'));
+        await onDone();
+      } catch (error) {
+        showAlert(t('teamOwnerTitle'), t(teamOwnerErrorKey(error)));
+      } finally {
+        setBusy(false);
+      }
+    };
+    showAlert(t('teamOwnerCreateAndApprove'), t('teamOwnerCreateConfirm'), [
+      { text: t('cancel'), style: 'cancel' },
+      { text: t('teamOwnerCreateAndApprove'), onPress: () => void run() },
     ]);
   };
 
@@ -245,6 +286,50 @@ function ApplicationReview({
           <Text style={styles.section}>{t('teamOwnerLinkListing')}</Text>
           <Text style={styles.intro}>{t('teamOwnerLinkListingIntro')}</Text>
           <RestaurantPicker picked={picked} onPick={setPicked} />
+
+          <Text style={styles.section}>{t('teamOwnerCreateOnMap')}</Text>
+          <Text style={styles.intro}>{t('teamOwnerCreateOnMapIntro')}</Text>
+          <View style={styles.coordRow}>
+            <TextInput
+              style={[styles.input, styles.flex]}
+              value={lat}
+              onChangeText={setLat}
+              placeholder={t('teamOwnerLatitude')}
+              placeholderTextColor="#A79E98"
+              keyboardType="numbers-and-punctuation"
+              autoCorrect={false}
+            />
+            <TextInput
+              style={[styles.input, styles.flex]}
+              value={lng}
+              onChangeText={setLng}
+              placeholder={t('teamOwnerLongitude')}
+              placeholderTextColor="#A79E98"
+              keyboardType="numbers-and-punctuation"
+              autoCorrect={false}
+            />
+          </View>
+          <Text style={styles.intro}>{t('teamOwnerFoodType')}</Text>
+          <View style={styles.chips}>
+            {NEW_RESTAURANT_FOOD_TYPES.map((type) => (
+              <Pressable
+                key={type}
+                onPress={() => setFoodType(type)}
+                accessibilityRole="button"
+                accessibilityState={{ selected: foodType === type }}
+                style={[styles.chip, foodType === type && styles.chipOn]}>
+                <Text style={[styles.chipText, foodType === type && styles.chipTextOn]}>{t(FOOD_TYPE_LABEL[type])}</Text>
+              </Pressable>
+            ))}
+          </View>
+          <Pressable
+            onPress={createOnMap}
+            disabled={busy}
+            accessibilityRole="button"
+            style={({ pressed }) => [styles.button, styles.createButton, (pressed || busy) && styles.pressed]}>
+            <Ionicons name="add-circle-outline" size={18} color="#fff" />
+            <Text style={styles.approveText}>{t('teamOwnerCreateAndApprove')}</Text>
+          </Pressable>
         </>
       )}
 
@@ -502,6 +587,14 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
   },
   approveButton: { backgroundColor: ACCENT },
+  // 051 create it on the map
+  createButton: { backgroundColor: '#23845D', flexDirection: 'row', gap: 6, flex: 0, marginTop: 4 },
+  coordRow: { flexDirection: 'row', gap: 8 },
+  chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+  chip: { paddingHorizontal: 12, paddingVertical: 7, borderRadius: 999, borderWidth: 1, borderColor: '#E3DAD3', backgroundColor: '#fff' },
+  chipOn: { backgroundColor: BROWN, borderColor: BROWN },
+  chipText: { color: '#4A4440', fontSize: 13, fontWeight: '600' },
+  chipTextOn: { color: '#fff' },
   rejectButton: { backgroundColor: '#fff', borderWidth: 1, borderColor: '#E3D9D2' },
   approveText: { color: '#fff', fontSize: 15, fontWeight: '800' },
   rejectText: { color: '#1E1E1E', fontSize: 15, fontWeight: '800' },

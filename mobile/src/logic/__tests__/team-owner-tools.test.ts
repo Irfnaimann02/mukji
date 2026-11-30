@@ -4,7 +4,10 @@ import { TeamOwnerError, type PendingOwnerApplication } from '@/data/team-owner-
 import {
   applicationTitle,
   approvalTarget,
+  createAndApproveNewRestaurant,
   decideOwnerApplication,
+  newRestaurantProblem,
+  parseMapPosition,
   reviewProblem,
   teamOwnerErrorKey,
 } from '@/logic/team-owner-tools';
@@ -12,9 +15,14 @@ import {
 // The database calls are mocked; SQL 043 has its own test (supabase/tests/043_*.sql).
 jest.mock('@/data/supabase', () => ({ supabase: null }));
 const mockReview = jest.fn<(...args: unknown[]) => Promise<void>>();
+const mockCreate = jest.fn<(...args: unknown[]) => Promise<string>>();
 jest.mock('@/data/team-owner-repository', () => {
   const actual = jest.requireActual<typeof import('@/data/team-owner-repository')>('@/data/team-owner-repository');
-  return { ...actual, reviewOwnerApplication: (...args: unknown[]) => mockReview(...args) };
+  return {
+    ...actual,
+    reviewOwnerApplication: (...args: unknown[]) => mockReview(...args),
+    approveNewRestaurant: (...args: unknown[]) => mockCreate(...args),
+  };
 });
 
 const application = (overrides: Partial<PendingOwnerApplication> = {}): PendingOwnerApplication => ({
@@ -106,5 +114,70 @@ describe('#118 reviewing owner applications', () => {
     expect(teamOwnerErrorKey(new TeamOwnerError('application_not_pending'))).toBe('teamOwnerErrorNotPending');
     expect(teamOwnerErrorKey('reason_required')).toBe('teamOwnerErrorReason');
     expect(teamOwnerErrorKey(new Error('offline'))).toBe('teamOwnerErrorUnknown');
+  });
+});
+
+// ---------- 051: a brand-new restaurant, created on the map ----------
+
+describe('map position for a new restaurant', () => {
+  test('accepts latitude and longitude, also with a comma as decimal mark', () => {
+    expect(parseMapPosition('37.2967', '126.8360')).toEqual({ lat: 37.2967, lng: 126.836 });
+    expect(parseMapPosition('37,2967', '126,836')).toEqual({ lat: 37.2967, lng: 126.836 });
+  });
+
+  test('a pair pasted from a map into the first box is split', () => {
+    expect(parseMapPosition('37.2967, 126.836', '')).toEqual({ lat: 37.2967, lng: 126.836 });
+  });
+
+  test('swapped, empty or outside South Korea is refused', () => {
+    expect(parseMapPosition('126.836', '37.2967')).toBeNull();
+    expect(parseMapPosition('', '126.836')).toBeNull();
+    expect(parseMapPosition('51.5', '-0.12')).toBeNull();
+    expect(parseMapPosition('abc', '126.8')).toBeNull();
+  });
+
+  test('a food type must be chosen', () => {
+    expect(newRestaurantProblem('37.29', '126.83', null, '')).toBe('food_type_invalid');
+    expect(newRestaurantProblem('37.29', '126.83', 'pizza', '')).toBe('food_type_invalid');
+    expect(newRestaurantProblem('37.29', '126.83', 'korean', '')).toBeNull();
+  });
+});
+
+describe('create on the map and approve', () => {
+  beforeEach(() => {
+    mockCreate.mockReset();
+  });
+
+  test('sends the checked position and food type for a new application', async () => {
+    mockCreate.mockResolvedValue('owner-abc');
+    const id = await createAndApproveNewRestaurant(
+      application({ applicationType: 'new' }),
+      '37.2967, 126.836',
+      '',
+      'korean',
+      ' Welcome ',
+    );
+    expect(id).toBe('owner-abc');
+    expect(mockCreate).toHaveBeenCalledWith({
+      applicationId: 'app-1',
+      lat: 37.2967,
+      lng: 126.836,
+      foodType: 'korean',
+      message: ' Welcome ',
+    });
+  });
+
+  test('nothing is sent when the position is wrong or it is a claim', async () => {
+    await expect(createAndApproveNewRestaurant(application({ applicationType: 'new' }), '126.8', '37.2', 'korean', '')).rejects.toThrow(
+      TeamOwnerError,
+    );
+    await expect(createAndApproveNewRestaurant(application(), '37.29', '126.83', 'korean', '')).rejects.toThrow(TeamOwnerError);
+    expect(mockCreate).not.toHaveBeenCalled();
+  });
+
+  test('the database errors of 051 get their own message', () => {
+    expect(teamOwnerErrorKey(new TeamOwnerError('restaurant_exists'))).toBe('teamOwnerErrorRestaurantExists');
+    expect(teamOwnerErrorKey(new TeamOwnerError('location_invalid'))).toBe('teamOwnerErrorLocation');
+    expect(teamOwnerErrorKey(new TeamOwnerError('food_type_invalid'))).toBe('teamOwnerErrorFoodType');
   });
 });
