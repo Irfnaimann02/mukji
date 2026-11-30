@@ -5,6 +5,7 @@ import {
   dishStatus,
   fadeReason,
   fadedForAllergies,
+  fitsYou,
   isTypicalMenu,
   restaurantFits,
   splitMenu,
@@ -232,5 +233,24 @@ describe('typical menu dishes', () => {
   test('typical-only menu where every dish has the allergen: the allergy reason wins', () => {
     const typicalEgg = restaurant([{ ...dish('계란말이', ['egg']), typical: true }]);
     expect(fadeReason(typicalEgg, profile([], ['egg']))).toBe('allergy');
+  });
+});
+
+  describe('fits you', () => {
+  const menu = restaurant([
+    dish('제육덮밥', ['pork', 'soy']),
+    dish('닭갈비', ['chicken', 'soy']),
+    dish('비빔밥', ['egg']),
+    dish('공기밥', []),
+  ]);
+
+  test('the same restaurant gives a different count for each person', () => {
+    expect(fitsYou(menu, profile(['halal']))).toEqual({ safe: 2, askFirst: 1 });
+    expect(fitsYou(menu, profile(['vegan']))).toEqual({ safe: 1, askFirst: 0 });
+    expect(fitsYou(menu, profile([], ['soy']))).toEqual({ safe: 2, askFirst: 0 });
+  });
+
+  test('no menu means we cannot say', () => {
+    expect(fitsYou(restaurant([]), profile(['halal']))).toBeNull();
   });
 });

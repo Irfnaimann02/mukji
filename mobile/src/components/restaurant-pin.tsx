@@ -98,9 +98,9 @@ export function RestaurantPin({ pin, selected, size = 'large' }: Props) {
           )}
         </View>
 
-        {size === 'large' && (
+        {size === 'large' && pin.safeCount !== null && pin.safeCount > 0 && (
           <View style={styles.badge}>
-            <Text style={styles.badgeText}>{pin.badgeCount}</Text>
+            <Text style={styles.badgeText}>{pin.safeCount}</Text>
           </View>
         )}
       </View>
@@ -137,7 +137,7 @@ const styles = StyleSheet.create({
     height: 18,
     borderRadius: 9,
     paddingHorizontal: 4,
-    backgroundColor: '#d84315',
+    backgroundColor: '#2e7d32',
     alignItems: 'center',
     justifyContent: 'center',
   },

@@ -1,6 +1,6 @@
 import type { FoodProfile, FoodType, Ingredient, Restaurant } from '@/data/types';
 import type { Point } from '@/logic/nearby-service';
-import { BLOCKED_BY_DIET, fadeReason, isTypicalMenu, type FadeReason } from '@/logic/profile-filter';
+import { BLOCKED_BY_DIET, fadeReason, fitsYou, isTypicalMenu, type FadeReason } from '@/logic/profile-filter';
 import { listRestaurantsNear } from '@/logic/restaurant-service';
 
 export type MapPin = {
@@ -12,6 +12,7 @@ export type MapPin = {
   foodType: FoodType;
   badges: string[];
   badgeCount: number;
+  safeCount: number | null; // "Fits you": dishes Safe for THIS user. null = no real menu yet
   faded: boolean; // #14 + #4: nothing here fits the user (see fadedFor)
   fadedFor: FadeReason | null; // 'allergy' = every dish has an allergen, 'diet' = no dish is Safe, 'typical' = only a typical menu
   fromKakao: boolean; // #47: found with Kakao, no menu yet
@@ -42,6 +43,7 @@ export async function getMapPins(profile: FoodProfile, centre: Point): Promise<M
   return restaurants.map((r) => {
     const badges = badgesFor(r);
     const fadedFor = fadeReason(r, profile);
+    const fits = fitsYou(r, profile);
     return {
       id: r.id,
       name: r.nameEn,
@@ -51,6 +53,7 @@ export async function getMapPins(profile: FoodProfile, centre: Point): Promise<M
       foodType: r.foodType,
       badges,
       badgeCount: badges.length,
+      safeCount: fits ? fits.safe : null,
       faded: fadedFor !== null,
       fadedFor,
       fromKakao: r.source === 'kakao',

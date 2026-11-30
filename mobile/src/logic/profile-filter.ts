@@ -41,6 +41,22 @@ export function restaurantFits(restaurant: Restaurant, profile: FoodProfile): bo
   return restaurant.dishes.some((d) => d.isAvailable !== false && dishStatus(d, restaurant, profile) === 'safe');
 }
 
+// "Fits you": how many dishes here are Safe / Ask first for THIS person.
+// Works for any diet or allergy, not only halal.
+// null = no real menu yet (none, or only a typical one), so we can't say.
+export type FitsYou = { safe: number; askFirst: number };
+
+export function fitsYou(restaurant: Restaurant, profile: FoodProfile): FitsYou | null {
+  if (restaurant.dishes.length === 0 || isTypicalMenu(restaurant)) return null;
+  const statuses = restaurant.dishes
+    .filter((d) => d.isAvailable !== false)
+    .map((d) => dishStatus(d, restaurant, profile));
+  return {
+    safe: statuses.filter((s) => s === 'safe').length,
+    askFirst: statuses.filter((s) => s === 'ask_first').length,
+  };
+}
+
 // ---------- #14 Allergy filter ----------
 
 // The user's allergens that are tagged on this dish, in `contains` or `mayContain`.
