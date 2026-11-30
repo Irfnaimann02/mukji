@@ -258,7 +258,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
   },
   cardCancelled: { borderColor: '#F2D9D2' },
-  preorder: { gap: 6, marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#EEF2F6' },
+  preorder: { gap: 6, marginTop: 4, paddingTop: 8, borderTopWidth: 1, borderTopColor: '#F3EEEA' },
   cardTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', gap: 8 },
   time: { flex: 1, color: OwnerPortalColors.ink, fontSize: 16, fontWeight: '700' },
   line: { color: OwnerPortalColors.ink, fontSize: 14, fontWeight: '600' },

@@ -11,9 +11,16 @@ import {
   View,
 } from 'react-native';
 
-import { isValidEmail, sendEmailCode, verifyEmailCode } from '@/data/auth';
+import {
+  accountHasPassword,
+  isValidEmail,
+  sendEmailCode,
+  signInWithEmailPassword,
+  verifyEmailCode,
+} from '@/data/auth';
 import { setAppMode } from '@/data/app-mode';
 import { useTranslation } from '@/hooks/use-translation';
+import { SetPasswordPrompt } from '@/components/set-password-prompt';
 import { showAlert } from '@/components/show-alert';
 import { userMessage } from '@/logic/user-error';
 
@@ -24,6 +31,36 @@ export default function UserLoginScreen() {
   const [code, setCode] = useState('');
   const [codeSent, setCodeSent] = useState(false);
   const [busy, setBusy] = useState(false);
+  // Item 9: log in with a password instead of a code, and offer to set one after a code login.
+  const [usePassword, setUsePassword] = useState(false);
+  const [password, setPassword] = useState('');
+  const [offerPassword, setOfferPassword] = useState(false);
+
+  async function finish() {
+    await setAppMode('user');
+    router.replace('/(tabs)/home');
+  }
+
+  async function logInWithPassword() {
+    if (!isValidEmail(email)) {
+      showAlert(t('checkYourEmail'), t('validEmailAddress'));
+      return;
+    }
+    if (!password) {
+      showAlert(t('couldNotSignIn'), t('errorWrongPassword'));
+      return;
+    }
+    setBusy(true);
+    try {
+      await signInWithEmailPassword(email, password);
+      setPassword('');
+      await finish();
+    } catch (error) {
+      showAlert(t('couldNotSignIn'), userMessage(error, t('pleaseTryAgain'), t));
+    } finally {
+      setBusy(false);
+    }
+  }
 
   async function sendCode() {
     if (!isValidEmail(email)) {
@@ -48,9 +85,9 @@ export default function UserLoginScreen() {
     }
     setBusy(true);
     try {
-      await verifyEmailCode(email, code);
-      await setAppMode('user');
-      router.replace('/(tabs)/home');
+      const user = await verifyEmailCode(email, code);
+      if (accountHasPassword(user)) await finish();
+      else setOfferPassword(true);
     } catch (error) {
       showAlert(t('couldNotSignIn'), userMessage(error, t('pleaseTryAgain'), t));
     } finally {
@@ -65,11 +102,25 @@ export default function UserLoginScreen() {
         <View style={styles.icon}><Ionicons name="person-outline" size={30} color="#F15A3B" /></View>
         <Text style={styles.title}>{t('userSignUpLoginTitle')}</Text>
         <Text style={styles.description}>{t('userSignUpLoginDescription')}</Text>
-        {!codeSent ? (
+        {offerPassword ? (
+          <SetPasswordPrompt email={email} onDone={() => void finish()} />
+        ) : !codeSent ? (
           <>
-            <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" editable={!busy} />
-            <Pressable style={styles.button} onPress={() => void sendCode()} disabled={busy}>
-              {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('sendVerificationCode')}</Text>}
+            <TextInput style={styles.input} value={email} onChangeText={setEmail} placeholder="you@example.com" autoCapitalize="none" autoCorrect={false} keyboardType="email-address" textContentType="emailAddress" autoComplete="email" editable={!busy} />
+            {usePassword ? (
+              <>
+                <TextInput style={styles.input} value={password} onChangeText={setPassword} placeholder={t('passwordPlaceholder')} secureTextEntry autoCapitalize="none" autoCorrect={false} textContentType="password" autoComplete="current-password" editable={!busy} onSubmitEditing={() => void logInWithPassword()} />
+                <Pressable style={styles.button} onPress={() => void logInWithPassword()} disabled={busy}>
+                  {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('logInButton')}</Text>}
+                </Pressable>
+              </>
+            ) : (
+              <Pressable style={styles.button} onPress={() => void sendCode()} disabled={busy}>
+                {busy ? <ActivityIndicator color="#fff" /> : <Text style={styles.buttonText}>{t('sendVerificationCode')}</Text>}
+              </Pressable>
+            )}
+            <Pressable onPress={() => setUsePassword((v) => !v)} disabled={busy} style={styles.textButton}>
+              <Text style={styles.link}>{usePassword ? t('useCodeInstead') : t('usePasswordInstead')}</Text>
             </Pressable>
           </>
         ) : (
@@ -82,7 +133,7 @@ export default function UserLoginScreen() {
             <Pressable onPress={() => setCodeSent(false)} disabled={busy} style={styles.textButton}><Text style={styles.link}>{t('useDifferentEmail')}</Text></Pressable>
           </>
         )}
-        <Pressable onPress={() => router.replace('/')} style={styles.textButton}><Text style={styles.link}>{t('backToAccountTypeSelection')}</Text></Pressable>
+        {!offerPassword && <Pressable onPress={() => router.replace('/')} style={styles.textButton}><Text style={styles.link}>{t('backToAccountTypeSelection')}</Text></Pressable>}
       </ScrollView>
     </View>
   );

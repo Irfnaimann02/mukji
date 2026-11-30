@@ -5,7 +5,8 @@ import {
 } from '@/data/search-history-store';
 import type { Diet, FoodProfile, Restaurant } from '@/data/types';
 import { restaurantFits } from '@/logic/profile-filter';
-import { findRestaurantsMatching } from '@/logic/restaurant-service';
+import { findRestaurantsMatchingAny } from '@/logic/restaurant-service';
+import { databaseTerms, matchScore, searchTermGroups } from '@/logic/search-terms';
 
 // Picked by the team for around ERICA until we have real search counts.
 const POPULAR_FOR_EVERYONE = ['Kimbap', 'Chicken', 'Ramyeon', 'Cafe'];
@@ -30,33 +31,36 @@ export function popularSearches(profile: FoodProfile): string[] {
   return [...new Set([...forDiets, ...POPULAR_FOR_EVERYONE])].slice(0, MAX_POPULAR);
 }
 
-function matches(restaurant: Restaurant, query: string): boolean {
-  const text = [
+function searchableText(restaurant: Restaurant): string {
+  return [
     restaurant.nameKo,
     restaurant.nameEn,
     restaurant.foodType,
     ...restaurant.dishes.flatMap((dish) => [dish.nameKo, dish.nameEn]),
-  ]
-    .join(' ')
-    .toLowerCase();
-  return text.includes(query);
+  ].join(' ');
 }
 
-// Matches restaurant names, dish names and food type, in Korean or English.
-// Places that fit the profile come first; the rest are still shown, marked.
+// Matches restaurant names, dish names and food type, in Korean or English. English words
+// also find Korean names ("pizza" -> 피자), near-miss spellings are fixed ("chiken"), and
+// each word of a longer query counts on its own ("halal kebab"). Places matching more of
+// the words come first, then places that fit the profile; the rest are still shown, marked.
 export async function searchRestaurants(
   query: string,
   profile: FoodProfile,
 ): Promise<SearchResult[]> {
-  const q = query.trim().toLowerCase();
-  if (!q) return [];
+  const groups = searchTermGroups(query);
+  if (groups.length === 0) return [];
 
-  // The database finds candidates; matches() keeps the exact same rule as before.
-  const found = await findRestaurantsMatching(q);
+  const found = await findRestaurantsMatchingAny(databaseTerms(groups));
   return found
-    .filter((restaurant) => matches(restaurant, q))
-    .map((restaurant) => ({ restaurant, fits: restaurantFits(restaurant, profile) }))
-    .sort((a, b) => Number(b.fits) - Number(a.fits));
+    .map((restaurant) => ({
+      restaurant,
+      fits: restaurantFits(restaurant, profile),
+      score: matchScore(searchableText(restaurant), groups),
+    }))
+    .filter((r) => r.score > 0)
+    .sort((a, b) => b.score - a.score || Number(b.fits) - Number(a.fits))
+    .map(({ restaurant, fits }) => ({ restaurant, fits }));
 }
 
 export const recentSearches = loadRecentSearches;

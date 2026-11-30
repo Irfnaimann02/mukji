@@ -5,7 +5,7 @@ export const OwnerPortalColors = {
   orangeSoft: '#FFF0E7',
   orangeTint: '#FFF6F0',
   ink: '#171717',
-  inkSoft: '#4B4B4B',
+  inkSoft: '#4A4440',
   muted: '#858585',
   canvas: '#F7F7F6',
   border: '#E9E5E1',

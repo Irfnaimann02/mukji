@@ -20,6 +20,7 @@ export function knownErrorKey(error: unknown): TranslationKey | null {
   if (code === 'otp_expired' || message.includes('token has expired or is invalid')) return 'errorCodeWrong';
   if (code.includes('rate_limit') || err?.status === 429 || message.includes('rate limit')) return 'errorTooManyTries';
   if (code === 'invalid_credentials' || message.includes('invalid login credentials')) return 'errorWrongPassword';
+  if (code === 'weak_password' || message.includes('password should be')) return 'passwordTooShort';
   if (message.includes('network request failed') || message.includes('failed to fetch')) return 'connectionError';
   return null;
 }
