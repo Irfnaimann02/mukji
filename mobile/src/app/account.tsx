@@ -4,6 +4,7 @@ import type { ComponentProps } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { ProfilePictureControl } from '@/components/profile-picture-control';
 import { useAccount } from '@/hooks/use-account';
 import { useTranslation } from '@/hooks/use-translation';
 
@@ -31,9 +32,7 @@ export default function AccountScreen() {
 
       <ScrollView contentContainerStyle={styles.content}>
         <View style={styles.identity}>
-          <View style={styles.avatar}>
-            <Text style={styles.avatarText}>{account.initial}</Text>
-          </View>
+          <ProfilePictureControl size={76} showLabel fallbackText={account.initial} />
           <Text style={styles.name} numberOfLines={1}>{account.displayName}</Text>
           <View style={styles.pills}>
             <View style={styles.modePill}>
@@ -115,15 +114,6 @@ const styles = StyleSheet.create({
   title: { color: '#1E1E1E', fontSize: 20, fontWeight: '700' },
   content: { padding: 16, paddingBottom: 32, gap: 18 },
   identity: { alignItems: 'center', gap: 8, paddingTop: 4 },
-  avatar: {
-    width: 76,
-    height: 76,
-    borderRadius: 24,
-    backgroundColor: '#FCEDE6',
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
-  avatarText: { color: '#D2502F', fontSize: 34, fontWeight: '700' },
   name: { color: '#1E1E1E', fontSize: 20, fontWeight: '700' },
   pills: { flexDirection: 'row', alignItems: 'center', gap: 6 },
   modePill: {
