@@ -3,6 +3,7 @@ import { Platform } from 'react-native';
 
 import { supabase } from '@/data/supabase';
 import type { Dish, Ingredient } from '@/data/types';
+import type { IngredientReviewRow } from '@/logic/owner-ingredient-review';
 import type { OwnerMenuCategory, OwnerMenuValidation } from '@/logic/owner-menu-management';
 
 const PHOTO_BUCKET = 'menu-item-photos';
@@ -65,6 +66,24 @@ export async function loadOwnerMenuItems(restaurantId: string): Promise<Dish[]> 
     .order('name_ko', { ascending: true });
   if (error) throw error;
   return (data ?? []).map(toDish);
+}
+
+// The team's checks of ingredient changes sent for this restaurant, newest first.
+// Owners may read their own restaurant's requests (SQL 041 policy), including the reason.
+export async function loadOwnerIngredientReviews(restaurantIds: string[]): Promise<IngredientReviewRow[]> {
+  if (restaurantIds.length === 0) return [];
+  const { data, error } = await client()
+    .from('owner_menu_ingredient_changes')
+    .select('dish_id,status,review_note,created_at')
+    .in('restaurant_id', restaurantIds)
+    .order('created_at', { ascending: false });
+  if (error) throw error;
+  return (data ?? []).map((row: any) => ({
+    dishId: String(row.dish_id),
+    status: row.status,
+    reviewNote: row.review_note ?? null,
+    createdAt: String(row.created_at),
+  }));
 }
 
 export async function updateOwnerMenuItem(input: {

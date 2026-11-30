@@ -17,6 +17,7 @@ import { OwnerReservations } from '@/components/owner-reservations';
 import { ProfilePictureControl } from '@/components/profile-picture-control';
 import { OwnerDashboard } from '@/components/owner-dashboard';
 import { OwnerMenuManagement } from '@/components/owner-menu-management';
+import { OwnerOnboardingSteps } from '@/components/owner-onboarding-steps';
 import { OwnerRestaurantManagement } from '@/components/owner-restaurant-management';
 import type { Restaurant } from '@/data/types';
 import { useAuth } from '@/hooks/use-auth';
@@ -293,15 +294,8 @@ export default function OwnerPortalScreen() {
           <Text style={styles.bodyText}>{owner('ownerYourAccountIsSignedInButItIsNotLinkedToARestaurantYetYo6b975e40')}</Text>
         </View>
         <OwnerDashboard restaurants={[]} />
-        <View style={styles.noticeCard}>
-          <Ionicons name="document-text-outline" size={23} color={OwnerPortalColors.orange} />
-          <View style={styles.flex}>
-            <Text style={styles.cardTitle}>{owner('ownerBusinessOnboarding')}</Text>
-            <Text style={styles.bodyText}>{owner('ownerRestaurantApplicationIntro')}</Text>
-          </View>
-        </View>
-        <PrimaryButton title={owner('ownerBusinessOnboarding')} onPress={() => router.push('/owner-business')} disabled={draftsLoading} />
-        <PrimaryButton title={owner('ownerRestaurantApplicationTitle')} onPress={() => router.push('/owner-restaurant-application')} disabled={draftsLoading} />
+        {/* numbered steps with their status instead of two unordered buttons */}
+        <OwnerOnboardingSteps />
         <Text style={styles.mutedText}>{owner('ownerForRestaurantOwnershipCertificationOrPublicDataCorrecti620066e6')}</Text>
         <Pressable
           style={styles.secondaryButton}
