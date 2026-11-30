@@ -295,6 +295,15 @@ Log every use of AI here: the tool, what we asked, what we used, and what we cha
 - Files changed: `README.md`, `PROMPTS.md`.
 
 
+## 2026-11-29 — #132 Map: reuse nearby restaurants, smoother panning (Adib)
+- Tool: Claude (Claude Code)
+- Prompt: find optimizations in Mukji.
+- Found: the map downloaded every nearby restaurant again (Supabase and Kakao, up to 600 with all their dishes) on every profile change, even a diet toggle or the language, although only the distance changes what is near; Home downloaded the same area again. Custom map pins kept `tracksViewChanges` on, so every pin was redrawn every frame.
+- Output used: `listRestaurantsNear` reuses an area's answer for 1 minute (same point to about 10 m and same distance), shares one request between screens asking at once, never reuses a failed request, keeps at most 10 areas; `clearRestaurantsNearCache()` to forget them. The map turns `tracksViewChanges` on for 0.7 s after the pins change (pins, size, selection, language), then off.
+- Changes by me: kept the filtering (badges, fading) unchanged, so a diet toggle now updates the pins without the network. Left out narrowing the `dishes(*)` columns, because other screens share that code.
+- Checked: 4 new tests (one request for the same area, a new one for a new area or distance, failures not reused, expiry after a minute); all 164 tests, `tsc` and lint pass.
+- Files changed: `mobile/src/logic/restaurant-service.ts`, `mobile/src/logic/__tests__/restaurants-near-cache.test.ts` (new), `mobile/src/app/(tabs)/map.tsx`, `PROMPTS.md`.
+
 ## 2026-11-29 — #130 map pins only when zoomed in close, no overlap (Adib)
 - Tool: Claude (Claude Code)
 - Prompt: the search map still shows pins too far out, and pins overlap even when the places are apart; only show pins when zoomed in close.
