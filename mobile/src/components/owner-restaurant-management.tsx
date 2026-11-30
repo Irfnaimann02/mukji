@@ -89,10 +89,8 @@ function Field({
 
 export function OwnerRestaurantManagement({
   restaurant,
-  previewMode = false,
 }: {
   restaurant: Restaurant | undefined;
-  previewMode?: boolean;
 }) {
   const { owner } = useTranslation();
   const [profile, setProfile] = useState<RestaurantManagementProfile | null>(null);
@@ -130,7 +128,7 @@ export function OwnerRestaurantManagement({
     }
     void load();
     return () => { active = false; };
-  }, [restaurant, previewMode, owner]);
+  }, [restaurant, owner]);
 
   const validationError = useMemo(
     () => profile ? validateRestaurantManagementProfile({ ...profile, facilities: splitFacilityText(facilityText) }) : null,
@@ -163,7 +161,7 @@ export function OwnerRestaurantManagement({
   }
 
   async function save() {
-    if (!profile || previewMode || saving) return;
+    if (!profile || saving) return;
     const candidate = { ...profile, facilities: splitFacilityText(facilityText) };
     const issue = validateRestaurantManagementProfile(candidate);
     if (issue) {
@@ -198,7 +196,7 @@ export function OwnerRestaurantManagement({
   }
 
   async function addPhotos() {
-    if (!restaurant || previewMode || uploading) return;
+    if (!restaurant || uploading) return;
     const remaining = RESTAURANT_PHOTO_MAX_COUNT - photos.length;
     if (remaining <= 0) {
       showAlert(owner('ownerRestaurantPhotoLimitTitle'), owner('ownerRestaurantPhotoLimitMessage'));
@@ -245,7 +243,7 @@ export function OwnerRestaurantManagement({
   }
 
   function removePhoto(photo: RestaurantPhoto) {
-    if (!restaurant || previewMode || removingPhotoId) return;
+    if (!restaurant || removingPhotoId) return;
     showAlert(owner('ownerRemoveRestaurantPhoto'), owner('ownerRemoveRestaurantPhotoConfirm'), [
       { text: owner('ownerCancel'), style: 'cancel' },
       {
@@ -273,11 +271,7 @@ export function OwnerRestaurantManagement({
 
   return (
     <View style={styles.root}>
-      {previewMode ? (
-        <View style={styles.notice}><Ionicons name="eye-outline" size={21} color={OwnerPortalColors.orange} /><Text style={styles.body}>{owner('ownerRestaurantManagementPreviewNote')}</Text></View>
-      ) : (
-        <View style={styles.notice}><Ionicons name="cloud-done-outline" size={21} color={OwnerPortalColors.orange} /><Text style={styles.body}>{owner('ownerRestaurantManagementSavedToMukjiNote')}</Text></View>
-      )}
+      <View style={styles.notice}><Ionicons name="cloud-done-outline" size={21} color={OwnerPortalColors.orange} /><Text style={styles.body}>{owner('ownerRestaurantManagementSavedToMukjiNote')}</Text></View>
 
       <View style={styles.card}>
         <Text style={styles.sectionTitle}>{owner('ownerRestaurantBasicInformation')}</Text>
@@ -345,11 +339,11 @@ export function OwnerRestaurantManagement({
           {photos.map((photo) => (
             <View key={photo.id} style={styles.photoItem}>
               <Image source={{ uri: photo.url }} style={styles.photo} accessibilityLabel={photo.altText} />
-              {!previewMode ? <Pressable onPress={() => removePhoto(photo)} disabled={removingPhotoId === photo.id} style={styles.removePhoto} accessibilityRole="button" accessibilityLabel={owner('ownerRemoveRestaurantPhoto')}><Ionicons name="close" size={17} color="#fff" /></Pressable> : null}
+              <Pressable onPress={() => removePhoto(photo)} disabled={removingPhotoId === photo.id} style={styles.removePhoto} accessibilityRole="button" accessibilityLabel={owner('ownerRemoveRestaurantPhoto')}><Ionicons name="close" size={17} color="#fff" /></Pressable>
             </View>
           ))}
         </View>
-        <Pressable onPress={() => void addPhotos()} disabled={previewMode || uploading || photos.length >= RESTAURANT_PHOTO_MAX_COUNT} style={[styles.secondaryButton, (previewMode || uploading || photos.length >= RESTAURANT_PHOTO_MAX_COUNT) && styles.disabledButton]} accessibilityRole="button">
+        <Pressable onPress={() => void addPhotos()} disabled={uploading || photos.length >= RESTAURANT_PHOTO_MAX_COUNT} style={[styles.secondaryButton, (uploading || photos.length >= RESTAURANT_PHOTO_MAX_COUNT) && styles.disabledButton]} accessibilityRole="button">
           {uploading ? <ActivityIndicator color={OwnerPortalColors.orange} /> : <Ionicons name="images-outline" size={18} color={OwnerPortalColors.orange} />}
           <Text style={styles.secondaryButtonText}>{uploading ? owner('ownerUploadingRestaurantPhotos') : owner('ownerAddRestaurantPhotos')}</Text>
         </Pressable>
@@ -359,7 +353,7 @@ export function OwnerRestaurantManagement({
         <Ionicons name="shield-checkmark-outline" size={20} color="#8a5a00" />
         <Text style={styles.body}>{owner('ownerRestaurantProtectedFieldsNote')}</Text>
       </View>
-      <Pressable onPress={() => void save()} disabled={previewMode || saving} style={[styles.primaryButton, (previewMode || saving) && styles.disabledButton]} accessibilityRole="button">
+      <Pressable onPress={() => void save()} disabled={saving} style={[styles.primaryButton, (saving) && styles.disabledButton]} accessibilityRole="button">
         {saving ? <ActivityIndicator color="#fff" /> : <Ionicons name="save-outline" size={18} color="#fff" />}
         <Text style={styles.primaryButtonText}>{saving ? owner('ownerSaving') : owner('ownerSaveRestaurantInformation')}</Text>
       </Pressable>

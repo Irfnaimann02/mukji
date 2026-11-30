@@ -17,7 +17,7 @@ export default function ProfileScreen() {
           <Text style={styles.title}>{t('myProfile')}</Text>
           <Text style={styles.subtitle}>{t('accountAndFoodPreferences')}</Text>
         </View>
-        {/* Business Mode, sign out and the owner preview are on the Account settings screen. */}
+        {/* Business Mode and sign out are on the Account settings screen. */}
         <AccountCard />
         {/* Team only (029): menu photos waiting for review. Hidden for everyone else. */}
         <TeamMenuLink />
