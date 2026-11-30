@@ -250,7 +250,7 @@ export default function HomeScreen() {
                 {featuredLabel ? <Text style={styles.featuredDish} numberOfLines={1}>{t('featured')} {featuredLabel}</Text> : null}
                 <Text style={styles.restaurantMeta}>{Math.round(item.meters)} m · {t('walkTime', { minutes: walkMinutes(item.meters) })} · {'₩'.repeat(restaurant.priceLevel)}</Text>
                 {/* no food profile: "X safe for you" would be safe from nothing, so it is hidden */}
-                {profileSet ? (
+                {profileSet && !(fits !== null && fits.safe === 0) ? (
                   <View style={styles.badges}>
                     <Text style={[styles.badge, fits !== null && fits.safe > 0 && styles.badgeSafe]}>
                       {fits === null ? t('fitsYouUnknown') : t('fitsYouCount', { count: fits.safe })}
