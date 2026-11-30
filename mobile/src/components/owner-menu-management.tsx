@@ -28,6 +28,8 @@ import { userMessage } from '@/logic/user-error';
 import { OwnerPortalColors } from '@/constants/owner-portal-theme';
 
 type Props = { restaurant: Restaurant; previewMode: boolean };
+type PhotoSource = 'camera' | 'library';
+type MenuPhotoAsset = Pick<ImagePicker.ImagePickerAsset, 'uri' | 'mimeType' | 'fileName'>;
 const CATEGORIES: OwnerMenuCategory[] = ['main', 'side', 'drink', 'other'];
 const PICKER_OPTIONS: ImagePicker.ImagePickerOptions = {
   mediaTypes: 'images',
@@ -56,6 +58,7 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
   const { owner } = useTranslation();
   const [items, setItems] = useState<OwnerMenuItemDraft[]>([]);
   const [newItem, setNewItem] = useState<OwnerMenuItemDraft>(blankItem);
+  const [newItemPhoto, setNewItemPhoto] = useState<MenuPhotoAsset | null>(null);
   const [loading, setLoading] = useState(true);
   const [busy, setBusy] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState<string | null>(null);
@@ -163,32 +166,71 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
     } finally { setBusy(null); }
   };
 
-  const choosePhoto = async (item: OwnerMenuItemDraft) => {
-    if (!item.id || previewMode) return;
-    const permission = await ImagePicker.requestMediaLibraryPermissionsAsync();
+  const pickPhotoAsset = async (source: PhotoSource): Promise<MenuPhotoAsset | null> => {
+    const permission = source === 'camera'
+      ? await ImagePicker.requestCameraPermissionsAsync()
+      : await ImagePicker.requestMediaLibraryPermissionsAsync();
     if (!permission.granted) {
       showAlert(owner('ownerMenuPhotoPermissionTitle'), owner('ownerMenuPhotoPermissionBody'));
-      return;
+      return null;
     }
-    const result = await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
-    if (result.canceled || !result.assets[0]) return;
+
+    const result = source === 'camera'
+      ? await ImagePicker.launchCameraAsync(PICKER_OPTIONS)
+      : await ImagePicker.launchImageLibraryAsync(PICKER_OPTIONS);
+    if (result.canceled || !result.assets[0]) return null;
+
     const asset = result.assets[0];
-    setPhotoBusy(item.id);
+    return { uri: asset.uri, mimeType: asset.mimeType, fileName: asset.fileName };
+  };
+
+  const selectAndUploadItemPhoto = async (item: OwnerMenuItemDraft, source: PhotoSource) => {
+    if (!item.id || !item.editable || previewMode) return;
     try {
+      const asset = await pickPhotoAsset(source);
+      if (!asset) return;
+      setPhotoBusy(item.id);
       await uploadOwnerMenuItemPhoto({
         restaurantId: restaurant.id,
         dishId: item.id,
         uri: asset.uri,
-        mimeType: asset.mimeType,
+        mimeType: asset.mimeType ?? undefined,
         filename: asset.fileName,
       });
       await reload();
       showAlert(owner('ownerMenuPhotoSaved'), owner('ownerMenuPhotoSavedMessage'));
     } catch (cause) {
       showAlert(owner('ownerMenuPhotoFailed'), userMessage(cause, owner('ownerPleaseTryAgain')));
-    } finally { setPhotoBusy(null); }
+    } finally {
+      setPhotoBusy(null);
+    }
   };
 
+  const choosePhoto = (item: OwnerMenuItemDraft) => {
+    if (!item.id || !item.editable || previewMode || photoBusy === item.id) return;
+    showAlert(owner('ownerMenuPhotoSourceTitle'), owner('ownerMenuPhotoSourceMessage'), [
+      { text: owner('ownerCancel'), style: 'cancel' },
+      { text: owner('ownerMenuPhotoTake'), onPress: () => { void selectAndUploadItemPhoto(item, 'camera'); } },
+      { text: owner('ownerMenuPhotoChoose'), onPress: () => { void selectAndUploadItemPhoto(item, 'library'); } },
+    ]);
+  };
+  const selectNewItemPhoto = async (source: PhotoSource) => {
+    try {
+      const asset = await pickPhotoAsset(source);
+      if (asset) setNewItemPhoto(asset);
+    } catch (cause) {
+      showAlert(owner('ownerMenuPhotoFailed'), userMessage(cause, owner('ownerPleaseTryAgain')));
+    }
+  };
+
+  const chooseNewItemPhoto = () => {
+    if (previewMode) return;
+    showAlert(owner('ownerMenuPhotoSourceTitle'), owner('ownerMenuPhotoSourceMessage'), [
+      { text: owner('ownerCancel'), style: 'cancel' },
+      { text: owner('ownerMenuPhotoTake'), onPress: () => { void selectNewItemPhoto('camera'); } },
+      { text: owner('ownerMenuPhotoChoose'), onPress: () => { void selectNewItemPhoto('library'); } },
+    ]);
+  };
   const removePhoto = (item: OwnerMenuItemDraft) => {
     if (!item.id || previewMode) return;
     showAlert(owner('ownerMenuPhotoRemoveTitle'), owner('ownerMenuPhotoRemoveMessage'), [
@@ -215,8 +257,30 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
     }
     setBusy('add');
     try {
-      await createOwnerMenuItem({ restaurantId: restaurant.id, value: validation.value });
+      const dishId = await createOwnerMenuItem({ restaurantId: restaurant.id, value: validation.value });
+      const selectedPhoto = newItemPhoto;
       setNewItem(blankItem());
+      setNewItemPhoto(null);
+
+      if (selectedPhoto) {
+        try {
+          await uploadOwnerMenuItemPhoto({
+            restaurantId: restaurant.id,
+            dishId,
+            uri: selectedPhoto.uri,
+            mimeType: selectedPhoto.mimeType ?? undefined,
+            filename: selectedPhoto.fileName,
+          });
+        } catch {
+          await reload();
+          showAlert(
+            owner('ownerMenuAdded'),
+            `${owner('ownerMenuAddedAwaitingIngredientReview')}\n\n${owner('ownerMenuPhotoUploadAfterCreateFailed')}`,
+          );
+          return;
+        }
+      }
+
       await reload();
       showAlert(
         owner('ownerMenuAdded'),
@@ -269,16 +333,23 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
             </View>
           </View>
           {item.photoUrl ? (
-            <Image source={{ uri: item.photoUrl }} style={styles.menuPhoto} resizeMode="cover" />
+            <Pressable disabled={!item.editable || photoBusy === item.id || previewMode} onPress={() => choosePhoto(item)} accessibilityRole="button" accessibilityLabel={owner('ownerMenuPhotoChoose')}>
+              <Image source={{ uri: item.photoUrl }} style={styles.menuPhoto} resizeMode="cover" />
+            </Pressable>
           ) : (
-            <View style={styles.menuPhotoPlaceholder}>
+            <Pressable
+              style={styles.menuPhotoPlaceholder}
+              disabled={!item.editable || photoBusy === item.id || previewMode}
+              onPress={() => choosePhoto(item)}
+              accessibilityRole="button"
+              accessibilityLabel={owner('ownerInsertPicture')}>
               <Ionicons name="image-outline" size={25} color={OwnerPortalColors.muted} />
               <Text style={styles.muted}>{owner('ownerInsertPicture')}</Text>
-            </View>
+            </Pressable>
           )}
           {item.editable ? (
             <View style={styles.photoActions}>
-              <Pressable style={styles.photoButton} disabled={photoBusy === item.id || previewMode} onPress={() => void choosePhoto(item)}>
+              <Pressable style={styles.photoButton} disabled={photoBusy === item.id || previewMode} onPress={() => choosePhoto(item)}>
                 <Ionicons name="image-outline" size={17} color={OwnerPortalColors.orange} />
                 <Text style={styles.photoButtonText}>{photoBusy === item.id ? owner('ownerSaving') : owner('ownerMenuPhotoChoose')}</Text>
               </Pressable>
@@ -320,6 +391,23 @@ export function OwnerMenuManagement({ restaurant, previewMode }: Props) {
         <View style={styles.card}>
           <Text style={styles.title}>{owner('ownerAddMenuItem')}</Text>
           <Text style={styles.body}>{owner('ownerNewMenuIngredientExplanation')}</Text>
+          {newItemPhoto ? (
+            <Pressable onPress={chooseNewItemPhoto} accessibilityRole="button" accessibilityLabel={owner('ownerMenuPhotoChoose')}>
+              <Image source={{ uri: newItemPhoto.uri }} style={styles.menuPhoto} resizeMode="cover" />
+            </Pressable>
+          ) : (
+            <Pressable style={styles.menuPhotoPlaceholder} onPress={chooseNewItemPhoto} accessibilityRole="button" accessibilityLabel={owner('ownerInsertPicture')}>
+              <Ionicons name="image-outline" size={25} color={OwnerPortalColors.muted} />
+              <Text style={styles.muted}>{owner('ownerInsertPicture')}</Text>
+            </Pressable>
+          )}
+          <View style={styles.photoActions}>
+            <Pressable style={styles.photoButton} onPress={chooseNewItemPhoto}>
+              <Ionicons name="image-outline" size={17} color={OwnerPortalColors.orange} />
+              <Text style={styles.photoButtonText}>{owner('ownerMenuPhotoChoose')}</Text>
+            </Pressable>
+            {newItemPhoto ? <Pressable style={styles.photoRemove} onPress={() => setNewItemPhoto(null)}><Text style={styles.deleteText}>{owner('ownerMenuPhotoRemove')}</Text></Pressable> : null}
+          </View>
           <TextInput style={styles.input} value={newItem.nameKo} onChangeText={(v) => setNewItem((x) => ({ ...x, nameKo: v }))} placeholder={owner('ownerNameKorean')} />
           <TextInput style={styles.input} value={newItem.nameEn} onChangeText={(v) => setNewItem((x) => ({ ...x, nameEn: v }))} placeholder={owner('ownerNameEnglish')} />
           <TextInput style={styles.input} value={newItem.priceWon} onChangeText={(v) => setNewItem((x) => ({ ...x, priceWon: v.replace(/[^0-9,]/g, '') }))} keyboardType="numeric" placeholder={owner('ownerPriceKRW')} />

@@ -305,14 +305,6 @@ export default function OwnerPortalScreen() {
     return (
       <View style={styles.screenContent}>
         <OwnerDashboard restaurants={ownedRestaurants} selectedRestaurant={selectedRestaurant} previewMode={previewMode} />
-        <View style={styles.sectionBlock}>
-          <Text style={styles.sectionTitle}>{owner('ownerPortalQuickActions')}</Text>
-          <View style={styles.quickActions}>
-            <QuickAction icon="calendar-outline" label={owner('ownerReservations')} onPress={() => changeTab('reservations')} />
-            <QuickAction icon="restaurant-outline" label={owner('ownerMenu')} onPress={() => changeTab('menus')} />
-            <QuickAction icon="storefront-outline" label={owner('ownerRestaurant')} onPress={() => changeTab('restaurants')} />
-          </View>
-        </View>
       </View>
     );
   }
@@ -363,7 +355,7 @@ export default function OwnerPortalScreen() {
           <Text style={styles.pageTitle}>{owner('ownerPortalMenus')}</Text>
           <Text style={styles.mutedText}>{owner('ownerPortalMenuSubtitle')}</Text>
         </View>
-        <OwnerMenuManagement restaurant={selectedRestaurant} previewMode={previewMode} />
+        <OwnerMenuManagement key={selectedRestaurant.id} restaurant={selectedRestaurant} previewMode={previewMode} />
       </View>
     );
   }
@@ -401,6 +393,7 @@ export default function OwnerPortalScreen() {
           <Text style={styles.pageTitle}>{owner('ownerPortalMore')}</Text>
           <Text style={styles.mutedText}>{owner('ownerPortalMoreSubtitle')}</Text>
         </View>
+
         <View style={styles.accountCard}>
           <View style={styles.accountAvatar}><Ionicons name="person" size={23} color={OwnerPortalColors.orange} /></View>
           <View style={styles.flex}>
@@ -408,41 +401,67 @@ export default function OwnerPortalScreen() {
             <Text style={styles.mutedText}>{auth.email ?? '-'}</Text>
           </View>
         </View>
-        <View style={styles.menuCard}>
-          <Pressable
-            style={styles.moreAction}
-            onPress={() => setProfile({ ...profile, language: language === 'en' ? 'ko' : 'en' })}
-            accessibilityRole="button"
-            accessibilityLabel={language === 'en' ? 'Switch language to Korean' : '언어를 영어로 변경'}>
-            <Ionicons name="language-outline" size={21} color={OwnerPortalColors.orange} />
-            <View style={styles.flex}>
-              <Text style={styles.moreActionText}>{language === 'en' ? 'Language / 언어' : '언어 / Language'}</Text>
-              <Text style={styles.mutedText}>{language === 'en' ? 'English' : '한국어'}</Text>
-            </View>
-            <View style={styles.languagePill}><Text style={styles.languagePillText}>{language.toUpperCase()}</Text></View>
-          </Pressable>
-          <View style={styles.rowDivider} />
-          <MoreRow icon="help-circle-outline" label={owner('ownerHelpAndSupport')} />
-          <View style={styles.rowDivider} />
-          <MoreRow icon="document-text-outline" label={owner('ownerPortalTerms')} />
+
+        <View style={styles.moreSection}>
+          <Text style={styles.moreSectionTitle}>{owner('ownerMorePreferences')}</Text>
+          <View style={styles.menuCard}>
+            <Pressable
+              style={styles.moreAction}
+              onPress={() => setProfile({ ...profile, language: language === 'en' ? 'ko' : 'en' })}
+              accessibilityRole="button"
+              accessibilityLabel={language === 'en' ? 'Switch language to Korean' : '언어를 영어로 변경'}>
+              <Ionicons name="language-outline" size={21} color={OwnerPortalColors.orange} />
+              <View style={styles.languageTextGroup}>
+                <Text style={styles.languageLabel}>{language === 'en' ? 'Language / 언어' : '언어 / Language'}</Text>
+                <Text style={styles.languageValue}>{language === 'en' ? 'English' : '한국어'}</Text>
+              </View>
+              <View style={styles.languagePill}><Text style={styles.languagePillText}>{language.toUpperCase()}</Text></View>
+            </Pressable>
+          </View>
         </View>
-        <View style={styles.menuCard}>
-          <Pressable style={styles.moreAction} onPress={() => { void switchToUserMode().then(() => router.replace('/(tabs)/map')); }} accessibilityRole="button">
-            <Ionicons name="swap-horizontal-outline" size={21} color={OwnerPortalColors.orange} />
-            <Text style={styles.moreActionText}>{owner('ownerSwitchToUserMode')}</Text>
-            <Ionicons name="chevron-forward" size={18} color={OwnerPortalColors.muted} />
-          </Pressable>
-          <View style={styles.rowDivider} />
-          <Pressable style={styles.moreAction} onPress={confirmSignOut} accessibilityRole="button">
-            <Ionicons name="log-out-outline" size={21} color={OwnerPortalColors.danger} />
-            <Text style={[styles.moreActionText, { color: OwnerPortalColors.danger }]}>{owner('ownerSignOut')}</Text>
-            <Ionicons name="chevron-forward" size={18} color={OwnerPortalColors.muted} />
-          </Pressable>
+
+        <View style={styles.moreSection}>
+          <Text style={styles.moreSectionTitle}>{owner('ownerMoreSupport')}</Text>
+          <View style={styles.menuCard}>
+            <Pressable
+              style={styles.moreAction}
+              onPress={() => showAlert(owner('ownerHelpAndSupport'), owner('ownerMoreHelpUnavailableMessage'))}
+              accessibilityRole="button">
+              <Ionicons name="help-circle-outline" size={21} color={OwnerPortalColors.inkSoft} />
+              <Text style={styles.moreActionText}>{owner('ownerHelpAndSupport')}</Text>
+              <Ionicons name="chevron-forward" size={18} color={OwnerPortalColors.muted} />
+            </Pressable>
+            <View style={styles.rowDivider} />
+            <Pressable
+              style={styles.moreAction}
+              onPress={() => showAlert(owner('ownerPortalTerms'), owner('ownerMoreTermsUnavailableMessage'))}
+              accessibilityRole="button">
+              <Ionicons name="document-text-outline" size={21} color={OwnerPortalColors.inkSoft} />
+              <Text style={styles.moreActionText}>{owner('ownerPortalTerms')}</Text>
+              <Ionicons name="chevron-forward" size={18} color={OwnerPortalColors.muted} />
+            </Pressable>
+          </View>
         </View>
+
+        <View style={styles.moreSection}>
+          <Text style={styles.moreSectionTitle}>{owner('ownerMoreActions')}</Text>
+          <View style={styles.menuCard}>
+            <Pressable style={styles.moreAction} onPress={() => { void switchToUserMode().then(() => router.replace('/(tabs)/map')); }} accessibilityRole="button">
+              <Ionicons name="swap-horizontal-outline" size={21} color={OwnerPortalColors.orange} />
+              <Text style={styles.moreActionText}>{owner('ownerSwitchToUserMode')}</Text>
+              <Ionicons name="chevron-forward" size={18} color={OwnerPortalColors.muted} />
+            </Pressable>
+            <View style={styles.rowDivider} />
+            <Pressable style={styles.moreAction} onPress={confirmSignOut} accessibilityRole="button">
+              <Ionicons name="log-out-outline" size={21} color={OwnerPortalColors.danger} />
+              <Text style={[styles.moreActionText, { color: OwnerPortalColors.danger }]}>{owner('ownerSignOut')}</Text>
+              <Ionicons name="chevron-forward" size={18} color={OwnerPortalColors.muted} />
+            </Pressable>
+          </View>
+        </View>
+
         <View style={styles.brandFooter}>
-          <View style={styles.brandMark}><Ionicons name="restaurant" size={24} color={OwnerPortalColors.orange} /></View>
-          <Text style={styles.brandFooterTitle}>MUKJI</Text>
-          <Text style={styles.mutedText}>{owner('ownerPortalFooter')}</Text>
+          <Text style={styles.brandFooterCaption}>{owner('ownerPortalFooter')}</Text>
         </View>
       </View>
     );
@@ -565,25 +584,6 @@ export default function OwnerPortalScreen() {
   );
 }
 
-function QuickAction({ icon, label, onPress }: { icon: keyof typeof Ionicons.glyphMap; label: string; onPress: () => void }) {
-  return (
-    <Pressable style={styles.quickAction} onPress={onPress} accessibilityRole="button">
-      <View style={styles.quickActionIcon}><Ionicons name={icon} size={22} color={OwnerPortalColors.orange} /></View>
-      <Text style={styles.quickActionLabel}>{label}</Text>
-      <Ionicons name="chevron-forward" size={16} color={OwnerPortalColors.muted} />
-    </Pressable>
-  );
-}
-
-function MoreRow({ icon, label }: { icon: keyof typeof Ionicons.glyphMap; label: string }) {
-  return (
-    <View style={styles.moreAction}>
-      <Ionicons name={icon} size={20} color={OwnerPortalColors.inkSoft} />
-      <Text style={styles.moreActionText}>{label}</Text>
-    </View>
-  );
-}
-
 function PreviewNotice({ onExit, owner }: { onExit: () => void; owner: (key: OwnerPortalTranslationKey) => string }) {
   return (
     <View style={styles.previewNotice}>
@@ -629,12 +629,6 @@ const styles = StyleSheet.create({
   dropdownItemActive: { backgroundColor: OwnerPortalColors.orangeTint },
   screenHeading: { paddingHorizontal: OwnerPortalSpacing.md, paddingTop: 5, gap: 4 },
   pageTitle: { color: OwnerPortalColors.ink, fontSize: 23, fontWeight: '900', letterSpacing: -0.4 },
-  sectionBlock: { paddingHorizontal: OwnerPortalSpacing.md, gap: 11 },
-  sectionTitle: { color: OwnerPortalColors.ink, fontSize: 16, fontWeight: '800' },
-  quickActions: { gap: 9 },
-  quickAction: { backgroundColor: '#fff', borderRadius: OwnerPortalRadii.md, borderWidth: 1, borderColor: OwnerPortalColors.border, padding: 12, flexDirection: 'row', alignItems: 'center', gap: 11, minHeight: 62 },
-  quickActionIcon: { width: 38, height: 38, borderRadius: 11, backgroundColor: OwnerPortalColors.orangeTint, alignItems: 'center', justifyContent: 'center' },
-  quickActionLabel: { color: OwnerPortalColors.ink, fontSize: 13, fontWeight: '700', flex: 1 },
   restaurantSummaryCard: { marginHorizontal: OwnerPortalSpacing.md, backgroundColor: '#fff', borderRadius: OwnerPortalRadii.lg, borderWidth: 1, borderColor: OwnerPortalColors.border, padding: 13, flexDirection: 'row', alignItems: 'center', gap: 11 },
   restaurantSummaryIcon: { width: 46, height: 46, borderRadius: 13, backgroundColor: OwnerPortalColors.orangeTint, alignItems: 'center', justifyContent: 'center' },
   restaurantName: { color: OwnerPortalColors.ink, fontSize: 14, fontWeight: '800' },
@@ -643,12 +637,17 @@ const styles = StyleSheet.create({
   accountCard: { marginHorizontal: OwnerPortalSpacing.md, padding: 15, backgroundColor: '#fff', borderRadius: OwnerPortalRadii.lg, borderWidth: 1, borderColor: OwnerPortalColors.border, flexDirection: 'row', alignItems: 'center', gap: 12 },
   accountAvatar: { width: 44, height: 44, borderRadius: 22, backgroundColor: OwnerPortalColors.orangeTint, alignItems: 'center', justifyContent: 'center' },
   menuCard: { marginHorizontal: OwnerPortalSpacing.md, paddingHorizontal: 14, backgroundColor: '#fff', borderRadius: OwnerPortalRadii.lg, borderWidth: 1, borderColor: OwnerPortalColors.border },
-  moreAction: { minHeight: 54, flexDirection: 'row', alignItems: 'center', gap: 12 },
+  moreSection: { gap: 8 },
+  moreSectionTitle: { color: OwnerPortalColors.inkSoft, fontSize: 12, fontWeight: '800', letterSpacing: 0.35, paddingHorizontal: OwnerPortalSpacing.md },
+  moreAction: { minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 12 },
   moreActionText: { flex: 1, color: OwnerPortalColors.ink, fontSize: 13, fontWeight: '600' },
+  languageTextGroup: { flex: 1, gap: 2, alignItems: 'flex-start' },
+  languageLabel: { color: OwnerPortalColors.ink, fontSize: 13, fontWeight: '600', lineHeight: 17 },
+  languageValue: { color: OwnerPortalColors.muted, fontSize: 12, lineHeight: 15 },
   rowDivider: { height: 1, backgroundColor: OwnerPortalColors.divider },
-  brandFooter: { alignItems: 'center', paddingVertical: 23, gap: 5 },
   brandMark: { width: 48, height: 48, borderRadius: 15, backgroundColor: OwnerPortalColors.orangeTint, alignItems: 'center', justifyContent: 'center' },
-  brandFooterTitle: { color: OwnerPortalColors.ink, fontSize: 20, fontWeight: '900', letterSpacing: 1 },
+  brandFooter: { alignItems: 'center', paddingTop: 4, paddingBottom: OwnerPortalSpacing.md },
+  brandFooterCaption: { color: OwnerPortalColors.muted, fontSize: 10, textAlign: 'center' },
   bottomNavigation: { minHeight: 67, backgroundColor: '#fff', borderTopWidth: 1, borderTopColor: OwnerPortalColors.border, flexDirection: 'row', paddingHorizontal: 4, paddingTop: 7, paddingBottom: 3 },
   navItem: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 3, position: 'relative' },
   navLabel: { color: OwnerPortalColors.muted, fontSize: 9, fontWeight: '600' },
