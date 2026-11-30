@@ -52,7 +52,7 @@ const DIET_LABEL: Record<Diet, TranslationKey> = { halal: 'halal', vegan: 'vegan
 export default function HomeScreen() {
   const location = useCurrentLocation();
   const { profile } = useProfile();
-  const { t } = useTranslation();
+  const { t, language } = useTranslation();
   // The user's own diets and allergies, not a fixed list. Empty = invite them to set it.
   const myChips = [
     ...profile.diets.map((d) => ({ label: t(DIET_LABEL[d]), icon: 'restaurant-outline' as const })),
@@ -217,6 +217,11 @@ export default function HomeScreen() {
                 .filter((d) => d.isAvailable !== false && d.priceWon >= 3000 && d.contains.length > 0 && !d.contains.includes('alcohol') && dishStatus(d, restaurant, profile) === 'safe')
                 .sort((a, b) => b.priceWon - a.priceWon)[0]?.nameEn
             : restaurant.featuredDishNameEn;
+          // In Korean, show the dish's Korean name (the English one when it has none).
+          const featuredLabel =
+            language === 'ko'
+              ? restaurant.dishes.find((d) => d.nameEn === featured)?.nameKo || featured
+              : featured;
           // #69: a real dish photo (the featured one first), else the food-type emoji.
           const realDishes = restaurant.dishes.filter((d) => !d.typical && d.photoUrl);
           const photo =
@@ -242,7 +247,7 @@ export default function HomeScreen() {
                 {restaurant.nameKo.trim() !== restaurant.nameEn.trim() ? (
                   <Text style={styles.restaurantKo} numberOfLines={1}>{restaurant.nameKo}</Text>
                 ) : null}
-                {featured ? <Text style={styles.featuredDish} numberOfLines={1}>{t('featured')} {featured}</Text> : null}
+                {featuredLabel ? <Text style={styles.featuredDish} numberOfLines={1}>{t('featured')} {featuredLabel}</Text> : null}
                 <Text style={styles.restaurantMeta}>{Math.round(item.meters)} m · {t('walkTime', { minutes: walkMinutes(item.meters) })} · {'₩'.repeat(restaurant.priceLevel)}</Text>
                 {/* no food profile: "X safe for you" would be safe from nothing, so it is hidden */}
                 {profileSet ? (

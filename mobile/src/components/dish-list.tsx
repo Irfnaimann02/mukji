@@ -12,6 +12,7 @@ import type {
   Restaurant,
 } from '@/data/types';
 import { useTranslation } from '@/hooks/use-translation';
+import { ingredientList } from '@/logic/ingredient-labels';
 import { dishStatus, hasFoodProfile, isTypicalMenu, splitMenu } from '@/logic/profile-filter';
 
 const STATUS: Record<
@@ -173,9 +174,9 @@ function DishRow({
 
         <Text style={styles.sub}>{dish.nameEn}</Text>
         <Text style={styles.small}>
-          {t('contains')}: {dish.contains.join(', ') || t('nothingListed')}
+          {t('contains')}: {ingredientList(dish.contains, t) || t('nothingListed')}
           {dish.mayContain.length > 0
-            ? ` · ${t('mayContain')}: ${dish.mayContain.join(', ')}`
+            ? ` · ${t('mayContain')}: ${ingredientList(dish.mayContain, t)}`
             : ''}
         </Text>
         {dish.ingredientsVerified === false && (

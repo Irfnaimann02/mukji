@@ -2,6 +2,7 @@ import { StyleSheet, Text, View } from 'react-native';
 
 import type { CategoryHint } from '@/data/types';
 import { useTranslation } from '@/hooks/use-translation';
+import { ingredientList } from '@/logic/ingredient-labels';
 
 // #47 Layer 2: shown in the menu section when a restaurant has no dishes yet.
 // It tells the user what this type of place usually uses. It is always "Ask first", never Safe.
@@ -23,13 +24,13 @@ export function CategoryHintCard({ hint }: { hint: CategoryHint }) {
 
       {hint.contains.length > 0 && (
         <Text style={styles.small}>
-          {t('usuallyContains')}: {hint.contains.join(', ')}
+          {t('usuallyContains')}: {ingredientList(hint.contains, t)}
         </Text>
       )}
 
       {hint.mayContain.length > 0 && (
         <Text style={styles.small}>
-          {t('mayContain')}: {hint.mayContain.join(', ')}
+          {t('mayContain')}: {ingredientList(hint.mayContain, t)}
         </Text>
       )}
 
