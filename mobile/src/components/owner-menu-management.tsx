@@ -8,6 +8,7 @@ import {
   createOwnerMenuItem,
   deleteOwnerMenuItem,
   deleteOwnerMenuItemPhoto,
+  loadOwnerIngredientReviews,
   loadOwnerMenuItems,
   submitOwnerIngredientChange,
   updateOwnerMenuItem,
@@ -24,6 +25,7 @@ import {
   type OwnerMenuItemDraft,
   type OwnerMenuValidationError,
 } from '@/logic/owner-menu-management';
+import { ingredientReviewState, latestReviewByDish, type IngredientReviewRow } from '@/logic/owner-ingredient-review';
 import { userMessage } from '@/logic/user-error';
 import { OwnerPortalColors } from '@/constants/owner-portal-theme';
 
@@ -63,13 +65,19 @@ export function OwnerMenuManagement({ restaurant }: Props) {
   const [busy, setBusy] = useState<string | null>(null);
   const [photoBusy, setPhotoBusy] = useState<string | null>(null);
   const [error, setError] = useState('');
+  const [reviews, setReviews] = useState<IngredientReviewRow[]>([]);
+  const latestReviews = latestReviewByDish(reviews);
 
   const reload = useCallback(async () => {
     setLoading(true);
     setError('');
     try {
-      const rows = await loadOwnerMenuItems(restaurant.id);
+      const [rows, reviewRows] = await Promise.all([
+        loadOwnerMenuItems(restaurant.id),
+        loadOwnerIngredientReviews([restaurant.id]),
+      ]);
       setItems(ownerMenuItemsFromDishes(rows));
+      setReviews(reviewRows);
     } catch (cause) {
       setError(userMessage(cause, owner('ownerMenuLoadFailed')));
     } finally {
@@ -79,10 +87,11 @@ export function OwnerMenuManagement({ restaurant }: Props) {
 
   useEffect(() => {
     let active = true;
-    loadOwnerMenuItems(restaurant.id)
-      .then((rows) => {
+    Promise.all([loadOwnerMenuItems(restaurant.id), loadOwnerIngredientReviews([restaurant.id])])
+      .then(([rows, reviewRows]) => {
         if (!active) return;
         setItems(ownerMenuItemsFromDishes(rows));
+        setReviews(reviewRows);
         setError('');
       })
       .catch((cause: unknown) => {
@@ -308,17 +317,36 @@ export function OwnerMenuManagement({ restaurant }: Props) {
         </View>
       </View>
       {items.length === 0 ? <Text style={styles.muted}>{owner('ownerMenuEmpty')}</Text> : null}
-      {items.map((item, index) => (
+      {items.map((item, index) => {
+        // checked / waiting / not accepted (with the team's reason), see owner-ingredient-review.ts
+        const review = ingredientReviewState(item.ingredientsVerified, item.id ? latestReviews.get(item.id) : undefined);
+        return (
         <View key={item.id ?? `dish-${index}`} style={styles.card}>
           <View style={styles.rowBetween}>
             <Text style={styles.title}>{owner('ownerMenuItem')} {index + 1}</Text>
             <View style={styles.row}>
-              <Text style={[styles.status, item.ingredientsVerified ? styles.verified : styles.pending]}>
-                {item.ingredientsVerified ? owner('ownerIngredientsReviewed') : owner('ownerIngredientsPending')}
+              <Text
+                style={[
+                  styles.status,
+                  review.kind === 'checked' ? styles.verified : review.kind === 'waiting' ? styles.pending : styles.rejected,
+                ]}>
+                {review.kind === 'checked'
+                  ? `✓ ${owner('ownerIngredientsChecked')}`
+                  : review.kind === 'waiting'
+                    ? `⏳ ${owner('ownerIngredientsWaiting')}`
+                    : `✗ ${owner('ownerIngredientsNotAccepted')}`}
               </Text>
               {!item.editable ? <Text style={styles.muted}>{owner('ownerMenuSourceLocked')}</Text> : null}
             </View>
           </View>
+          {review.kind === 'notAccepted' ? (
+            <View style={styles.rejectedBox}>
+              {review.reason ? (
+                <Text style={styles.rejectedReason}>{owner('ownerIngredientsNotAcceptedReason', { reason: review.reason })}</Text>
+              ) : null}
+              <Text style={styles.body}>{owner('ownerIngredientsNotAcceptedHelp')}</Text>
+            </View>
+          ) : null}
           {item.photoUrl ? (
             <Pressable disabled={!item.editable || photoBusy === item.id} onPress={() => choosePhoto(item)} accessibilityRole="button" accessibilityLabel={owner('ownerMenuPhotoChoose')}>
               <Image source={{ uri: item.photoUrl }} style={styles.menuPhoto} resizeMode="cover" />
@@ -372,7 +400,8 @@ export function OwnerMenuManagement({ restaurant }: Props) {
             </>
           ) : <Text style={styles.muted}>{owner('ownerMenuSourceLockedExplanation')}</Text>}
         </View>
-      ))}
+        );
+      })}
 
       <View style={styles.card}>
         <Text style={styles.title}>{owner('ownerAddMenuItem')}</Text>
@@ -448,6 +477,9 @@ const styles = StyleSheet.create({
   status: { fontSize: 11, fontWeight: '700', paddingHorizontal: 8, paddingVertical: 4, borderRadius: 8, overflow: 'hidden' },
   verified: { color: '#276749', backgroundColor: '#e5f5ec' },
   pending: { color: '#8a5a00', backgroundColor: '#fff4df' },
+  rejected: { color: '#b3261e', backgroundColor: '#fdecea' },
+  rejectedBox: { backgroundColor: '#fdecea', borderRadius: 10, padding: 10, gap: 4 },
+  rejectedReason: { color: '#b3261e', fontSize: 13, fontWeight: '700' },
   availability: { flexDirection: 'row', alignItems: 'center', gap: 8, paddingVertical: 4 },
   categories: { flexDirection: 'row', flexWrap: 'wrap', gap: 7 },
   category: { borderWidth: 1, borderColor: OwnerPortalColors.border, borderRadius: 18, paddingHorizontal: 11, paddingVertical: 7 },

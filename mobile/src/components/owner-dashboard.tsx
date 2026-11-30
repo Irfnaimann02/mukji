@@ -9,7 +9,9 @@ import {
   type OwnerDashboardData,
 } from '@/data/owner-dashboard-repository';
 import { useTranslation } from '@/hooks/use-translation';
+import { loadOwnerIngredientReviews } from '@/data/owner-menu-management-repository';
 import { summarizeOwnerDashboard } from '@/logic/owner-dashboard';
+import { dishesNeedingAttention } from '@/logic/owner-ingredient-review';
 import { OwnerPortalColors } from '@/constants/owner-portal-theme';
 
 const ACCENT = OwnerPortalColors.orange;
@@ -40,6 +42,22 @@ export function OwnerDashboard({
   const restaurantIds = useMemo(() => restaurants.map((restaurant) => restaurant.id), [restaurants]);
   const restaurantIdsKey = restaurantIds.join(',');
   const summary = useMemo(() => summarizeOwnerDashboard(data.applications), [data.applications]);
+  // dishes whose ingredient change the Mukji team did not accept, so the owner should fix them
+  const [dishAttention, setDishAttention] = useState(0);
+
+  useEffect(() => {
+    let active = true;
+    loadOwnerIngredientReviews(restaurantIdsKey === '' ? [] : restaurantIdsKey.split(','))
+      .then((rows) => {
+        if (active) setDishAttention(dishesNeedingAttention(rows));
+      })
+      .catch(() => {
+        // not critical for Home: the Menus tab shows each dish's state anyway
+      });
+    return () => {
+      active = false;
+    };
+  }, [restaurantIdsKey]);
 
   useEffect(() => {
     let active = true;
@@ -177,6 +195,20 @@ export function OwnerDashboard({
               </View>
               <Text style={styles.actionCount}>{data.pendingReservationCount}</Text>
             </View>
+            {dishAttention > 0 ? (
+              <View style={styles.actionRow}>
+                <View style={styles.actionRowIcon}>
+                  <Ionicons name="restaurant-outline" size={18} color={ACCENT} />
+                </View>
+                <View style={styles.actionCopy}>
+                  <Text style={styles.actionName}>{owner('ownerMenu')}</Text>
+                  <Text style={styles.actionDescription}>
+                    {owner('ownerDashboardDishesNeedAttention', { count: dishAttention })}
+                  </Text>
+                </View>
+                <Text style={styles.actionCount}>{dishAttention}</Text>
+              </View>
+            ) : null}
             {attentionApplications.map((application) => (
               <View key={application.id} style={styles.actionRow}>
                 <View style={styles.actionRowIcon}>
@@ -194,7 +226,7 @@ export function OwnerDashboard({
                 </View>
               </View>
             ))}
-            {!loading && data.pendingReservationCount === 0 && attentionApplications.length === 0 ? (
+            {!loading && data.pendingReservationCount === 0 && attentionApplications.length === 0 && dishAttention === 0 ? (
               <Text style={styles.emptyActionText}>
                 {owner('ownerDashboardNoPendingActions')}
               </Text>
