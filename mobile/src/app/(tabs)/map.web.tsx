@@ -14,6 +14,7 @@ import { FlatList, Pressable, StyleSheet, Text, View } from 'react-native';
 // restaurants as a list. Phones still use index.tsx with the real map.
 // Same data as the map pins: the "Fits you" count, fading for the user's diet (#4) and allergies (#14), and
 // restaurants around the user's location, including places found with Kakao (#47).
+// Restaurant locations remain in the list below; the map itself has no app-generated pins.
 
 export default function MapScreenWeb() {
   const [pins, setPins] = useState<MapPin[] | null>(null);
@@ -71,11 +72,7 @@ export default function MapScreenWeb() {
         <>
           <View style={styles.map}>
             <WebMap
-              pins={shown}
               centre={location.point}
-              safeLabel={(count) => t('fitsYouCount', { count })}
-              openLabel={t('openRestaurant')}
-              onOpen={(id) => router.push({ pathname: '/restaurant/[id]', params: { id } })}
             />
           </View>
           <FlatList
@@ -99,8 +96,7 @@ export default function MapScreenWeb() {
 
               <View style={styles.body}>
                 <Text style={styles.name}>{pin.name}</Text>
-                {/* Same "Fits you" count as the phone map's pins and preview card (#137).
-                    No food profile: no count, since "safe" would mean nothing. */}
+                {/* No food profile: no count, since "safe" would mean nothing. */}
                 {pin.profileSet ? (
                   <View style={styles.badges}>
                     <Text style={[styles.badge, !(pin.safeCount && pin.safeCount > 0) && styles.badgeMuted]}>
