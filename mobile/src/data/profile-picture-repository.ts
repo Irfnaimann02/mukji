@@ -1,3 +1,5 @@
+import { File } from 'expo-file-system';
+
 import { supabase } from '@/data/supabase';
 
 const PROFILE_PHOTO_BUCKET = 'profile-photos';
@@ -31,9 +33,14 @@ export async function uploadProfilePicture(input: {
   }
 
   const { mimeType, extension } = photoDetails(input.mimeType, input.filename);
-  const response = await fetch(input.uri);
-  if (!response.ok) throw new Error('Could not read the selected image.');
-  const body = await response.arrayBuffer();
+  let body: ArrayBuffer;
+  try {
+    // ImagePicker returns a local file URI. React Native's global fetch does
+    // not reliably read file:// or content:// URIs; Expo FileSystem does.
+    body = await new File(input.uri).arrayBuffer();
+  } catch {
+    throw new Error('Could not read the selected image. Please choose the photo again.');
+  }
   if (body.byteLength > MAX_PHOTO_BYTES) throw new Error('Choose an image smaller than 5 MB.');
 
   const path = `${user.id}/${Date.now()}.${extension}`;
