@@ -93,7 +93,8 @@ describe('dish status', () => {
 describe('menu availability', () => {
   test('a temporarily unavailable dish does not make a restaurant fit the profile', () => {
     const unavailable = { ...dish('오늘 품절', []), isAvailable: false };
-    expect(restaurantFits(restaurant([unavailable]), profile([]))).toBe(false);
+    // With no restrictions, the map still shows the restaurant even if no dish is available.
+    expect(restaurantFits(restaurant([unavailable]), profile([]))).toBe(true);
     expect(fadeReason(restaurant([unavailable]), profile(['halal']))).toBe(null);
     expect(restaurantFits(restaurant([unavailable, dish('판매 중', [])]), profile([]))).toBe(true);
   });
@@ -125,8 +126,13 @@ describe('restaurants without a menu', () => {
     const kakaoPlace = restaurant([], { source: 'kakao', kakaoPlaceId: '123' });
 
     for (const p of [profile(['halal']), profile(['vegan']), profile([], ['peanut']), profile([])]) {
-      expect(restaurantFits(noMenu, p)).toBe(false);
-      expect(restaurantFits(kakaoPlace, p)).toBe(false);
+      if (p.diets.length === 0 && p.allergens.length === 0) {
+        expect(restaurantFits(noMenu, p)).toBe(true);
+        expect(restaurantFits(kakaoPlace, p)).toBe(true);
+      } else {
+        expect(restaurantFits(noMenu, p)).toBe(false);
+        expect(restaurantFits(kakaoPlace, p)).toBe(false);
+      }
     }
     // we can't tell, so it stays visible (the page says "ask staff"), not faded as if we checked
     expect(fadedForAllergies(noMenu, profile([], ['peanut']))).toBe(false);
@@ -212,10 +218,10 @@ describe('typical menu dishes', () => {
     expect(dishStatus(typical('삼겹살', ['pork']), restaurant([]), profile(['halal']))).toBe('avoid');
   });
 
-  test('with no diet and no allergy a typical dish has no ingredient conflict, but a typical-only restaurant still does not count as suitable', () => {
+  test('with no diet and no allergy, a typical-only restaurant remains visible', () => {
     const typicalDish = typical('공기밥', []);
     expect(dishStatus(typicalDish, restaurant([]), profile([]))).toBe('safe');
-    expect(restaurantFits(restaurant([typicalDish]), profile([]))).toBe(false);
+    expect(restaurantFits(restaurant([typicalDish]), profile([]))).toBe(true);
   });
 
   test('isTypicalMenu is true only when every dish is typical', () => {

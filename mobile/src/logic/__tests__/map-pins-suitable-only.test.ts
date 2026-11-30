@@ -1,6 +1,6 @@
 import { describe, expect, jest, test } from '@jest/globals';
-import { listRestaurantsNear } from '@/logic/restaurant-service';
 import type { FoodProfile, Restaurant } from '@/data/types';
+import { listRestaurantsNear } from '@/logic/restaurant-service';
 import { getMapPins } from '@/logic/map-pins';
 
 jest.mock('@/logic/restaurant-service', () => ({ listRestaurantsNear: jest.fn() }));
@@ -44,5 +44,20 @@ describe('map pins show only suitable restaurants', () => {
 
     const pins = await getMapPins(profile, { lat: 37.3, lng: 126.83 });
     expect(pins.map((pin) => pin.id)).toEqual(['fits']);
+  });
+});
+
+
+describe('map pins with no active safety filters', () => {
+  test('shows all nearby restaurants when no diet or allergy is selected', async () => {
+    mockedList.mockResolvedValue([
+      base({ id: 'real-menu', dishes: [{ id: 'coffee', nameKo: '커피', nameEn: 'Coffee', priceWon: 4000, contains: [], mayContain: [], verifiedCount: 0, lastChecked: null }] }),
+      base({ id: 'no-menu', dishes: [] }),
+      base({ id: 'kakao', source: 'kakao', dishes: [] }),
+    ]);
+
+    const noRestrictions: FoodProfile = { diets: [], allergens: [], maxDistanceM: 1500, language: 'en' };
+    const pins = await getMapPins(noRestrictions, { lat: 37.3, lng: 126.83 });
+    expect(pins.map((pin) => pin.id)).toEqual(['real-menu', 'no-menu', 'kakao']);
   });
 });

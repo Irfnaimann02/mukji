@@ -38,8 +38,12 @@ export function isTypicalMenu(restaurant: Restaurant): boolean {
 }
 
 export function restaurantFits(restaurant: Restaurant, profile: FoodProfile): boolean {
-  // A generated typical menu is not evidence of what this restaurant actually serves.
-  // Only an available, real menu item marked Safe can make a restaurant suitable.
+  // With no active diet or allergy filters, do not restrict discovery: show every
+  // nearby restaurant, including places whose menu has not been added yet.
+  if (profile.diets.length === 0 && profile.allergens.length === 0) return true;
+
+  // With restrictions active, only an available, real menu item marked Safe can
+  // make a restaurant suitable. Generated or unknown menus are not evidence.
   return restaurant.dishes.some(
     (dish) =>
       dish.isAvailable !== false &&

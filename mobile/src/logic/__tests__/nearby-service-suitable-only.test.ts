@@ -1,6 +1,6 @@
 import { describe, expect, jest, test } from '@jest/globals';
-import { listRestaurantsNear } from '@/logic/restaurant-service';
 import type { FoodProfile, Restaurant } from '@/data/types';
+import { listRestaurantsNear } from '@/logic/restaurant-service';
 import { nearbyRestaurants } from '@/logic/nearby-service';
 
 jest.mock('@/logic/restaurant-service', () => ({ listRestaurantsNear: jest.fn() }));
@@ -17,7 +17,7 @@ const base = (overrides: Partial<Restaurant>): Restaurant => ({
 const noRestrictions: FoodProfile = { diets: [], allergens: [], maxDistanceM: 1500, language: 'en' };
 
 describe('Home nearby suitability', () => {
-  test('does not include Kakao/no-menu or typical-only places even without restrictions', async () => {
+  test('includes restaurants with and without menus when no safety filters are active', async () => {
     mockedList.mockResolvedValue([
       base({ id: 'real', dishes: [{ id: 'coffee', nameKo: '커피', nameEn: 'Coffee', priceWon: 4000, contains: [], mayContain: [], verifiedCount: 0, lastChecked: null }] }),
       base({ id: 'kakao', source: 'kakao', dishes: [] }),
@@ -25,6 +25,6 @@ describe('Home nearby suitability', () => {
     ]);
 
     const nearby = await nearbyRestaurants(noRestrictions, 'cafe', { lat: 37.3, lng: 126.83 });
-    expect(nearby.map((item) => item.restaurant.id)).toEqual(['real']);
+    expect(nearby.map((item) => item.restaurant.id)).toEqual(['real', 'kakao', 'typical']);
   });
 });

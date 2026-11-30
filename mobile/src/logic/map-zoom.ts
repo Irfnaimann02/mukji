@@ -1,7 +1,6 @@
 // Search map: the further out you zoom, the smaller the pins get, so they don't pile up.
-// Past a limit no pins are drawn at all. Only pins on screen are drawn (plus a small edge
-// margin so panning doesn't pop), and pins that would touch on screen are thinned out (see thinPins),
-// so pins never sit on top of each other.
+// All restaurants in the user's selected distance remain represented on the map. At wide zoom
+// levels markers become small dots; nearby markers are not silently removed to avoid overlap.
 
 export type MapRegion = {
   latitude: number;
@@ -35,12 +34,11 @@ const EDGE_MARGIN = 0.1; // keep pins up to 10% of the view outside each edge
 export function pinSizeFor(region: MapRegion): PinSize | null {
   if (region.latitudeDelta <= MAX_LARGE_LATITUDE_DELTA) return 'large';
   if (region.latitudeDelta <= MAX_MEDIUM_LATITUDE_DELTA) return 'medium';
-  if (region.latitudeDelta <= MAX_PIN_LATITUDE_DELTA) return 'dot';
-  return null;
+  return 'dot';
 }
 
 export function zoomedInEnough(region: MapRegion): boolean {
-  return pinSizeFor(region) !== null;
+  return true;
 }
 
 type ThinnablePin = {
@@ -119,5 +117,6 @@ export function pinsInView<T extends ThinnablePin>(
       Math.abs(pin.latitude - region.latitude) <= halfLat &&
       Math.abs(pin.longitude - region.longitude) <= halfLng,
   );
-  return thinPins(onScreen, region, size, mapHeightPx);
+  // Do not thin crowded locations: every in-view restaurant must remain discoverable.
+  return onScreen;
 }

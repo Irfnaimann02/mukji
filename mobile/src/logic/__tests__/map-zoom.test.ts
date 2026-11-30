@@ -38,19 +38,19 @@ const pin = (
 });
 
 describe('search map zoom', () => {
-  test('pins get smaller as you zoom out, then disappear past about 1.3 km', () => {
+  test('pins get smaller as you zoom out but remain available at every zoom level', () => {
     expect(pinSizeFor(region(MAX_LARGE_LATITUDE_DELTA))).toBe('large');
     expect(pinSizeFor(region(OPENING_LATITUDE_DELTA))).toBe('medium'); // the map opens with pins showing
     expect(pinSizeFor(region(MAX_MEDIUM_LATITUDE_DELTA))).toBe('medium');
     expect(pinSizeFor(region(0.01))).toBe('dot');
     expect(pinSizeFor(region(MAX_PIN_LATITUDE_DELTA))).toBe('dot');
-    expect(pinSizeFor(region(0.02))).toBeNull(); // 2.2 km: no pins any more
+    expect(pinSizeFor(region(0.02))).toBe('dot'); // wide view still shows restaurant dots
   });
 
-  test('zoomed out too far: no pins at all', () => {
+  test('zoomed out: pins remain visible', () => {
     const pins = [pin('centre', 37.2967, 126.836)];
-    expect(zoomedInEnough(region(MAX_PIN_LATITUDE_DELTA * 2))).toBe(false);
-    expect(pinsInView(pins, region(MAX_PIN_LATITUDE_DELTA * 2))).toEqual([]);
+    expect(zoomedInEnough(region(MAX_PIN_LATITUDE_DELTA * 2))).toBe(true);
+    expect(pinsInView(pins, region(MAX_PIN_LATITUDE_DELTA * 2))).toHaveLength(1);
   });
 
   test('zoomed in: only pins on screen (plus a small margin)', () => {
@@ -67,12 +67,12 @@ describe('search map zoom', () => {
   });
 });
 
-describe('pins never sit on top of each other', () => {
+describe('all in-view restaurants remain represented even when markers overlap', () => {
   // two restaurants 10 m apart: the same spot on screen unless zoomed right in
   const twins = [pin('a', 37.2967, 126.836), pin('b', 37.29679, 126.836)];
 
-  test('two pins in the same spot: only one is drawn', () => {
-    expect(pinsInView(twins, region(OPENING_LATITUDE_DELTA))).toHaveLength(1);
+  test('two pins in the same spot: both are drawn', () => {
+    expect(pinsInView(twins, region(OPENING_LATITUDE_DELTA))).toHaveLength(2);
   });
 
   test('zooming in far enough shows both', () => {
