@@ -24,9 +24,9 @@ import {
 
 import { userMessage } from '@/logic/user-error';
 
-const BLUE = '#F26A21';
-const NAVY = '#171717';
-const MUTED = '#64748B';
+const ACCENT = '#F26A21';
+const INK = '#171717';
+const MUTED = '#6B6460';
 
 export default function OwnerRegisterScreen() {
   const router = useRouter();
@@ -146,9 +146,9 @@ export default function OwnerRegisterScreen() {
         options={{
           headerShown: true,
           title: owner('ownerRegistrationTitle'),
-          headerTintColor: NAVY,
+          headerTintColor: INK,
           headerShadowVisible: false,
-          headerStyle: { backgroundColor: '#F5F8FC' },
+          headerStyle: { backgroundColor: '#FFF9F5' },
         }}
       />
 
@@ -173,7 +173,7 @@ export default function OwnerRegisterScreen() {
             <Ionicons
               name={applicantType === 'business_owner' ? 'radio-button-on' : 'radio-button-off'}
               size={21}
-              color={BLUE}
+              color={ACCENT}
             />
             <Text style={styles.choiceText}>{owner('ownerRegistrationBusinessOwner')}</Text>
           </Pressable>
@@ -186,7 +186,7 @@ export default function OwnerRegisterScreen() {
             <Ionicons
               name={applicantType === 'authorized_representative' ? 'radio-button-on' : 'radio-button-off'}
               size={21}
-              color={BLUE}
+              color={ACCENT}
             />
             <Text style={styles.choiceText}>{owner('ownerRegistrationAuthorizedRepresentative')}</Text>
           </Pressable>
@@ -224,7 +224,7 @@ export default function OwnerRegisterScreen() {
             <Ionicons
               name={acknowledgedNotice ? 'checkbox' : 'square-outline'}
               size={23}
-              color={acknowledgedNotice ? BLUE : MUTED}
+              color={acknowledgedNotice ? ACCENT : MUTED}
             />
             <Text style={styles.noticeText}>{owner('ownerRegistrationPermissionNotice')}</Text>
           </Pressable>
@@ -300,7 +300,7 @@ export default function OwnerRegisterScreen() {
         </View>
 
         <View style={styles.securityNote}>
-          <Ionicons name="shield-checkmark-outline" size={19} color={BLUE} />
+          <Ionicons name="shield-checkmark-outline" size={19} color={ACCENT} />
           <Text style={styles.securityText}>{owner('ownerRegistrationPermissionNotice')}</Text>
         </View>
       </ScrollView>
@@ -334,7 +334,7 @@ function Field({
         keyboardType={keyboardType}
         autoCapitalize={autoCapitalize}
         autoCorrect={false}
-        placeholderTextColor="#94A3B8"
+        placeholderTextColor="#A39A94"
       />
     </View>
   );
@@ -371,55 +371,55 @@ function PrimaryButton({
 }
 
 const styles = StyleSheet.create({
-  safeArea: { flex: 1, backgroundColor: '#F5F8FC' },
+  safeArea: { flex: 1, backgroundColor: '#FFF9F5' },
   page: { flexGrow: 1, padding: 20, paddingTop: 24, gap: 18 },
   header: { alignItems: 'center', gap: 8, paddingHorizontal: 8 },
   brandIcon: {
-    width: 58, height: 58, borderRadius: 18, backgroundColor: BLUE,
+    width: 58, height: 58, borderRadius: 18, backgroundColor: ACCENT,
     alignItems: 'center', justifyContent: 'center',
   },
-  brand: { color: NAVY, fontSize: 11, fontWeight: '900', letterSpacing: 2 },
-  title: { color: NAVY, fontSize: 25, lineHeight: 31, fontWeight: '900', textAlign: 'center' },
+  brand: { color: INK, fontSize: 11, fontWeight: '900', letterSpacing: 2 },
+  title: { color: INK, fontSize: 25, lineHeight: 31, fontWeight: '900', textAlign: 'center' },
   subtitle: { color: MUTED, fontSize: 14, lineHeight: 21, textAlign: 'center' },
   card: {
     padding: 19, gap: 13, borderRadius: 20, backgroundColor: '#FFFFFF',
-    borderWidth: 1, borderColor: '#E6ECF3',
+    borderWidth: 1, borderColor: '#EFE7E1',
   },
-  sectionTitle: { color: NAVY, fontSize: 15, fontWeight: '800' },
+  sectionTitle: { color: INK, fontSize: 15, fontWeight: '800' },
   choice: {
     minHeight: 49, flexDirection: 'row', alignItems: 'center', gap: 10,
-    borderWidth: 1, borderColor: '#D8E1EC', borderRadius: 12, paddingHorizontal: 12,
+    borderWidth: 1, borderColor: '#E2DAD3', borderRadius: 12, paddingHorizontal: 12,
   },
-  choiceActive: { borderColor: BLUE, backgroundColor: '#FFF6F0' },
-  choiceText: { flex: 1, color: NAVY, fontSize: 14, fontWeight: '700' },
+  choiceActive: { borderColor: ACCENT, backgroundColor: '#FFF6F0' },
+  choiceText: { flex: 1, color: INK, fontSize: 14, fontWeight: '700' },
   field: { gap: 7 },
-  label: { color: NAVY, fontSize: 13, fontWeight: '700' },
+  label: { color: INK, fontSize: 13, fontWeight: '700' },
   input: {
-    minHeight: 50, borderWidth: 1, borderColor: '#D8E1EC', borderRadius: 11,
-    paddingHorizontal: 13, paddingVertical: 11, color: NAVY, fontSize: 15,
+    minHeight: 50, borderWidth: 1, borderColor: '#E2DAD3', borderRadius: 11,
+    paddingHorizontal: 13, paddingVertical: 11, color: INK, fontSize: 15,
     backgroundColor: '#FFFFFF',
   },
   inputDisabled: { backgroundColor: '#F3F6FA', color: MUTED },
   helper: { color: MUTED, fontSize: 12, lineHeight: 18, marginTop: -5 },
   noticeRow: { flexDirection: 'row', alignItems: 'flex-start', gap: 10, paddingVertical: 5 },
-  noticeText: { flex: 1, color: '#475569', fontSize: 12, lineHeight: 19 },
+  noticeText: { flex: 1, color: '#4A4440', fontSize: 12, lineHeight: 19 },
   primaryButton: {
-    minHeight: 51, borderRadius: 12, backgroundColor: BLUE,
+    minHeight: 51, borderRadius: 12, backgroundColor: ACCENT,
     alignItems: 'center', justifyContent: 'center', paddingHorizontal: 16,
   },
   primaryButtonText: { color: '#FFFFFF', fontSize: 14, fontWeight: '800' },
   disabledButton: { opacity: 0.5 },
   pressed: { opacity: 0.82, transform: [{ scale: 0.99 }] },
   progressRow: { flexDirection: 'row', gap: 6 },
-  progressSegment: { flex: 1, height: 4, borderRadius: 4, backgroundColor: '#E8EDF3' },
-  progressActive: { backgroundColor: BLUE },
+  progressSegment: { flex: 1, height: 4, borderRadius: 4, backgroundColor: '#EFE7E1' },
+  progressActive: { backgroundColor: ACCENT },
   verifiedBox: {
     flexDirection: 'row', alignItems: 'center', gap: 9, padding: 12,
     borderRadius: 11, backgroundColor: '#E9F7F0',
   },
   verifiedText: { flex: 1, color: '#176B4B', fontSize: 13, lineHeight: 19, fontWeight: '700' },
   textButton: { alignItems: 'center', padding: 7 },
-  link: { color: BLUE, fontSize: 13, fontWeight: '800' },
+  link: { color: ACCENT, fontSize: 13, fontWeight: '800' },
   securityNote: {
     flexDirection: 'row', alignItems: 'flex-start', gap: 9, padding: 13,
     borderRadius: 12, backgroundColor: '#FFF6F0',

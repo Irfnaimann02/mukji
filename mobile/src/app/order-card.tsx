@@ -18,7 +18,7 @@ import { useTranslation } from '@/hooks/use-translation';
 import { buildOrderPhrases } from '@/logic/order-phrases';
 import { findRestaurant } from '@/logic/restaurant-service';
 
-const BLUE = '#1b5fad';
+const ACCENT = '#F15A3B';
 
 export default function OrderCardScreen() {
   const { restaurantId, dishId } =
@@ -216,11 +216,11 @@ export default function OrderCardScreen() {
 const styles = StyleSheet.create({
   root: {
     flex: 1,
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
   },
   center: {
     flex: 1,
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
     alignItems: 'center',
     justifyContent: 'center',
   },
@@ -255,7 +255,7 @@ const styles = StyleSheet.create({
     fontWeight: '700',
   },
   dishEn: {
-    color: '#cfe0f6',
+    color: '#F6C9BC',
     fontSize: 14,
   },
   list: {
@@ -280,7 +280,7 @@ const styles = StyleSheet.create({
     textAlign: 'center',
   },
   en: {
-    color: '#dbe9fb',
+    color: '#FCEDE6',
     fontSize: 18,
     textAlign: 'center',
   },

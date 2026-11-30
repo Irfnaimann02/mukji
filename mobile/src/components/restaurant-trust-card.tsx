@@ -54,14 +54,14 @@ const styles = StyleSheet.create({
     padding: 12,
     gap: 4,
     borderRadius: 12,
-    backgroundColor: '#f4f7fa',
+    backgroundColor: '#FFF9F5',
   },
   top: {
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
   },
-  title: { fontSize: 16, fontWeight: '600', color: '#14213d' },
+  title: { fontSize: 16, fontWeight: '600', color: '#1E1E1E' },
   sub: { color: '#666' },
   hint: { fontSize: 12, color: '#888' },
 });

@@ -16,8 +16,8 @@ export function PlaceholderScreen({ title, issue }: Props) {
 }
 
 const styles = StyleSheet.create({
-  root: { flex: 1, backgroundColor: '#f4f7fa' },
+  root: { flex: 1, backgroundColor: '#FFF9F5' },
   box: { flex: 1, alignItems: 'center', justifyContent: 'center', gap: 8 },
-  title: { fontSize: 24, fontWeight: '700', color: '#14213d' },
-  note: { fontSize: 14, color: '#6b7a8d' },
+  title: { fontSize: 24, fontWeight: '700', color: '#1E1E1E' },
+  note: { fontSize: 14, color: '#6B6460' },
 });

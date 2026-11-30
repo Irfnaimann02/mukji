@@ -13,7 +13,7 @@ import { blockedIngredients } from '@/logic/profile-filter';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
 
-const BLUE = '#1B5FAD';
+const ACCENT = '#F15A3B';
 const ORANGE_TEXT = '#8A3510';
 
 const DIETS: { key: Diet; label: TranslationKey; icon: IconName }[] = [
@@ -141,7 +141,7 @@ export function FoodProfileForm() {
         )}
         <View style={styles.divider} />
         <View style={styles.placesRow}>
-          <Ionicons name="location-outline" size={18} color={BLUE} />
+          <Ionicons name="location-outline" size={18} color={ACCENT} />
           <Text style={styles.placesText}>
             {fitCount === null ? t('checkingNearby') : t('placesNearbyFit', { count: fitCount })}
           </Text>
@@ -152,8 +152,8 @@ export function FoodProfileForm() {
       <View style={[styles.card, styles.safetyCard]}>
         <CardHeader
           icon="shield-checkmark-outline"
-          iconBg="#E8F0FB"
-          iconColor={BLUE}
+          iconBg="#FCEDE6"
+          iconColor={ACCENT}
           title={t('safetyFilters')}
           sub={t('safetyFiltersSub')}
           badge={<Text style={styles.safetyBadge}>{t('filtersBadge')}</Text>}
@@ -350,7 +350,7 @@ const styles = StyleSheet.create({
     padding: 16,
     gap: 12,
   },
-  safetyCard: { borderWidth: 1.5, borderColor: '#CFDDF0', paddingVertical: 18, gap: 0 },
+  safetyCard: { borderWidth: 1.5, borderColor: '#F6C9BC', paddingVertical: 18, gap: 0 },
   personalityCard: { borderWidth: 1.5, borderColor: '#F3D9C4', paddingVertical: 18, gap: 14 },
   eyebrow: { color: '#6B6460', fontSize: 12, fontWeight: '700', letterSpacing: 1 },
   summaryTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between', minHeight: 24 },
@@ -366,8 +366,8 @@ const styles = StyleSheet.create({
   savedText: { color: '#0F6B3A', fontSize: 12, fontWeight: '600' },
   wrap: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
   avoidChip: {
-    color: '#163F70',
-    backgroundColor: '#EAF1FA',
+    color: '#B3402A',
+    backgroundColor: '#FCEDE6',
     fontSize: 13,
     fontWeight: '500',
     paddingHorizontal: 11,
@@ -385,7 +385,7 @@ const styles = StyleSheet.create({
   cardSub: { color: '#6B6460', fontSize: 13 },
   safetyBadge: {
     color: '#FFFFFF',
-    backgroundColor: BLUE,
+    backgroundColor: ACCENT,
     fontSize: 11,
     fontWeight: '700',
     paddingHorizontal: 9,
@@ -415,7 +415,7 @@ const styles = StyleSheet.create({
     backgroundColor: '#FFFFFF',
     justifyContent: 'space-between',
   },
-  selected: { backgroundColor: BLUE, borderColor: BLUE },
+  selected: { backgroundColor: ACCENT, borderColor: ACCENT },
   dietLocked: { backgroundColor: '#F4F1EE', borderColor: '#BDB3AB', borderStyle: 'dashed' },
   dietTop: { flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' },
   dietStatus: { flexDirection: 'row', alignItems: 'center', gap: 3 },
@@ -432,7 +432,7 @@ const styles = StyleSheet.create({
     marginTop: 18,
     marginBottom: 10,
   },
-  linkBlue: { color: BLUE, fontSize: 14, fontWeight: '600' },
+  linkBlue: { color: ACCENT, fontSize: 14, fontWeight: '600' },
   linkOrange: { color: ORANGE_TEXT, fontSize: 14, fontWeight: '600' },
   allergyGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   allergyChip: {
@@ -479,5 +479,5 @@ const styles = StyleSheet.create({
     elevation: 2,
   },
   segmentText: { color: '#5E5752', fontSize: 15, fontWeight: '500' },
-  segmentTextOn: { color: BLUE, fontWeight: '700' },
+  segmentTextOn: { color: ACCENT, fontWeight: '700' },
 });

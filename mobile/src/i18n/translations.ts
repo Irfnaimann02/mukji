@@ -71,6 +71,8 @@ export const translations = {
     clear: 'Clear',
     noRecentSearches: 'No recent searches yet.',
     noSearchResults: 'No restaurants match your search.',
+    searching: 'Searching…',
+    searchFailed: 'Could not search right now. Check your connection.',
     doesNotFit: "Doesn't fit",
     back: 'Back',
 
@@ -739,6 +741,8 @@ export const translations = {
     clear: '지우기',
     noRecentSearches: '최근 검색 기록이 없습니다.',
     noSearchResults: '검색 결과가 없습니다.',
+    searching: '검색 중…',
+    searchFailed: '지금은 검색할 수 없습니다. 인터넷 연결을 확인하세요.',
     doesNotFit: '조건에 맞지 않음',
     back: '뒤로',
 

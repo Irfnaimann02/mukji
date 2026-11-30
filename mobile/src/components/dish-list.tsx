@@ -245,12 +245,12 @@ const styles = StyleSheet.create({
   typicalText: {
     flex: 1,
     fontSize: 13,
-    color: '#14213d',
+    color: '#1E1E1E',
   },
   noticeLink: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1b5fad',
+    color: '#F15A3B',
   },
   dish: {
     flexDirection: 'row',
@@ -286,7 +286,7 @@ const styles = StyleSheet.create({
   whyText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1b5fad',
+    color: '#F15A3B',
   },
   trustRow: {
     flexDirection: 'row',

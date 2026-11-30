@@ -464,7 +464,7 @@ const styles = StyleSheet.create({
   title: { fontSize: 16, fontWeight: '800', color: OwnerPortalColors.ink },
   subtitle: { fontSize: 14, fontWeight: '800', color: OwnerPortalColors.ink },
   body: { fontSize: 13, color: OwnerPortalColors.inkSoft, lineHeight: 19, flexShrink: 1 },
-  muted: { fontSize: 12, color: '#8290a0' },
+  muted: { fontSize: 12, color: '#857C76' },
   menuPhoto: { width: '100%', height: 170, borderRadius: 10, backgroundColor: '#eef2f6' },
   menuPhotoPlaceholder: { width: '100%', height: 170, borderRadius: 10, borderWidth: 1, borderStyle: 'dashed', borderColor: OwnerPortalColors.border, backgroundColor: '#FAFAF9', alignItems: 'center', justifyContent: 'center', gap: 8 },
   photoActions: { flexDirection: 'row', alignItems: 'center', gap: 14 },
@@ -492,7 +492,7 @@ const styles = StyleSheet.create({
   secondaryText: { color: OwnerPortalColors.orange, fontWeight: '700' },
   delete: { flexDirection: 'row', justifyContent: 'center', alignItems: 'center', gap: 7, padding: 8 },
   deleteText: { color: '#b3261e', fontWeight: '700' },
-  separator: { height: 1, backgroundColor: '#e8edf3' },
+  separator: { height: 1, backgroundColor: '#EFE7E1' },
   link: { color: OwnerPortalColors.orange, fontWeight: '700' },
   flex: { flex: 1 },
 });
