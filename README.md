@@ -203,6 +203,7 @@ flowchart LR
 - **[docs/week12-quality-check.md](docs/week12-quality-check.md)**: the Week 12 test and security check.
 - **[docs/owner-portal-ui-spec.md](docs/owner-portal-ui-spec.md)**: Owner Portal screens.
 - **[docs/final-report.pdf](docs/final-report.pdf)**: the final report (결과보고서, also as [.docx](docs/final-report.docx)).
+- **[docs/slides.pdf](docs/slides.pdf)**: the final presentation slides (발표자료).
 - **[docs/SOURCES.md](docs/SOURCES.md)**: where every number in the slides and report comes from (출처 자료).
 - **[supabase/data/chains/README.md](supabase/data/chains/README.md)**: where the chain menus come from.
 
