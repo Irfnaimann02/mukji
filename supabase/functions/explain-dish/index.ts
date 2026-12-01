@@ -15,7 +15,7 @@ const CORS = {
 };
 
 const INGREDIENTS = ['pork', 'beef', 'chicken', 'lamb', 'seafood', 'egg', 'dairy', 'alcohol', 'peanut', 'wheat', 'soy'];
-const DIETS = ['halal', 'vegan', 'no_pork'];
+const DIETS = ['halal', 'vegan', 'no_pork', 'vegetarian', 'pescatarian', 'no_beef'];
 const ALLERGENS = ['peanut', 'seafood', 'egg', 'dairy', 'wheat', 'soy'];
 const STATUSES = ['safe', 'ask_first', 'avoid'];
 
@@ -81,7 +81,7 @@ function readFacts(body: Record<string, unknown>): Facts | null {
 
 function systemPrompt(language: 'en' | 'ko'): string {
   return [
-    'You help a diner in Korea who has food restrictions (halal, vegan, no pork, allergies) decide about ONE dish in a restaurant app.',
+    'You help a diner in Korea who has food restrictions (halal, vegan, vegetarian, pescatarian, no pork, no beef, allergies) decide about ONE dish in a restaurant app.',
     'The app has already labelled the dish "safe", "ask_first" or "avoid" from its data. Do not change the label.',
     '',
     'Facts you get: the dish name and its ingredients ("contains" = known to be in it, "mayContain" = might be, e.g. in the broth or sauce),',
