@@ -6,14 +6,12 @@ import { MapContainer, Marker, Popup, TileLayer, useMapEvents, ZoomControl } fro
 
 import { FOOD_TYPE_ICON } from '@/components/restaurant-pin';
 import type { MapPin } from '@/logic/map-pins';
-import { pinsInView, pinSizeFor, type MapRegion, type PinSize } from '@/logic/map-zoom';
+import { pinSizeFor, type MapRegion, type PinSize } from '@/logic/map-zoom';
 import type { Point } from '@/logic/nearby-service';
 
 // #63 follow-up: a real map in the browser (react-native-maps has no web support).
 // Leaflet + OpenStreetMap tiles: free, no API key. Web only: imported by map.web.tsx.
-// Same rules as the phone map (map-zoom.ts): only pins on screen are drawn, pins that would
-// touch are thinned out, pins shrink as you zoom out, and past a limit none are drawn.
-// Drawing all ~600 pins at once made phone browsers slow and sometimes crash.
+// Every restaurant gets a pin (user testing: they want to see them all). Pins shrink to dots as you zoom out.
 type Props = {
   pins: MapPin[];
   centre: Point;
@@ -78,8 +76,9 @@ export function WebMap({ pins, centre, safeLabel, openLabel, zoomInLabel, onOpen
   const [view, setView] = useState<{ region: MapRegion; heightPx: number } | null>(null);
   const onViewChange = useCallback((region: MapRegion, heightPx: number) => setView({ region, heightPx }), []);
 
-  const size = view ? pinSizeFor(view.region) : null;
-  const visible = view ? pinsInView(pins, view.region, view.heightPx) : [];
+  // every restaurant is drawn; pins only get smaller as you zoom out
+  const size: PinSize = (view ? pinSizeFor(view.region) : null) ?? 'dot';
+  const visible = pins;
 
   return (
     <div style={{ position: 'relative', height: '100%', width: '100%' }}>
